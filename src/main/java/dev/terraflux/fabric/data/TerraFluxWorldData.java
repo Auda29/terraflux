@@ -49,6 +49,10 @@ public final class TerraFluxWorldData extends SavedData {
 		return tag;
 	}
 
+	public long climateTime(ServerLevel overworld) {
+		return Math.max(0, overworld.getDayTime() + seasonTickOffset);
+	}
+
 	public SeasonClock.Snapshot getSeasonSnapshot(ServerLevel overworld, TerraFluxConfig config) {
 		return SeasonClock.evaluate(overworld.getDayTime(), seasonTickOffset, config);
 	}

@@ -1,7 +1,10 @@
 package dev.terraflux.fabric.layers;
 
+import dev.terraflux.core.thermal.HeatModel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -17,6 +20,16 @@ public final class SnowColumns {
 
 	public static boolean isSnow(BlockState state) {
 		return state.is(Blocks.SNOW) || state.is(Blocks.SNOW_BLOCK);
+	}
+
+	public static boolean heated(ServerLevel level, BlockPos pos) {
+		return HeatModel.heated(level.getBrightness(LightLayer.BLOCK, pos))
+				|| HeatModel.heated(level.getBrightness(LightLayer.BLOCK, pos.above()));
+	}
+
+	public static void vapor(ServerLevel level, BlockPos top) {
+		level.sendParticles(ParticleTypes.CLOUD, top.getX() + 0.5, top.getY() + 0.6,
+				top.getZ() + 0.5, 5, 0.22, 0.15, 0.22, 0.025);
 	}
 
 	public static Column surface(ServerLevel level, BlockPos pos) {
@@ -49,6 +62,7 @@ public final class SnowColumns {
 			if (count < 0 || count > MAX_SNOW_LAYERS || level.isOutsideBuildHeight(ground)
 					|| isSnow(level.getBlockState(ground))) return false; // deeper natural snowpack
 			if (count <= layers) return true;
+			if (heated(level, ground.above(blocks(count)))) return false;
 			if (layers == 0 && !Blocks.SNOW.defaultBlockState().canSurvive(level, ground.above())) return false;
 			for (int i = blocks(layers) + 1; i <= blocks(count); i++) {
 				BlockPos pos = ground.above(i);

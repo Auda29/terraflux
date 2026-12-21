@@ -4,8 +4,10 @@ import dev.terraflux.core.config.TerraFluxConfig;
 import dev.terraflux.core.ecology.FoliageColorModel;
 import dev.terraflux.core.season.Season;
 import dev.terraflux.core.season.TemperatureModel;
+import dev.terraflux.core.thermal.HeatModel;
 import dev.terraflux.core.weather.BlizzardModel;
 import dev.terraflux.core.weather.WindState;
+import dev.terraflux.fabric.ecology.Moisture;
 import dev.terraflux.fabric.network.TerraFluxSyncPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -34,9 +36,15 @@ public final class ClientClimateState {
 			Math.clamp(Math.round((biome.getBaseTemperature() + 1) * 80), 0, 255);
 
 	// Render workers use one consistent snapshot until the next visible color change.
-	private record Tint(double year, TerraFluxConfig config, int seaLevel, boolean overworld) {
+	private record Tint(double year, double seasonalDelta, double lapse, int radius, int seaLevel, boolean overworld) {
 		Tint(double year, TerraFluxConfig config, ClientLevel level) {
-			this(year, config, level.getSeaLevel(), level.dimension() == Level.OVERWORLD);
+			this(year, TemperatureModel.seasonalWave(year, config.seasonalAmplitude), config.altitudeLapseRate,
+					config.waterMoistureRadius, level.getSeaLevel(), level.dimension() == Level.OVERWORLD);
+		}
+
+		double temperature(BlockAndTintGetter view, BlockPos pos) {
+			double base = (view.getBlockTint(pos, BIOME_TEMPERATURE) & 255) / 80.0 - 1;
+			return base + seasonalDelta - Math.max(0, pos.getY() - seaLevel) * lapse;
 		}
 	}
 
@@ -60,13 +68,14 @@ public final class ClientClimateState {
 		config.altitudeLapseRate = payload.altitudeLapseRate();
 		config.blizzardTempThreshold = payload.blizzardTempThreshold();
 		config.blizzardWindThreshold = payload.blizzardWindThreshold();
+		config.waterMoistureRadius = payload.waterMoistureRadius();
 		syncedConfig = config;
 		Minecraft client = Minecraft.getInstance();
 		if (refresh && client.level != null) {
 			Tint previous = tint;
 			tint = new Tint(yearProgress, config, client.level);
-			boolean tinted = yearProgress > FoliageColorModel.AUTUMN_ONSET;
-			boolean wasTinted = previous != null && previous.year() > FoliageColorModel.AUTUMN_ONSET;
+			boolean tinted = yearProgress >= Season.SUMMER.startProgress();
+			boolean wasTinted = previous != null && previous.year() >= Season.SUMMER.startProgress();
 			if (tinted || wasTinted) {
 				client.levelRenderer.allChanged();
 			}
@@ -97,9 +106,10 @@ public final class ClientClimateState {
 			return;
 		}
 		BlockPos pos = client.player.blockPosition();
-		TerraFluxConfig config = snapshot.config();
+		TerraFluxConfig config = syncedConfig;
 		double temp = TemperatureModel.evaluate(level.getBiome(pos).value().getBaseTemperature(), yearProgress,
 				pos.getY(), level.getSeaLevel(), true, 0, config).total();
+		temp += HeatModel.thermalBonus(level.getBrightness(LightLayer.BLOCK, pos), temp);
 		WindState current = wind;
 		float intensity = (float) BlizzardModel.intensity(true, temp, current.speed(),
 				config.blizzardTempThreshold, config.blizzardWindThreshold);
@@ -123,11 +133,16 @@ public final class ClientClimateState {
 	static int foliageColor(int base, BlockAndTintGetter view, BlockPos pos) {
 		Tint snapshot = tint;
 		if (snapshot == null || !snapshot.overworld() || snapshot.year() <= FoliageColorModel.AUTUMN_ONSET) return base;
-		double biomeBase = (view.getBlockTint(pos, BIOME_TEMPERATURE) & 255) / 80.0 - 1;
-		// Exclude transient rain so neighboring sections built in different weather match.
-		double temperature = TemperatureModel.evaluate(biomeBase, snapshot.year(), pos.getY(),
-				snapshot.seaLevel(), false, 0, snapshot.config()).total();
-		return FoliageColorModel.foliage(base, temperature, snapshot.year());
+		return FoliageColorModel.foliage(base, snapshot.temperature(view, pos), snapshot.year());
+	}
+
+	static int grassColor(int base, BlockAndTintGetter view, BlockPos ground) {
+		Tint snapshot = tint;
+		if (snapshot == null || !snapshot.overworld() || snapshot.year() < 0.25 || snapshot.year() >= 0.5) return base;
+		double temperature = snapshot.temperature(view, ground);
+		if (!TemperatureModel.isSummerDroughtZone(temperature)) return base;
+		boolean wet = Moisture.nearby(view, ground, snapshot.radius());
+		return FoliageColorModel.dryGrass(base, temperature, snapshot.year(), wet ? 1 : 0);
 	}
 
 	public static Season season() {

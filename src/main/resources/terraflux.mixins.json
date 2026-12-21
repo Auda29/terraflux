@@ -4,6 +4,9 @@
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
 		"WinterGrowthMixin",
+		"FireBlockMixin",
+		"LightningBoltMixin",
+		"PrecipitationMixin",
 		"SnowballMixin",
 		"SnowLayerMixin",
 		"PlayerExhaustionMixin"

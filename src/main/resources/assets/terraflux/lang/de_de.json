@@ -1,3 +1,7 @@
 {
-	"block.terraflux.leaf_pile": "Laubhaufen"
+	"block.terraflux.leaf_pile": "Laubhaufen",
+	"block.terraflux.thin_ice": "Dünnes Eis",
+	"block.terraflux.thick_ice": "Dickes Eis",
+	"block.terraflux.meltwater": "Schmelzwasser",
+	"block.terraflux.charred_ground": "Verkohlter Boden"
 }

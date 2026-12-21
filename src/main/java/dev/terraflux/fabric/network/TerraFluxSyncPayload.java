@@ -21,7 +21,8 @@ public record TerraFluxSyncPayload(
 		double seasonalAmplitude,
 		double altitudeLapseRate,
 		double blizzardTempThreshold,
-		double blizzardWindThreshold
+		double blizzardWindThreshold,
+		int waterMoistureRadius
 ) implements CustomPacketPayload {
 
 	public static final CustomPacketPayload.Type<TerraFluxSyncPayload> TYPE =
@@ -43,7 +44,8 @@ public record TerraFluxSyncPayload(
 				config.seasonalAmplitude,
 				config.altitudeLapseRate,
 				config.blizzardTempThreshold,
-				config.blizzardWindThreshold
+				config.blizzardWindThreshold,
+				config.waterMoistureRadius
 		);
 	}
 
@@ -60,6 +62,7 @@ public record TerraFluxSyncPayload(
 		buf.writeDouble(altitudeLapseRate);
 		buf.writeDouble(blizzardTempThreshold);
 		buf.writeDouble(blizzardWindThreshold);
+		buf.writeVarInt(waterMoistureRadius);
 	}
 
 	private static TerraFluxSyncPayload read(RegistryFriendlyByteBuf buf) {
@@ -75,7 +78,8 @@ public record TerraFluxSyncPayload(
 				buf.readDouble(),
 				buf.readDouble(),
 				buf.readDouble(),
-				buf.readDouble()
+				buf.readDouble(),
+				buf.readVarInt()
 		);
 	}
 

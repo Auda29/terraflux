@@ -1,3 +1,7 @@
 {
-	"block.terraflux.leaf_pile": "Leaf Pile"
+	"block.terraflux.leaf_pile": "Leaf Pile",
+	"block.terraflux.thin_ice": "Thin Ice",
+	"block.terraflux.thick_ice": "Thick Ice",
+	"block.terraflux.meltwater": "Meltwater",
+	"block.terraflux.charred_ground": "Charred Ground"
 }

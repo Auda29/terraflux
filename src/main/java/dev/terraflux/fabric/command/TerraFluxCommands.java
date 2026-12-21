@@ -15,6 +15,7 @@ import dev.terraflux.fabric.TerraFluxMod;
 import dev.terraflux.fabric.config.TerraFluxConfigManager;
 import dev.terraflux.fabric.data.DormantFoliageData;
 import dev.terraflux.fabric.data.TerraFluxWorldData;
+import dev.terraflux.fabric.ecology.Moisture;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -111,9 +112,11 @@ public final class TerraFluxCommands {
 		String phase = LeafCycleModel.shouldShed(temp, season.yearProgress()) ? "shedding"
 				: LeafCycleModel.shouldRegrow(temp, season.yearProgress()) ? "regrowth" : "stable";
 		source.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
-				"[TerraFlux] Chunk %s | Dormant leaves %d%s | Local temp %.2f | %s (shed < %.2f, regrow > %.2f) | Blizzard %.2f | Avalanche queue %d",
+				"[TerraFlux] Chunk %s | Dormant leaves %d%s | Local temp %.2f | %s (shed < %.2f, regrow > %.2f) | Blizzard %.2f | Avalanche queue %d | Hydrology queue %d | Moist %b | Direct sunlight %b",
 				chunk, data.count(chunk.toLong()), data.full() ? " (storage full)" : "", temp, phase,
-				LeafCycleModel.SHED_BELOW, LeafCycleModel.REGROW_ABOVE, intensity, TerraFluxMod.WINTER.queued())), false);
+				LeafCycleModel.SHED_BELOW, LeafCycleModel.REGROW_ABOVE, intensity, TerraFluxMod.WINTER.queued(),
+				TerraFluxMod.WATER.size(), Moisture.nearby(level, pos.below(), config.waterMoistureRadius),
+				LocalClimate.directSunlight(level, pos))), false);
 		return 1;
 	}
 
@@ -191,15 +194,6 @@ public final class TerraFluxCommands {
 	) {
 		ServerLevel level = source.getLevel();
 		BlockPos pos = BlockPos.containing(source.getPosition());
-		double biomeBase = level.getBiome(pos).value().getBaseTemperature();
-		return TemperatureModel.evaluate(
-				biomeBase,
-				season.yearProgress(),
-				pos.getY(),
-				level.getSeaLevel(),
-				level.isRaining(),
-				0.0,
-				config
-		);
+		return LocalClimate.breakdown(level, pos, season.yearProgress(), config);
 	}
 }

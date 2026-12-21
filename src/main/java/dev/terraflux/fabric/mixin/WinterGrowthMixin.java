@@ -3,6 +3,7 @@ package dev.terraflux.fabric.mixin;
 import dev.terraflux.core.config.TerraFluxConfig;
 import dev.terraflux.core.season.TemperatureModel;
 import dev.terraflux.fabric.LocalClimate;
+import dev.terraflux.fabric.block.ClimateBlocks;
 import dev.terraflux.fabric.config.TerraFluxConfigManager;
 import dev.terraflux.fabric.data.TerraFluxWorldData;
 import net.minecraft.core.BlockPos;
@@ -25,6 +26,15 @@ abstract class WinterGrowthMixin {
 		if (level.dimension() != Level.OVERWORLD || !LocalClimate.loaded(level, pos)) return;
 		TerraFluxConfig config = TerraFluxConfigManager.get();
 		double year = TerraFluxWorldData.get(level).getSeasonSnapshot(level, config).yearProgress();
-		if (TemperatureModel.isFreezing(LocalClimate.temperature(level, pos, year, config))) ci.cancel();
+		if (TemperatureModel.isFreezing(LocalClimate.temperature(level, pos, year, config))) {
+			ci.cancel();
+		} else if (state.getBlock() instanceof SaplingBlock sapling
+				&& level.getBlockState(pos.below()).is(ClimateBlocks.CHARRED_GROUND)) {
+			// Scale vanilla's one-in-seven advance without recursively invoking randomTick.
+			ci.cancel();
+			if (level.getMaxLocalRawBrightness(pos.above()) >= 9 && random.nextDouble() < config.charredGrowthMultiplier / 7) {
+				sapling.advanceTree(level, pos, state, random);
+			}
+		}
 	}
 }

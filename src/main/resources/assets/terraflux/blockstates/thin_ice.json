@@ -1,0 +1,13 @@
+{
+	"variants": {
+		"cracks=0": {
+			"model": "terraflux:block/thin_ice"
+		},
+		"cracks=1": {
+			"model": "terraflux:block/thin_ice_1"
+		},
+		"cracks=2": {
+			"model": "terraflux:block/thin_ice_2"
+		}
+	}
+}

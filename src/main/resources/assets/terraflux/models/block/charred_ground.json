@@ -1,0 +1,53 @@
+{
+	"parent": "minecraft:block/block",
+	"textures": {
+		"surface": "minecraft:block/dirt",
+		"particle": "#surface"
+	},
+	"elements": [
+		{
+			"from": [
+				0,
+				0,
+				0
+			],
+			"to": [
+				16,
+				16,
+				16
+			],
+			"faces": {
+				"down": {
+					"texture": "#surface",
+					"tintindex": 0,
+					"cullface": "down"
+				},
+				"up": {
+					"texture": "#surface",
+					"tintindex": 0,
+					"cullface": "up"
+				},
+				"north": {
+					"texture": "#surface",
+					"tintindex": 0,
+					"cullface": "north"
+				},
+				"south": {
+					"texture": "#surface",
+					"tintindex": 0,
+					"cullface": "south"
+				},
+				"west": {
+					"texture": "#surface",
+					"tintindex": 0,
+					"cullface": "west"
+				},
+				"east": {
+					"texture": "#surface",
+					"tintindex": 0,
+					"cullface": "east"
+				}
+			}
+		}
+	]
+}

@@ -2,10 +2,13 @@ package dev.terraflux.fabric;
 
 import dev.terraflux.core.config.TerraFluxConfig;
 import dev.terraflux.core.season.TemperatureModel;
+import dev.terraflux.core.thermal.HeatModel;
+import dev.terraflux.core.thermal.SunShadowModel;
 import dev.terraflux.core.weather.BlizzardModel;
 import dev.terraflux.fabric.data.TerraFluxWorldData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.LightLayer;
 
 public final class LocalClimate {
 	private LocalClimate() {
@@ -23,9 +26,34 @@ public final class LocalClimate {
 		return true;
 	}
 
-	public static double temperature(ServerLevel level, BlockPos pos, double year, TerraFluxConfig config) {
+	public static double ambient(ServerLevel level, BlockPos pos, double year, TerraFluxConfig config) {
 		return TemperatureModel.evaluate(level.getBiome(pos).value().getBaseTemperature(), year,
 				pos.getY(), level.getSeaLevel(), level.isRaining(), 0, config).total();
+	}
+
+	public static double temperature(ServerLevel level, BlockPos pos, double year, TerraFluxConfig config) {
+		return breakdown(level, pos, year, config).total();
+	}
+
+	public static TemperatureModel.Breakdown breakdown(ServerLevel level, BlockPos pos, double year, TerraFluxConfig config) {
+		double base = level.getBiome(pos).value().getBaseTemperature();
+		var ambient = TemperatureModel.evaluate(base, year, pos.getY(), level.getSeaLevel(), level.isRaining(), 0, config);
+		double heat = HeatModel.thermalBonus(level.getBrightness(LightLayer.BLOCK, pos), ambient.total());
+		if (heat == 0) return ambient;
+		return new TemperatureModel.Breakdown(base, ambient.seasonalDelta(), ambient.altitudeDelta(),
+				ambient.weatherDelta(), heat, ambient.total() + heat);
+	}
+
+	public static boolean directSunlight(ServerLevel level, BlockPos origin) {
+		if (!loaded(level, origin)) return false;
+		BlockPos.MutableBlockPos cursor = origin.mutable();
+		return SunShadowModel.visible(SunShadowModel.direction(level.getDayTime()), (x, y, z) -> {
+			int oldX = cursor.getX() >> 4;
+			int oldZ = cursor.getZ() >> 4;
+			cursor.setWithOffset(origin, x, y, z);
+			if ((oldX != cursor.getX() >> 4 || oldZ != cursor.getZ() >> 4) && !loaded(level, cursor)) return true;
+			return level.getBlockState(cursor).canOcclude();
+		});
 	}
 
 	public static double blizzard(ServerLevel level, BlockPos pos, TerraFluxConfig config) {
