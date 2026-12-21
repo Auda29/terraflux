@@ -1,4 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#e11d48"/>
-  <text x="32" y="32" dy="0.35em" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="32" font-weight="600" fill="#ffffff">T</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="TerraFlux emblem">
+  <rect width="64" height="64" rx="14" fill="#131c19"/>
+  <rect x="3" y="3" width="58" height="58" rx="11" fill="none" stroke="#36463e" stroke-width="1.5"/>
+  <path d="M32 10 L50 32 L32 32 Z" fill="#d98236"/>
+  <path d="M50 32 L32 54 L32 32 Z" fill="#8bb8d9"/>
+  <path d="M32 54 L14 32 L32 32 Z" fill="#74a875"/>
+  <path d="M14 32 L32 10 L32 32 Z" fill="#e2b64c"/>
+  <polygon points="32,10 50,32 32,54 14,32" fill="none" stroke="#efeddf" stroke-width="1.5" stroke-linejoin="round"/>
+  <circle cx="32" cy="32" r="5" fill="#131c19" stroke="#efeddf" stroke-width="1.5"/>
 </svg>

@@ -1,6 +1,6 @@
 # TerraFlux
 
-[Downloads](https://github.com/Auda29/terraflux/releases/latest) · [Documentation](docs/README.md) · [Player Guide](docs/players/PLAYER_GUIDE.md) · [Changelog](CHANGELOG.md)
+[Website (DE)](https://auda29.github.io/terraflux/) · [Website (EN)](https://auda29.github.io/terraflux/en.html) · [Downloads](https://github.com/Auda29/terraflux/releases/latest) · [Documentation](docs/README.md) · [Changelog](CHANGELOG.md)
 
 *Every season leaves a mark.*
 
