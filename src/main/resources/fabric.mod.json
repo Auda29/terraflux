@@ -1,0 +1,33 @@
+{
+	"schemaVersion": 1,
+	"id": "terraflux",
+	"version": "${version}",
+	"name": "TerraFlux",
+	"description": "Dynamic, interconnected seasons for Minecraft — Every season leaves a mark.",
+	"authors": [
+		"TerraFlux Team"
+	],
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"dev.terraflux.fabric.TerraFluxMod"
+		],
+		"client": [
+			"dev.terraflux.fabric.client.TerraFluxClient"
+		]
+	},
+	"mixins": [
+		"terraflux.mixins.json",
+		{
+			"config": "terraflux.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.16.0",
+		"minecraft": "1.21.1",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}
