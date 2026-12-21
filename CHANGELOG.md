@@ -1,0 +1,39 @@
+# Changelog
+
+All notable changes to TerraFlux are documented in this file.
+
+## [0.1.0-alpha.1] - 2026-12-21
+
+Initial playable Alpha for **Minecraft 1.21.1 (Fabric)** implementing the complete
+four-season interconnected simulation loop across six loader-agnostic core systems.
+
+### Added
+- **Season & Altitude Climate:** Continuous 4-season calendar (default 12 in-game days/season),
+  deterministic O(1) altitude-lapse temperature model, Overworld `SavedData` persistence,
+  and S2C client synchronization.
+- **Autumn & Foliage Cycle:** Worker-safe client foliage color blending (`BlockColor` +
+  registered `ColorResolver`) shifting mountains from top down while keeping evergreens
+  (`#terraflux:evergreen_leaves`) green; deciduous leaf shedding into bare winter trunks
+  with trunk-anchored spring regrowth (`DormantFoliageData`); `terraflux:leaf_pile` (1–8
+  stackable layers) with wind drifting and deep-pile fall-damage cushioning (`>= 6` layers).
+- **Winter, Roofs, Blizzards & Avalanches:** Natural crop/sapling/stem growth halt in freezing
+  temperatures; vanilla snow stacking up to 24 layers (`snow_block` + `snow`); wind-driven
+  snow drifting; wood-only flat roof snow-load warnings (6–7 layers) and unsupported-interior
+  collapse (8 layers, `#terraflux:collapsible_roofs`); downhill stair roof snow slides;
+  budgeted `AvalancheScheduler` (`diff >= 2` downhill, `#terraflux:avalanche_stoppers` tree
+  blocking, snowball `+1` trigger); blizzard weather (sky-light-scaled & day/night-tinted
+  client fog, angled snow particles, server frost with leather-armor parity, 2× exhaustion).
+- **Spring Thermal, Ice & Meltwater Floods:** O(1) block-light heat sources melting snow to
+  vapor without winter floods; angled 3D sun-vector DDA shadow raycasting preserving building
+  shadows in snow; shore-in freezing (`terraflux:thin_ice` with sprint/fall cracking →
+  `terraflux:thick_ice` boat highways → spring thaw); volumetric `terraflux:meltwater` (1–8)
+  with budgeted downhill pooling, river bank flooding (washing away riverside crops), and
+  summer evaporation.
+- **Summer Drought, Wind Wildfires & Regeneration:** Water moisture radius (`4` blocks)
+  keeping shoreline grass green and fire-resistant; thread-safe client dry-grass yellowing;
+  summer lightning & wind-aligned wildfire spread converting burned soil to
+  `terraflux:charred_ground`; natural sapling sprouting, `3.5×` accelerated growth on charred
+  ground, soil recovery to grass, and amortized chunk climate catch-up.
+- **Admin & Debug Commands:** `/terraflux status`, `/terraflux temp`, `/terraflux inspect`,
+  `/terraflux season set <spring|summer|autumn|winter>`, `/terraflux wind set <angle> <speed>`,
+  `/terraflux wind auto`.

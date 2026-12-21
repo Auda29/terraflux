@@ -1,0 +1,88 @@
+name: Bug report
+description: Report a reproducible TerraFlux problem with versions, climate state, and logs.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Search existing issues first. Use exact versions, including the full TerraFlux JAR filename.
+        Review logs for tokens, private server addresses, chat, and local paths before attaching them.
+        Never attach account files. Keep the relevant error and stack trace.
+  - type: input
+    id: mod_version
+    attributes:
+      label: TerraFlux version / full JAR filename
+      placeholder: terraflux-0.1.0-alpha.1+mc1.21.1.jar
+    validations:
+      required: true
+  - type: dropdown
+    id: minecraft
+    attributes:
+      label: Minecraft version
+      options:
+        - 1.21.1
+        - Other (specify exact version below)
+    validations:
+      required: true
+  - type: dropdown
+    id: loader
+    attributes:
+      label: Loader
+      options:
+        - Fabric
+        - NeoForge
+        - Other (specify below)
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Exact environment versions
+      description: Loader version, Java version, OS, Fabric API version, and relevant mods (e.g., Sodium, Iris, Lithium, shader pack).
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Where does it happen?
+      options:
+        - Singleplayer
+        - LAN host or guest
+        - Dedicated server
+    validations:
+      required: true
+  - type: textarea
+    id: climate_state
+    attributes:
+      label: TerraFlux climate & config state
+      description: Paste output of `/terraflux status`, `/terraflux temp`, and `/terraflux inspect` if available, plus any non-default settings in `config/terraflux.json`.
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Number the steps. Include repeatability and restart behavior.
+      placeholder: |
+        1. Create/open an Overworld...
+        2. Run /terraflux season set ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected and actual behavior
+      description: Include the exact error message and screenshots if useful.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs and crash reports
+      description: Attach logs/latest.log immediately after the failure and any matching crash-reports/crash-*.txt.
+    validations:
+      required: true
+  - type: textarea
+    id: performance
+    attributes:
+      label: Performance details
+      description: For TPS/FPS/memory issues, include heap size, simulation distance, active avalanche/hydrology queue counts from `/terraflux inspect`, and hardware. Otherwise leave blank.
