@@ -4,14 +4,19 @@ import dev.terraflux.core.config.TerraFluxConfig;
 import dev.terraflux.core.ecology.FoliageColorModel;
 import dev.terraflux.core.season.Season;
 import dev.terraflux.core.season.TemperatureModel;
+import dev.terraflux.core.weather.BlizzardModel;
 import dev.terraflux.core.weather.WindState;
 import dev.terraflux.fabric.network.TerraFluxSyncPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.ColorResolver;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Client-side mirror of server climate state, consumed by foliage tinting,
@@ -35,7 +40,9 @@ public final class ClientClimateState {
 		}
 	}
 
+	private static TerraFluxConfig syncedConfig;
 	private static volatile Tint tint;
+	private static volatile float blizzard;
 
 	private ClientClimateState() {
 	}
@@ -48,11 +55,14 @@ public final class ClientClimateState {
 		dayInSeason = payload.dayInSeason();
 		daysPerSeason = payload.daysPerSeason();
 		wind = new WindState(payload.windX(), payload.windZ(), payload.windSpeed(), payload.windAngleDegrees(), false);
+		TerraFluxConfig config = new TerraFluxConfig();
+		config.seasonalAmplitude = payload.seasonalAmplitude();
+		config.altitudeLapseRate = payload.altitudeLapseRate();
+		config.blizzardTempThreshold = payload.blizzardTempThreshold();
+		config.blizzardWindThreshold = payload.blizzardWindThreshold();
+		syncedConfig = config;
 		Minecraft client = Minecraft.getInstance();
 		if (refresh && client.level != null) {
-			TerraFluxConfig config = new TerraFluxConfig();
-			config.seasonalAmplitude = payload.seasonalAmplitude();
-			config.altitudeLapseRate = payload.altitudeLapseRate();
 			Tint previous = tint;
 			tint = new Tint(yearProgress, config, client.level);
 			boolean tinted = yearProgress > FoliageColorModel.AUTUMN_ONSET;
@@ -64,12 +74,50 @@ public final class ClientClimateState {
 	}
 
 	static void changeLevel(ClientLevel level) {
-		Tint previous = tint;
-		if (previous != null) tint = new Tint(previous.year(), previous.config(), level);
+		blizzard = 0;
+		if (syncedConfig != null) tint = new Tint(yearProgress, syncedConfig, level);
 	}
 
 	static void reset() {
+		syncedConfig = null;
 		tint = null;
+		blizzard = 0;
+	}
+
+	public static float blizzard() {
+		return blizzard;
+	}
+
+	// Only the client tick reads world data. Rendering consumes one published intensity.
+	static void tickBlizzard(Minecraft client) {
+		ClientLevel level = client.level;
+		Tint snapshot = tint;
+		if (level == null || client.player == null || snapshot == null || !snapshot.overworld() || !level.isRaining()) {
+			blizzard = 0;
+			return;
+		}
+		BlockPos pos = client.player.blockPosition();
+		TerraFluxConfig config = snapshot.config();
+		double temp = TemperatureModel.evaluate(level.getBiome(pos).value().getBaseTemperature(), yearProgress,
+				pos.getY(), level.getSeaLevel(), true, 0, config).total();
+		WindState current = wind;
+		float intensity = (float) BlizzardModel.intensity(true, temp, current.speed(),
+				config.blizzardTempThreshold, config.blizzardWindThreshold);
+		Vec3 camera = client.gameRenderer.getMainCamera().getPosition();
+		BlockPos eye = BlockPos.containing(camera);
+		float sky = level.getBrightness(LightLayer.SKY, eye) / 15.0F;
+		blizzard = intensity * sky;
+		if (intensity <= 0 || client.isPaused()) return;
+		double speed = 0.35 * current.speed();
+		for (int i = 0; i < 20 * intensity; i++) {
+			double x = camera.x + level.random.nextDouble() * 18 - 9;
+			double y = camera.y + level.random.nextDouble() * 7 - 1;
+			double z = camera.z + level.random.nextDouble() * 18 - 9;
+			BlockPos spawn = BlockPos.containing(x, y, z);
+			if (level.getHeight(Heightmap.Types.MOTION_BLOCKING, spawn.getX(), spawn.getZ()) <= y) {
+				level.addParticle(ParticleTypes.SNOWFLAKE, x, y, z, current.dirX() * speed, -0.14, current.dirZ() * speed);
+			}
+		}
 	}
 
 	static int foliageColor(int base, BlockAndTintGetter view, BlockPos pos) {

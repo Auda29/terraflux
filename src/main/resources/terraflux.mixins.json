@@ -2,7 +2,12 @@
 	"required": true,
 	"package": "dev.terraflux.fabric.mixin",
 	"compatibilityLevel": "JAVA_21",
-	"mixins": [],
+	"mixins": [
+		"WinterGrowthMixin",
+		"SnowballMixin",
+		"SnowLayerMixin",
+		"PlayerExhaustionMixin"
+	],
 	"injectors": {
 		"defaultRequire": 1
 	}

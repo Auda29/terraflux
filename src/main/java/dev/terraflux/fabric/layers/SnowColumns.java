@@ -1,0 +1,89 @@
+package dev.terraflux.fabric.layers;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SnowLayerBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+
+/** Column snapshots are short-lived. Callers must check the loaded neighborhood before reading. */
+public final class SnowColumns {
+	public static final int MAX_SNOW_LAYERS = 24;
+	private static final int BLOCK_LAYERS = 8;
+
+	private SnowColumns() {
+	}
+
+	public static boolean isSnow(BlockState state) {
+		return state.is(Blocks.SNOW) || state.is(Blocks.SNOW_BLOCK);
+	}
+
+	public static Column surface(ServerLevel level, BlockPos pos) {
+		int y = level.getHeight(Heightmap.Types.WORLD_SURFACE, pos.getX(), pos.getZ());
+		return fromTop(level, pos.atY(y - 1));
+	}
+
+	static Column fromTop(ServerLevel level, BlockPos top) {
+		BlockPos ground = top;
+		int layers = 0;
+		for (int i = 0; i < MAX_SNOW_LAYERS / BLOCK_LAYERS; i++) {
+			BlockState state = level.getBlockState(ground);
+			if (!isSnow(state)) break;
+			layers += state.is(Blocks.SNOW_BLOCK) ? BLOCK_LAYERS : state.getValue(SnowLayerBlock.LAYERS);
+			ground = ground.below();
+		}
+		return new Column(ground, layers);
+	}
+
+	public record Column(BlockPos ground, int layers) {
+		public BlockPos top() {
+			return ground.above(blocks(layers));
+		}
+
+		private static int blocks(int count) {
+			return Math.ceilDiv(count, BLOCK_LAYERS);
+		}
+
+		boolean canHold(ServerLevel level, int count) {
+			if (count < 0 || count > MAX_SNOW_LAYERS || level.isOutsideBuildHeight(ground)
+					|| isSnow(level.getBlockState(ground))) return false; // deeper natural snowpack
+			if (count <= layers) return true;
+			if (layers == 0 && !Blocks.SNOW.defaultBlockState().canSurvive(level, ground.above())) return false;
+			for (int i = blocks(layers) + 1; i <= blocks(count); i++) {
+				BlockPos pos = ground.above(i);
+				if (level.isOutsideBuildHeight(pos) || !level.getBlockState(pos).isAir()) return false;
+			}
+			return true;
+		}
+
+		/** After validation, remove top-down and build bottom-up so a cap never loses its support. */
+		void write(ServerLevel level, int count) {
+			int height = blocks(count);
+			for (int i = blocks(layers); i > height; i--) {
+				level.removeBlock(ground.above(i), false);
+			}
+			for (int i = 1; i <= height; i++) {
+				BlockPos pos = ground.above(i);
+				BlockState state = i < height ? Blocks.SNOW_BLOCK.defaultBlockState()
+						: Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, count - (i - 1) * BLOCK_LAYERS);
+				if (level.getBlockState(pos) != state) level.setBlockAndUpdate(pos, state);
+			}
+		}
+
+		boolean addLayer(ServerLevel level) {
+			if (!canHold(level, layers + 1)) return false;
+			write(level, layers + 1);
+			return true;
+		}
+
+		boolean transfer(ServerLevel level, Column target, int amount) {
+			if (amount <= 0 || !canHold(level, layers - amount) || !target.canHold(level, target.layers + amount)) {
+				return false;
+			}
+			target.write(level, target.layers + amount);
+			write(level, layers - amount);
+			return true;
+		}
+	}
+}

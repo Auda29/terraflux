@@ -10,6 +10,7 @@ import dev.terraflux.core.season.Season;
 import dev.terraflux.core.season.SeasonClock;
 import dev.terraflux.core.season.TemperatureModel;
 import dev.terraflux.core.weather.WindState;
+import dev.terraflux.fabric.LocalClimate;
 import dev.terraflux.fabric.TerraFluxMod;
 import dev.terraflux.fabric.config.TerraFluxConfigManager;
 import dev.terraflux.fabric.data.DormantFoliageData;
@@ -93,20 +94,26 @@ public final class TerraFluxCommands {
 	private static int inspect(CommandSourceStack source) {
 		ServerLevel level = source.getServer().overworld();
 		if (source.getLevel() != level) {
-			source.sendFailure(Component.literal("[TerraFlux] Foliage simulation runs in the Overworld."));
+			source.sendFailure(Component.literal("[TerraFlux] Simulation runs in the Overworld."));
 			return 0;
 		}
 		TerraFluxConfig config = TerraFluxConfigManager.get();
 		SeasonClock.Snapshot season = TerraFluxWorldData.get(level).getSeasonSnapshot(level, config);
+		BlockPos pos = BlockPos.containing(source.getPosition());
+		if (!LocalClimate.loaded(level, pos)) {
+			source.sendFailure(Component.literal("[TerraFlux] Chunk neighborhood is not loaded."));
+			return 0;
+		}
 		double temp = evaluateAtSource(source, season, config).total();
-		ChunkPos chunk = new ChunkPos(BlockPos.containing(source.getPosition()));
+		double intensity = LocalClimate.blizzard(level, pos, config);
+		ChunkPos chunk = new ChunkPos(pos);
 		DormantFoliageData data = DormantFoliageData.get(level);
 		String phase = LeafCycleModel.shouldShed(temp, season.yearProgress()) ? "shedding"
 				: LeafCycleModel.shouldRegrow(temp, season.yearProgress()) ? "regrowth" : "stable";
 		source.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
-				"[TerraFlux] Chunk %s | Dormant leaves %d%s | Local temp %.2f | %s (shed < %.2f, regrow > %.2f)",
+				"[TerraFlux] Chunk %s | Dormant leaves %d%s | Local temp %.2f | %s (shed < %.2f, regrow > %.2f) | Blizzard %.2f | Avalanche queue %d",
 				chunk, data.count(chunk.toLong()), data.full() ? " (storage full)" : "", temp, phase,
-				LeafCycleModel.SHED_BELOW, LeafCycleModel.REGROW_ABOVE)), false);
+				LeafCycleModel.SHED_BELOW, LeafCycleModel.REGROW_ABOVE, intensity, TerraFluxMod.WINTER.queued())), false);
 		return 1;
 	}
 

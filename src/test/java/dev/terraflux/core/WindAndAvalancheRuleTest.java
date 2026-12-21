@@ -11,6 +11,18 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class WindAndAvalancheRuleTest {
+	@Test
+	void groundElevationDistinguishesSlopesFromLevelDrifts() {
+		assertFalse(AvalancheRule.canTransfer(19, 18, 90, 89, 2, false));
+		assertTrue(AvalancheRule.canTransfer(20, 18, 90, 89, 2, false));
+		assertFalse(AvalancheRule.canTransfer(20, 18, 90, 89, 3, false));
+		assertFalse(AvalancheRule.canTransfer(20, 18, 90, 89, 2, true));
+		assertFalse(AvalancheRule.canTransfer(20, 17, 90, 90, 2, false));
+		assertTrue(AvalancheRule.canTransfer(20, 16, 90, 90, 2, false));
+		assertFalse(AvalancheRule.canTransfer(20, 16, 90, 90, 5, false));
+		assertFalse(AvalancheRule.canTransfer(20, 0, 90, 91, 2, false));
+	}
+
 
 	@Test
 	void windVectorIsNormalizedAndSpeedIncreasesInStorms() {

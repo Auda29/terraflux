@@ -2,8 +2,8 @@ package dev.terraflux.fabric.ecology;
 
 import dev.terraflux.core.config.TerraFluxConfig;
 import dev.terraflux.core.ecology.LeafCycleModel;
-import dev.terraflux.core.season.TemperatureModel;
 import dev.terraflux.core.weather.WindState;
+import dev.terraflux.fabric.LocalClimate;
 import dev.terraflux.fabric.block.LeafPileBlock;
 import dev.terraflux.fabric.data.DormantFoliageData;
 import dev.terraflux.fabric.data.TerraFluxWorldData;
@@ -55,13 +55,7 @@ public final class FoliageSimulation {
 			offset = (offset + 1) % (WIDTH * WIDTH);
 		}
 		LevelChunk chunk = level.getChunkSource().getChunkNow(x, z);
-		if (chunk == null) return;
-		// Require a loaded border for log search, neighbor updates, biome sampling and drift.
-		for (int dx = -1; dx <= 1; dx++) {
-			for (int dz = -1; dz <= 1; dz++) {
-				if (level.getChunkSource().getChunkNow(x + dx, z + dz) == null) return;
-			}
-		}
+		if (chunk == null || !LocalClimate.loaded(level, chunk.getPos().getWorldPosition())) return;
 
 		TerraFluxWorldData climate = TerraFluxWorldData.get(level);
 		double year = climate.getSeasonSnapshot(level, config).yearProgress();
@@ -101,7 +95,7 @@ public final class FoliageSimulation {
 				} else if (cooling && natural(state) && !data.full()
 						&& state.getValue(LeavesBlock.DISTANCE) < LeavesBlock.DECAY_DISTANCE) {
 					BlockPos pos = chunk.getPos().getBlockAt(x, level.getMinBuildHeight() + y, z);
-					if (LeafCycleModel.shouldShed(temperature(level, pos, year, config), year)
+					if (LeafCycleModel.shouldShed(LocalClimate.temperature(level, pos, year, config), year)
 							&& !supportsLeaves(level, pos, state)) {
 						shed(level, pos, state, data);
 						if (++sheds == SHED_LIMIT) break scan;
@@ -118,11 +112,6 @@ public final class FoliageSimulation {
 	private static boolean natural(BlockState state) {
 		return state.getBlock() instanceof LeavesBlock && !state.getValue(LeavesBlock.PERSISTENT)
 				&& FoliageTags.deciduous(state);
-	}
-
-	private static double temperature(ServerLevel level, BlockPos pos, double year, TerraFluxConfig config) {
-		return TemperatureModel.evaluate(level.getBiome(pos).value().getBaseTemperature(), year,
-				pos.getY(), level.getSeaLevel(), level.isRaining(), 0, config).total();
 	}
 
 	private static boolean supportsLeaves(ServerLevel level, BlockPos pos, BlockState state) {
@@ -161,7 +150,7 @@ public final class FoliageSimulation {
 		for (int i = 0; i < attempts; i++) {
 			DormantFoliageData.Leaf leaf = data.next(key);
 			BlockPos pos = BlockPos.of(leaf.pos());
-			if (!LeafCycleModel.shouldRegrow(temperature(level, pos, year, config), year)) continue;
+			if (!LeafCycleModel.shouldRegrow(LocalClimate.temperature(level, pos, year, config), year)) continue;
 			BlockPos anchor = BlockPos.of(leaf.anchorLogPos());
 			BlockState target = level.getBlockState(pos);
 			BlockState restored = BuiltInRegistries.BLOCK.get(leaf.blockId()).defaultBlockState();

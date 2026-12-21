@@ -7,6 +7,7 @@ import dev.terraflux.fabric.network.TerraFluxSyncPayload;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -26,6 +27,7 @@ public final class TerraFluxClient implements ClientModInitializer {
 		);
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClientClimateState.reset());
 		ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register((client, level) -> ClientClimateState.changeLevel(level));
+		ClientTickEvents.END_CLIENT_TICK.register(ClientClimateState::tickBlizzard);
 		ColorResolverRegistry.register(ClientClimateState.BIOME_TEMPERATURE);
 		BlockRenderLayerMap.INSTANCE.putBlock(LeafPileBlock.INSTANCE, RenderType.cutoutMipped());
 		ColorProviderRegistry.BLOCK.register((state, view, pos, tint) ->

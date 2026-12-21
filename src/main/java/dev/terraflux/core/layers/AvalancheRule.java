@@ -16,6 +16,14 @@ public final class AvalancheRule {
 		return (upperLayers - lowerLayers) >= diffThreshold;
 	}
 
+	/** Compare the ground beneath each column, independent of the height of its snow cap. */
+	public static boolean canTransfer(int upperLayers, int lowerLayers, int groundY, int neighborGroundY,
+									  int diffThreshold, boolean blockedByStopper) {
+		if (neighborGroundY > groundY) return false;
+		int threshold = neighborGroundY == groundY ? Math.max(4, diffThreshold) : Math.max(1, diffThreshold);
+		return isUnstable(upperLayers, lowerLayers, threshold, blockedByStopper);
+	}
+
 	/**
 	 * Performs one deterministic cascade pass down a 1D slope (index 0 = top, length-1 = bottom)
 	 * respecting a per-tick transfer budget. Returns the number of layer transfers performed.

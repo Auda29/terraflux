@@ -8,6 +8,7 @@ import dev.terraflux.fabric.command.TerraFluxCommands;
 import dev.terraflux.fabric.config.TerraFluxConfigManager;
 import dev.terraflux.fabric.data.TerraFluxWorldData;
 import dev.terraflux.fabric.ecology.FoliageSimulation;
+import dev.terraflux.fabric.layers.WinterSimulation;
 import dev.terraflux.fabric.network.TerraFluxSyncPayload;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -26,6 +27,7 @@ public final class TerraFluxMod implements ModInitializer {
 	public static final String MOD_ID = "terraflux";
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
+	public static final WinterSimulation WINTER = new WinterSimulation();
 	private final FoliageSimulation foliage = new FoliageSimulation();
 	private int syncTickCounter = 0;
 
@@ -47,6 +49,7 @@ public final class TerraFluxMod implements ModInitializer {
 		ServerTickEvents.END_SERVER_TICK.register(this::onServerTick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			foliage.reset();
+			WINTER.reset();
 			syncTickCounter = 0;
 		});
 
@@ -57,6 +60,7 @@ public final class TerraFluxMod implements ModInitializer {
 
 	private void onServerTick(MinecraftServer server) {
 		foliage.tick(server.overworld(), TerraFluxConfigManager.get());
+		WINTER.tick(server.overworld(), TerraFluxConfigManager.get());
 		int interval = Math.max(20, TerraFluxConfigManager.get().syncIntervalTicks);
 		syncTickCounter++;
 		if (syncTickCounter >= interval) {
