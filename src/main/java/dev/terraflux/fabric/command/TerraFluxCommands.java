@@ -5,12 +5,14 @@ import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import dev.terraflux.core.config.TerraFluxConfig;
+import dev.terraflux.core.ecology.LeafCycleModel;
 import dev.terraflux.core.season.Season;
 import dev.terraflux.core.season.SeasonClock;
 import dev.terraflux.core.season.TemperatureModel;
 import dev.terraflux.core.weather.WindState;
 import dev.terraflux.fabric.TerraFluxMod;
 import dev.terraflux.fabric.config.TerraFluxConfigManager;
+import dev.terraflux.fabric.data.DormantFoliageData;
 import dev.terraflux.fabric.data.TerraFluxWorldData;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -18,6 +20,7 @@ import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
 
 import java.util.Arrays;
 import java.util.Locale;
@@ -36,6 +39,7 @@ public final class TerraFluxCommands {
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(Commands.literal("terraflux")
 				.then(Commands.literal("status").executes(ctx -> showStatus(ctx.getSource())))
+				.then(Commands.literal("inspect").executes(ctx -> inspect(ctx.getSource())))
 				.then(Commands.literal("temp").executes(ctx -> showTemperature(ctx.getSource())))
 				.then(Commands.literal("season")
 						.requires(src -> src.hasPermission(2))
@@ -83,6 +87,26 @@ public final class TerraFluxCommands {
 				wind.manualOverride() ? " manual" : "",
 				temp.total()
 		)), false);
+		return 1;
+	}
+
+	private static int inspect(CommandSourceStack source) {
+		ServerLevel level = source.getServer().overworld();
+		if (source.getLevel() != level) {
+			source.sendFailure(Component.literal("[TerraFlux] Foliage simulation runs in the Overworld."));
+			return 0;
+		}
+		TerraFluxConfig config = TerraFluxConfigManager.get();
+		SeasonClock.Snapshot season = TerraFluxWorldData.get(level).getSeasonSnapshot(level, config);
+		double temp = evaluateAtSource(source, season, config).total();
+		ChunkPos chunk = new ChunkPos(BlockPos.containing(source.getPosition()));
+		DormantFoliageData data = DormantFoliageData.get(level);
+		String phase = LeafCycleModel.shouldShed(temp, season.yearProgress()) ? "shedding"
+				: LeafCycleModel.shouldRegrow(temp, season.yearProgress()) ? "regrowth" : "stable";
+		source.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
+				"[TerraFlux] Chunk %s | Dormant leaves %d%s | Local temp %.2f | %s (shed < %.2f, regrow > %.2f)",
+				chunk, data.count(chunk.toLong()), data.full() ? " (storage full)" : "", temp, phase,
+				LeafCycleModel.SHED_BELOW, LeafCycleModel.REGROW_ABOVE)), false);
 		return 1;
 	}
 

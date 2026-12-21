@@ -1,0 +1,52 @@
+{
+	"parent": "minecraft:block/block",
+	"textures": {
+		"leaf": "minecraft:block/oak_leaves",
+		"particle": "#leaf"
+	},
+	"elements": [
+		{
+			"from": [
+				0,
+				0,
+				0
+			],
+			"to": [
+				16,
+				12,
+				16
+			],
+			"faces": {
+				"up": {
+					"texture": "#leaf",
+					"tintindex": 0
+				},
+				"down": {
+					"texture": "#leaf",
+					"tintindex": 0,
+					"cullface": "down"
+				},
+				"north": {
+					"texture": "#leaf",
+					"tintindex": 0,
+					"cullface": "north"
+				},
+				"south": {
+					"texture": "#leaf",
+					"tintindex": 0,
+					"cullface": "south"
+				},
+				"east": {
+					"texture": "#leaf",
+					"tintindex": 0,
+					"cullface": "east"
+				},
+				"west": {
+					"texture": "#leaf",
+					"tintindex": 0,
+					"cullface": "west"
+				}
+			}
+		}
+	]
+}

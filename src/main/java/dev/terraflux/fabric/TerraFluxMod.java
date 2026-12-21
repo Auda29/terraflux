@@ -3,12 +3,15 @@ package dev.terraflux.fabric;
 import dev.terraflux.core.config.TerraFluxConfig;
 import dev.terraflux.core.season.SeasonClock;
 import dev.terraflux.core.weather.WindState;
+import dev.terraflux.fabric.block.LeafPileBlock;
 import dev.terraflux.fabric.command.TerraFluxCommands;
 import dev.terraflux.fabric.config.TerraFluxConfigManager;
 import dev.terraflux.fabric.data.TerraFluxWorldData;
+import dev.terraflux.fabric.ecology.FoliageSimulation;
 import dev.terraflux.fabric.network.TerraFluxSyncPayload;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -23,11 +26,13 @@ public final class TerraFluxMod implements ModInitializer {
 	public static final String MOD_ID = "terraflux";
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
+	private final FoliageSimulation foliage = new FoliageSimulation();
 	private int syncTickCounter = 0;
 
 	@Override
 	public void onInitialize() {
 		TerraFluxConfigManager.load();
+		LeafPileBlock.register();
 
 		PayloadTypeRegistry.playS2C().register(TerraFluxSyncPayload.TYPE, TerraFluxSyncPayload.STREAM_CODEC);
 
@@ -40,6 +45,10 @@ public final class TerraFluxMod implements ModInitializer {
 		);
 
 		ServerTickEvents.END_SERVER_TICK.register(this::onServerTick);
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			foliage.reset();
+			syncTickCounter = 0;
+		});
 
 		LOGGER.info("TerraFlux initialized (seasonLengthDays={}, roofCollapseEnabled={})",
 				TerraFluxConfigManager.get().seasonLengthDays,
@@ -47,6 +56,7 @@ public final class TerraFluxMod implements ModInitializer {
 	}
 
 	private void onServerTick(MinecraftServer server) {
+		foliage.tick(server.overworld(), TerraFluxConfigManager.get());
 		int interval = Math.max(20, TerraFluxConfigManager.get().syncIntervalTicks);
 		syncTickCounter++;
 		if (syncTickCounter >= interval) {
@@ -72,6 +82,6 @@ public final class TerraFluxMod implements ModInitializer {
 		TerraFluxWorldData data = TerraFluxWorldData.get(overworld);
 		SeasonClock.Snapshot season = data.getSeasonSnapshot(overworld, config);
 		WindState wind = data.getWindState(overworld);
-		return TerraFluxSyncPayload.from(season, wind);
+		return TerraFluxSyncPayload.from(season, wind, config);
 	}
 }

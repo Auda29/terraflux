@@ -1,5 +1,6 @@
 package dev.terraflux.fabric.network;
 
+import dev.terraflux.core.config.TerraFluxConfig;
 import dev.terraflux.core.season.Season;
 import dev.terraflux.core.season.SeasonClock;
 import dev.terraflux.core.weather.WindState;
@@ -16,7 +17,9 @@ public record TerraFluxSyncPayload(
 		double windX,
 		double windZ,
 		double windSpeed,
-		double windAngleDegrees
+		double windAngleDegrees,
+		double seasonalAmplitude,
+		double altitudeLapseRate
 ) implements CustomPacketPayload {
 
 	public static final CustomPacketPayload.Type<TerraFluxSyncPayload> TYPE =
@@ -25,7 +28,7 @@ public record TerraFluxSyncPayload(
 	public static final StreamCodec<RegistryFriendlyByteBuf, TerraFluxSyncPayload> STREAM_CODEC =
 			StreamCodec.ofMember(TerraFluxSyncPayload::write, TerraFluxSyncPayload::read);
 
-	public static TerraFluxSyncPayload from(SeasonClock.Snapshot season, WindState wind) {
+	public static TerraFluxSyncPayload from(SeasonClock.Snapshot season, WindState wind, TerraFluxConfig config) {
 		return new TerraFluxSyncPayload(
 				season.season().ordinal(),
 				season.yearProgress(),
@@ -34,7 +37,9 @@ public record TerraFluxSyncPayload(
 				wind.dirX(),
 				wind.dirZ(),
 				wind.speed(),
-				wind.angleDegrees()
+				wind.angleDegrees(),
+				config.seasonalAmplitude,
+				config.altitudeLapseRate
 		);
 	}
 
@@ -47,6 +52,8 @@ public record TerraFluxSyncPayload(
 		buf.writeDouble(windZ);
 		buf.writeDouble(windSpeed);
 		buf.writeDouble(windAngleDegrees);
+		buf.writeDouble(seasonalAmplitude);
+		buf.writeDouble(altitudeLapseRate);
 	}
 
 	private static TerraFluxSyncPayload read(RegistryFriendlyByteBuf buf) {
@@ -55,6 +62,8 @@ public record TerraFluxSyncPayload(
 				buf.readDouble(),
 				buf.readVarInt(),
 				buf.readVarInt(),
+				buf.readDouble(),
+				buf.readDouble(),
 				buf.readDouble(),
 				buf.readDouble(),
 				buf.readDouble(),
