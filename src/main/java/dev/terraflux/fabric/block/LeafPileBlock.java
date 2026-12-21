@@ -1,6 +1,8 @@
 package dev.terraflux.fabric.block;
 
+import dev.terraflux.core.ecology.LeafCycleModel;
 import dev.terraflux.core.layers.LayerDriftRule;
+import dev.terraflux.core.season.Season;
 import dev.terraflux.fabric.TerraFluxMod;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
@@ -15,6 +17,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -35,6 +38,15 @@ public final class LeafPileBlock extends SnowLayerBlock {
 	public static void register() {
 		Registry.register(BuiltInRegistries.BLOCK,
 				ResourceLocation.fromNamespaceAndPath(TerraFluxMod.MOD_ID, "leaf_pile"), INSTANCE);
+	}
+
+	public static boolean decompose(ServerLevel level, BlockPos pos, BlockState state, double temp, double year,
+									boolean catchUp) {
+		double chance = LeafCycleModel.decayChance(temp, year, level.isRaining());
+		if (chance == 0 || !catchUp && level.random.nextDouble() >= chance) return false;
+		int layers = state.getValue(LAYERS);
+		return level.setBlockAndUpdate(pos, layers == 1 || catchUp && year >= Season.SUMMER.startProgress()
+				? Blocks.AIR.defaultBlockState() : state.setValue(LAYERS, layers - 1));
 	}
 
 	@Override

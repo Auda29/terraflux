@@ -1,7 +1,7 @@
 {
 	"parent": "minecraft:block/block",
 	"textures": {
-		"leaf": "minecraft:block/oak_leaves",
+		"leaf": "terraflux:block/leaf_pile",
 		"particle": "#leaf"
 	},
 	"elements": [
@@ -18,32 +18,26 @@
 			],
 			"faces": {
 				"up": {
-					"texture": "#leaf",
-					"tintindex": 0
+					"texture": "#leaf"
 				},
 				"down": {
 					"texture": "#leaf",
-					"tintindex": 0,
 					"cullface": "down"
 				},
 				"north": {
 					"texture": "#leaf",
-					"tintindex": 0,
 					"cullface": "north"
 				},
 				"south": {
 					"texture": "#leaf",
-					"tintindex": 0,
 					"cullface": "south"
 				},
 				"east": {
 					"texture": "#leaf",
-					"tintindex": 0,
 					"cullface": "east"
 				},
 				"west": {
 					"texture": "#leaf",
-					"tintindex": 0,
 					"cullface": "west"
 				}
 			}

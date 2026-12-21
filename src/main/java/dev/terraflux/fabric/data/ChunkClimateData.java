@@ -12,7 +12,6 @@ public final class ChunkClimateData extends SavedData {
 	private static final int CAP = 16384;
 	private static final Factory<ChunkClimateData> FACTORY = new Factory<>(ChunkClimateData::new, ChunkClimateData::load, null);
 	private final LinkedHashMap<Long, Long> lastSimulatedDayTime = new LinkedHashMap<>();
-	private int remainder;
 
 	public static ChunkClimateData get(ServerLevel level) {
 		return level.getDataStorage().computeIfAbsent(FACTORY, "terraflux_chunks");
@@ -27,21 +26,12 @@ public final class ChunkClimateData extends SavedData {
 		return previous != null && Math.abs(time - previous) >= seasonTicks / 2;
 	}
 
-	/** One shared fractional level prevents rounding away isolated single layers across saves. */
-	public boolean convertLayer(int ratio) {
-		setDirty();
-		if (++remainder < Math.max(1, ratio)) return false;
-		remainder = 0;
-		return true;
-	}
-
 	static ChunkClimateData load(CompoundTag tag, HolderLookup.Provider registries) {
 		ChunkClimateData data = new ChunkClimateData();
 		long[] entries = tag.getLongArray("lastSimulatedDayTime");
 		for (int i = 0; i + 1 < entries.length && i < CAP * 2; i += 2) {
 			data.lastSimulatedDayTime.put(entries[i], entries[i + 1]);
 		}
-		data.remainder = Math.max(0, tag.getInt("remainder"));
 		return data;
 	}
 
@@ -54,7 +44,6 @@ public final class ChunkClimateData extends SavedData {
 			entries[i++] = entry.getValue();
 		}
 		tag.putLongArray("lastSimulatedDayTime", entries);
-		tag.putInt("remainder", remainder);
 		return tag;
 	}
 }

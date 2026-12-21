@@ -1,6 +1,6 @@
 package dev.terraflux.fabric.block;
 
-import dev.terraflux.fabric.TerraFluxMod;
+import dev.terraflux.fabric.LocalClimate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -51,19 +51,12 @@ public final class MeltwaterBlock extends Block {
 		if (entity.getY() < pos.getY() + state.getValue(LEVEL) / 8.0) entity.clearFire();
 	}
 
-	@Override
-	protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos from, boolean moving) {
-		if (level instanceof ServerLevel && level.dimension() == Level.OVERWORLD) TerraFluxMod.WATER.enqueue(pos);
-	}
-
-	@Override
-	protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moving) {
-		if (level instanceof ServerLevel && level.dimension() == Level.OVERWORLD) TerraFluxMod.WATER.enqueue(pos);
-	}
-
+	// Compatibility with alpha.1 worlds. New runoff uses vanilla water.
 	@Override
 	protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-		// Revive stable pools after reload. Only random ticks age water, independently of queue traffic.
-		if (level.dimension() == Level.OVERWORLD) TerraFluxMod.WATER.age(pos);
+		if (!LocalClimate.loaded(level, pos)) return;
+		int depth = state.getValue(LEVEL);
+		if (depth == 1) level.removeBlock(pos, false);
+		else level.setBlockAndUpdate(pos, state.setValue(LEVEL, depth - 1));
 	}
 }

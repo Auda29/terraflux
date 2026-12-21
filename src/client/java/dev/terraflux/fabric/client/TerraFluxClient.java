@@ -1,8 +1,6 @@
 package dev.terraflux.fabric.client;
 
-import dev.terraflux.core.ecology.FoliageColorModel;
 import dev.terraflux.fabric.block.ClimateBlocks;
-import dev.terraflux.fabric.block.LeafPileBlock;
 import dev.terraflux.fabric.ecology.FoliageTags;
 import dev.terraflux.fabric.network.TerraFluxSyncPayload;
 import net.fabricmc.api.ClientModInitializer;
@@ -39,9 +37,6 @@ public final class TerraFluxClient implements ClientModInitializer {
 		ColorProviderRegistry.BLOCK.register((state, view, pos, tint) -> 0x594F4B, ClimateBlocks.CHARRED_GROUND);
 		ColorProviderRegistry.BLOCK.register((state, view, pos, tint) ->
 				view == null || pos == null ? 0x3F76E4 : BiomeColors.getAverageWaterColor(view, pos), ClimateBlocks.MELTWATER);
-		BlockRenderLayerMap.INSTANCE.putBlock(LeafPileBlock.INSTANCE, RenderType.cutoutMipped());
-		ColorProviderRegistry.BLOCK.register((state, view, pos, tint) ->
-				FoliageColorModel.leafPile(pos == null ? 0.5 : (state.getSeed(pos) & 255) / 255.0), LeafPileBlock.INSTANCE);
 
 		// Vanilla providers exist after startup. Tags are synced later and may change on reload.
 		ClientLifecycleEvents.CLIENT_STARTED.register(client -> {

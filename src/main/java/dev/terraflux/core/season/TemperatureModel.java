@@ -7,6 +7,8 @@ import dev.terraflux.core.config.TerraFluxConfig;
  * altitude lapse rate ("higher blocks are colder"), weather cooling, and nearby heat sources.
  */
 public final class TemperatureModel {
+	public static final double DROUGHT_THRESHOLD = 0.95;
+
 	private TemperatureModel() {
 	}
 
@@ -60,6 +62,6 @@ public final class TemperatureModel {
 	}
 
 	public static boolean isSummerDroughtZone(double temperature) {
-		return temperature > 1.15;
+		return temperature > DROUGHT_THRESHOLD;
 	}
 }

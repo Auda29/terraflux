@@ -40,4 +40,15 @@ class LeafCycleModelTest {
 		assertFalse(LeafCycleModel.shouldRegrow(0.9, 0.8));
 		assertTrue(LeafCycleModel.shouldRegrow(0.9, 1.1));
 	}
+
+	@Test
+	void leafPilesDecayInWarmSpringAndFasterInRainAndSummer() {
+		assertEquals(0, LeafCycleModel.decayChance(0.8, 0.6, true));
+		assertEquals(0, LeafCycleModel.decayChance(0.1, 0.3, true));
+		double spring = LeafCycleModel.decayChance(0.8, 0.1, false);
+		assertTrue(spring > 0);
+		assertTrue(LeafCycleModel.decayChance(0.8, 0.1, true) > spring);
+		assertTrue(LeafCycleModel.decayChance(0.8, 0.3, false) > spring);
+		assertEquals(1, LeafCycleModel.decayChance(0.8, 0.3, true));
+	}
 }

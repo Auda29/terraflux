@@ -31,4 +31,11 @@ class SunShadowModelTest {
 		assertEquals(0, SunShadowModel.meltChance(0.1, false, true));
 		assertTrue(SunShadowModel.meltChance(0.1, true, true) > 0);
 	}
+
+	@Test
+	void summerClearsWarmSnowEvenInShade() {
+		assertEquals(1, SunShadowModel.meltChance(0.15, false, true));
+		assertEquals(0.65, SunShadowModel.meltChance(0.15, false, false));
+		assertEquals(0, SunShadowModel.meltChance(0.14, false, false));
+	}
 }

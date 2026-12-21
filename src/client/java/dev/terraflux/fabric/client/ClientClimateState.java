@@ -9,6 +9,7 @@ import dev.terraflux.core.weather.BlizzardModel;
 import dev.terraflux.core.weather.WindState;
 import dev.terraflux.fabric.ecology.Moisture;
 import dev.terraflux.fabric.network.TerraFluxSyncPayload;
+import it.unimi.dsi.fastutil.HashCommon;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
@@ -17,6 +18,7 @@ import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.ColorResolver;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
@@ -97,6 +99,17 @@ public final class ClientClimateState {
 		return blizzard;
 	}
 
+	public static Biome.Precipitation precipitation(ClientLevel level, Biome biome, BlockPos pos, Biome.Precipitation vanilla) {
+		TerraFluxConfig config = syncedConfig;
+		if (level == null || config == null || vanilla == Biome.Precipitation.NONE
+				|| level.dimension() != Level.OVERWORLD) {
+			return vanilla;
+		}
+		double temp = TemperatureModel.evaluate(biome.getBaseTemperature(), yearProgress,
+				pos.getY(), level.getSeaLevel(), true, 0, config).total();
+		return TemperatureModel.isFreezing(temp) ? Biome.Precipitation.SNOW : Biome.Precipitation.RAIN;
+	}
+
 	// Only the client tick reads world data. Rendering consumes one published intensity.
 	static void tickBlizzard(Minecraft client) {
 		ClientLevel level = client.level;
@@ -133,7 +146,9 @@ public final class ClientClimateState {
 	static int foliageColor(int base, BlockAndTintGetter view, BlockPos pos) {
 		Tint snapshot = tint;
 		if (snapshot == null || !snapshot.overworld() || snapshot.year() <= FoliageColorModel.AUTUMN_ONSET) return base;
-		return FoliageColorModel.foliage(base, snapshot.temperature(view, pos), snapshot.year());
+		long crown = BlockPos.asLong(pos.getX() >> 2, 0, pos.getZ() >> 2);
+		double variation = (HashCommon.murmurHash3(crown) & 0xFFFF) / 65535.0;
+		return FoliageColorModel.foliage(base, snapshot.temperature(view, pos), snapshot.year(), variation);
 	}
 
 	static int grassColor(int base, BlockAndTintGetter view, BlockPos ground) {

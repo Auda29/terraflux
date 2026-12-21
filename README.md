@@ -26,17 +26,17 @@ ecology — drive a living yearly cycle where every action has consequences:
 
 ## Downloads and release status
 
-The current release is **0.1.0-alpha.1** (initial playable Alpha), built by the
+The current release is **0.1.0-alpha.2** (Visual & Simulation Polish Alpha), built by the
 [GitHub release workflow](.github/workflows/release.yml). Verify downloads against the
 release's `SHA256SUMS.txt`.
 
 | Minecraft | Loader | Filename | Java | Status |
 |---|---|---|---|---|
-| 1.21.1 | Fabric | `terraflux-0.1.0-alpha.1+mc1.21.1.jar` | 21+ | Alpha |
+| 1.21.1 | Fabric | `terraflux-0.1.0-alpha.2+mc1.21.1.jar` | 21+ | Alpha |
 | 1.21.1 | NeoForge | *(planned — Phase 6)* | 21+ | Planned |
 | 1.21.x / 26.x | Fabric & NeoForge | *(planned — Phase 6)* | 21+ / 25+ | Planned |
 
-See the [0.1.0-alpha.1 release notes](docs/releases/0.1.0-alpha.1.md) for current scope,
+See the [0.1.0-alpha.2 release notes](docs/releases/0.1.0-alpha.2.md) for current scope,
 verification status, and playtest instructions.
 
 ## Start playing

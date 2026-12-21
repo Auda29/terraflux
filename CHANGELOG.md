@@ -2,6 +2,29 @@
 
 All notable changes to TerraFlux are documented in this file.
 
+## [0.1.0-alpha.2] - 2026-12-21
+
+Visual & simulation polish pass based on the first in-game playtest screenshots.
+
+### Changed & Fixed
+- **Winter Precipitation:** Freezing Overworld precipitation now renders and sounds as
+  snowfall instead of rain (`LevelRendererMixin` + `PrecipitationMixin`) and lays down a
+  contiguous snow blanket in temperate biomes instead of sparse 1×1 confetti.
+- **Circular Simulation Radius:** Replaced small square sampling boxes with circular
+  simulation-distance-scaled discs in `WinterSimulation` (`48..96` blocks) and
+  `FoliageSimulation` (`5`-chunk disc).
+- **Real Vanilla Water Meltwater:** Upgraded `HydrologyScheduler` from blocky 2px
+  `terraflux:meltwater` tiles to tracked vanilla `minecraft:water` sources (`MeltwaterData`,
+  `FlowingFluidMixin` anti-infinite-source guard, `MeltwaterRemovalMixin`) with downhill
+  basin/river pooling, no 1×1 flat-grass puddles, full boat/swimming/shader water support,
+  and legacy `MeltwaterBlock` gradual cleanup.
+- **Autumn Colors & Leaf Piles:** Brightened autumn foliage palette (gold → orange → warm
+  red) with 4×4 crown-scale tree-to-tree variation; added opaque 16×16 `leaf_pile.png`
+  pixel-art texture; added spring/summer `leaf_pile` decomposition.
+- **Summer Drought & Cleanup:** Lowered summer drought threshold (`> 0.95`) so temperate
+  forests yellow outside watered margins, sped up summer snow melt, and expanded summer
+  catch-up to clear multi-layer snow columns and old leaf piles.
+
 ## [0.1.0-alpha.1] - 2026-12-21
 
 Initial playable Alpha for **Minecraft 1.21.1 (Fabric)** implementing the complete

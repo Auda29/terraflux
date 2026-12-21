@@ -24,7 +24,7 @@ public final class TerraFluxConfig {
 	public int avalancheBudgetPerTick = 96;
 
 	// System 4 & 5: Thermal & Hydrology
-	public int snowToMeltwaterRatio = 2;
+	public int snowToMeltwaterRatio = 4;
 	public int waterMoistureRadius = 4;
 
 	// System 6: Ecology & Fire

@@ -9,6 +9,7 @@ import dev.terraflux.core.weather.WindState;
 import dev.terraflux.fabric.LocalClimate;
 import dev.terraflux.fabric.TerraFluxMod;
 import dev.terraflux.fabric.block.ClimateBlocks;
+import dev.terraflux.fabric.block.LeafPileBlock;
 import dev.terraflux.fabric.data.ChunkClimateData;
 import dev.terraflux.fabric.data.TerraFluxWorldData;
 import dev.terraflux.fabric.hydrology.IceCycle;
@@ -26,8 +27,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import java.util.LinkedHashMap;
 
 public final class WinterSimulation {
-	private static final int SAMPLES_PER_TICK = 12;
-	private static final int SAMPLE_RADIUS = 40;
+	private static final int SAMPLES_PER_TICK = 24;
 	private final AvalancheScheduler avalanches = new AvalancheScheduler();
 	private final LinkedHashMap<ChunkPos, Integer> catchUp = new LinkedHashMap<>();
 	private int playerIndex;
@@ -62,16 +62,21 @@ public final class WinterSimulation {
 		}
 		if (playerIndex >= players.size()) playerIndex = 0;
 		BlockPos center = players.get(playerIndex++).blockPosition();
+		int radius = Math.clamp(level.getServer().getPlayerList().getSimulationDistance() * 14, 48, 96);
 		for (int i = 0; i < SAMPLES_PER_TICK; i++) {
-			BlockPos pos = center.offset(level.random.nextIntBetweenInclusive(-SAMPLE_RADIUS, SAMPLE_RADIUS),
-					0, level.random.nextIntBetweenInclusive(-SAMPLE_RADIUS, SAMPLE_RADIUS));
+			int dx, dz;
+			do {
+				dx = level.random.nextIntBetweenInclusive(-radius, radius);
+				dz = level.random.nextIntBetweenInclusive(-radius, radius);
+			} while (dx * dx + dz * dz > radius * radius);
+			BlockPos pos = center.offset(dx, 0, dz);
 			if (!LocalClimate.loaded(level, pos)) continue;
 			ChunkPos chunk = new ChunkPos(pos);
-			if (data.visit(chunk.toLong(), time, config.ticksPerSeason()) && catchUp.size() < 128) {
+			if (catchUp.size() < 256 && data.visit(chunk.toLong(), time, config.ticksPerSeason())) {
 				catchUp.putIfAbsent(chunk, 0);
 			}
 			Column snow = SnowColumns.surface(level, pos);
-			// A melting cap can support water until the last layer is gone.
+			// Look beneath legacy alpha.1 meltwater until it disappears.
 			for (int depth = 0; depth < 4 && snow.layers() == 0
 					&& level.getBlockState(snow.ground()).is(ClimateBlocks.MELTWATER); depth++) {
 				snow = SnowColumns.fromTop(level, snow.ground().below());
@@ -84,13 +89,14 @@ public final class WinterSimulation {
 				continue;
 			}
 			if (snow.layers() == 0 && !level.isRaining()) continue;
-			if (snow.layers() > 0 && melt(level, snow, data, year, season.season(), config)) continue;
+			if (snow.layers() > 0 && melt(level, snow, year, season.season(), config)) continue;
 			// Recheck existing roof loads after chunk reloads or manual snow placement, even in calm weather.
 			if (snow.layers() > 0 && RoofPhysics.needsCheck(level.getBlockState(snow.ground()), snow.layers(), config)) {
 				avalanches.enqueueAround(pos);
 			}
 			if (!TemperatureModel.isFreezing(LocalClimate.temperature(level, snow.ground().above(), year, config))) continue;
-			if (level.isRaining() && level.random.nextInt(3) == 0 && snow.addLayer(level)) {
+			if (level.isRaining() && level.random.nextInt(3) == 0
+					&& level.getBiome(snow.top()).value().hasPrecipitation() && snow.addLayer(level)) {
 				avalanches.enqueueAround(pos);
 			} else if (snow.layers() > 0) {
 				drift(level, snow, wind);
@@ -99,7 +105,7 @@ public final class WinterSimulation {
 		avalanches.tick(level, config);
 	}
 
-	private static boolean melt(ServerLevel level, Column snow, ChunkClimateData data, double year,
+	private static boolean melt(ServerLevel level, Column snow, double year,
 								Season season, TerraFluxConfig config) {
 		BlockPos top = snow.top();
 		boolean heat = SnowColumns.heated(level, top);
@@ -114,8 +120,8 @@ public final class WinterSimulation {
 		snow.write(level, snow.layers() - 1);
 		if (heat) {
 			SnowColumns.vapor(level, top);
-		} else if (data.convertLayer(config.snowToMeltwaterRatio)) {
-			TerraFluxMod.WATER.deposit(level, level.isEmptyBlock(top) ? top : top.above());
+		} else if (season == Season.SPRING) {
+			TerraFluxMod.WATER.meltLayer(level, snow.ground().above(), snow.layers() == 1, config.snowToMeltwaterRatio);
 		}
 		return true;
 	}
@@ -131,10 +137,12 @@ public final class WinterSimulation {
 			Column column = SnowColumns.surface(level, chunk.getBlockAt(i & 15, 0, i >> 4));
 			BlockPos pos = column.top();
 			BlockState state = level.getBlockState(pos);
-			if (TemperatureModel.isFreezing(LocalClimate.temperature(level, pos.above(), year, config))) continue;
-			if (state.is(ClimateBlocks.CHARRED_GROUND)) level.setBlockAndUpdate(pos, Blocks.GRASS_BLOCK.defaultBlockState());
+			double temp = LocalClimate.temperature(level, pos, year, config);
+			if (TemperatureModel.isFreezing(temp)) continue;
+			if (state.is(LeafPileBlock.INSTANCE)) LeafPileBlock.decompose(level, pos, state, temp, year, true);
+			else if (state.is(ClimateBlocks.CHARRED_GROUND)) level.setBlockAndUpdate(pos, Blocks.GRASS_BLOCK.defaultBlockState());
 			else if (season == Season.SUMMER) {
-				if (column.layers() == 1) level.removeBlock(pos, false);
+				if (column.layers() > 0 && column.canHold(level, 0)) column.write(level, 0);
 				else if (state.is(ClimateBlocks.THIN_ICE) || state.is(ClimateBlocks.THICK_ICE)) {
 					level.setBlockAndUpdate(pos, Blocks.WATER.defaultBlockState());
 				}
@@ -155,7 +163,7 @@ public final class WinterSimulation {
 		Column target = snow;
 		for (int distance = 0; distance < 5; distance++) {
 			BlockPos next = base.offset(dx, 0, dz);
-			if (blocked(level, next) || dx != 0 && dz != 0 && blocked(level, base.offset(dx, 0, 0))
+			if (!LocalClimate.loaded(level, next) || blocked(level, next) || dx != 0 && dz != 0 && blocked(level, base.offset(dx, 0, 0))
 					&& blocked(level, base.offset(0, 0, dz))) break;
 			Column candidate = SnowColumns.surface(level, next);
 			if (candidate.ground().getY() > target.ground().getY()

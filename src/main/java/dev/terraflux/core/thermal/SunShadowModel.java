@@ -22,7 +22,8 @@ public final class SunShadowModel {
 		if (TemperatureModel.isFreezing(temperature)) {
 			return spring && sunlit && temperature >= 0.05 ? 0.35 : 0;
 		}
-		return sunlit ? 0.95 : spring ? 0.025 : 0.2;
+		if (!spring) return sunlit ? 1.0 : 0.65;
+		return sunlit ? 0.95 : 0.025;
 	}
 
 	@FunctionalInterface

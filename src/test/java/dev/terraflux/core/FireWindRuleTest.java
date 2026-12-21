@@ -11,7 +11,7 @@ class FireWindRuleTest {
 	void ignitionRequiresUnprotectedSummerDrought() {
 		assertTrue(FireWindRule.canIgnite(0.35, 1.3, false));
 		assertFalse(FireWindRule.canIgnite(0.35, 1.3, true));
-		assertFalse(FireWindRule.canIgnite(0.35, 1.15, false));
+		assertFalse(FireWindRule.canIgnite(0.35, 0.95, false));
 		assertFalse(FireWindRule.canIgnite(0.5, 1.3, false));
 	}
 

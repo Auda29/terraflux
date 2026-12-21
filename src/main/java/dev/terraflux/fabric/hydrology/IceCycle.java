@@ -3,6 +3,7 @@ package dev.terraflux.fabric.hydrology;
 import dev.terraflux.core.season.TemperatureModel;
 import dev.terraflux.fabric.LocalClimate;
 import dev.terraflux.fabric.block.ClimateBlocks;
+import dev.terraflux.fabric.data.MeltwaterData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -48,7 +49,8 @@ public final class IceCycle {
 		pool.add(start);
 		for (int i = 0; i < pool.size(); i++) {
 			BlockPos pos = pool.get(i);
-			if (!LocalClimate.loaded(level, pos) || !level.isEmptyBlock(pos.above()) || !level.canSeeSky(pos.above())
+			if (!LocalClimate.loaded(level, pos) || MeltwaterData.get(level).contains(pos.asLong())
+					|| !level.isEmptyBlock(pos.above()) || !level.canSeeSky(pos.above())
 					|| !level.getFluidState(pos.below()).isEmpty() || !level.getBlockState(pos.below()).isSolid()) return;
 			for (Direction direction : Direction.Plane.HORIZONTAL) {
 				BlockPos next = pos.relative(direction);
@@ -60,6 +62,6 @@ public final class IceCycle {
 				} else if (!state.getFluidState().isEmpty() || !state.isFaceSturdy(level, next, direction.getOpposite())) return;
 			}
 		}
-		for (BlockPos pos : pool) level.removeBlock(pos, false);
+		for (BlockPos pos : pool) level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
 	}
 }

@@ -5,6 +5,8 @@
 	"mixins": [
 		"WinterGrowthMixin",
 		"FireBlockMixin",
+		"FlowingFluidMixin",
+		"MeltwaterRemovalMixin",
 		"LightningBoltMixin",
 		"PrecipitationMixin",
 		"SnowballMixin",

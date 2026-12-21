@@ -23,15 +23,16 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
 
 import java.util.LinkedHashMap;
 
-/** One loaded chunk per tick, rotating through players and their 5x5 neighborhoods. */
+/** One loaded chunk per tick, rotating through players and a five-chunk disc. */
 public final class FoliageSimulation {
 	private static final int SCAN_LIMIT = 2048;
 	private static final int TEMPERATURE_LIMIT = 64;
-	private static final int SHED_LIMIT = 6;
+	private static final int SHED_LIMIT = 14;
 	private static final int DRIFT_LIMIT = 4;
-	private static final int REGROW_LIMIT = 12;
+	private static final int REGROW_LIMIT = 24;
 	private static final int LOG_RADIUS = LeavesBlock.DECAY_DISTANCE - 1;
-	private static final int WIDTH = 5;
+	private static final int RADIUS = 5;
+	private static final int WIDTH = 2 * RADIUS + 1;
 
 	private final LinkedHashMap<Long, Integer> cursors = new LinkedHashMap<>();
 	private int playerIndex;
@@ -52,7 +53,12 @@ public final class FoliageSimulation {
 		int z = center.z + offset / WIDTH - WIDTH / 2;
 		if (playerIndex == players.size()) {
 			playerIndex = 0;
-			offset = (offset + 1) % (WIDTH * WIDTH);
+			int dx, dz;
+			do {
+				offset = (offset + 1) % (WIDTH * WIDTH);
+				dx = offset % WIDTH - RADIUS;
+				dz = offset / WIDTH - RADIUS;
+			} while (dx * dx + dz * dz > RADIUS * RADIUS);
 		}
 		LevelChunk chunk = level.getChunkSource().getChunkNow(x, z);
 		if (chunk == null || !LocalClimate.loaded(level, chunk.getPos().getWorldPosition())) return;
@@ -90,7 +96,11 @@ public final class FoliageSimulation {
 				scans++;
 				BlockState state = section.getBlockState(x, y & 15, z);
 				if (state.is(LeafPileBlock.INSTANCE)) {
-					LeafPiles.drift(level, chunk.getPos().getBlockAt(x, level.getMinBuildHeight() + y, z), state, wind);
+					BlockPos pos = chunk.getPos().getBlockAt(x, level.getMinBuildHeight() + y, z);
+					if (LeafCycleModel.cooling(year) || !LeafPileBlock.decompose(level, pos, state,
+							LocalClimate.temperature(level, pos, year, config), year, false)) {
+						LeafPiles.drift(level, pos, state, wind);
+					}
 					if (++drifts == DRIFT_LIMIT) break scan;
 				} else if (cooling && natural(state) && !data.full()
 						&& state.getValue(LeavesBlock.DISTANCE) < LeavesBlock.DECAY_DISTANCE) {

@@ -2,7 +2,7 @@
 	"required": true,
 	"package": "dev.terraflux.fabric.client.mixin",
 	"compatibilityLevel": "JAVA_21",
-	"client": ["FogRendererMixin"],
+	"client": ["FogRendererMixin", "LevelRendererMixin"],
 	"injectors": {
 		"defaultRequire": 1
 	}

@@ -5,8 +5,9 @@ import dev.terraflux.core.hydrology.HydrologyRule;
 import dev.terraflux.core.season.Season;
 import dev.terraflux.fabric.LocalClimate;
 import dev.terraflux.fabric.block.ClimateBlocks;
-import dev.terraflux.fabric.block.MeltwaterBlock;
+import dev.terraflux.fabric.data.MeltwaterData;
 import dev.terraflux.fabric.data.TerraFluxWorldData;
+import dev.terraflux.fabric.layers.SnowColumns;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -17,11 +18,13 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.LinkedHashMap;
 
-/** One level transfer per queue entry. The flag coalesces random-tick evaporation requests. */
+/** Melt is pooled by column until the snow clears, then by outlet until a source can form. */
 public final class HydrologyScheduler {
-	private static final int LIMIT = 8192;
-	private static final int BUDGET = 64;
-	private final LinkedHashMap<BlockPos, Boolean> pending = new LinkedHashMap<>();
+	// Enough for every column in the largest (96-block) sampling disc.
+	private static final int LIMIT = 32768;
+	private static final int MAX_STEPS = 16;
+	private record Pool(int layers, long time) {}
+	private final LinkedHashMap<BlockPos, Pool> pending = new LinkedHashMap<>();
 
 	public void reset() {
 		pending.clear();
@@ -31,136 +34,158 @@ public final class HydrologyScheduler {
 		return pending.size();
 	}
 
-	public void enqueue(BlockPos pos) {
-		if (pending.size() < LIMIT) pending.putIfAbsent(pos.immutable(), false);
-	}
-
-	public void age(BlockPos pos) {
-		if (pending.size() < LIMIT) pending.put(pos.immutable(), true);
+	int accumulate(BlockPos pos, int layers, long time) {
+		Pool previous = pending.remove(pos);
+		if (previous != null && time - previous.time() < TerraFluxConfig.TICKS_PER_DAY) {
+			layers += previous.layers();
+		}
+		if (pending.size() >= LIMIT) pending.pollFirstEntry();
+		pending.put(pos.immutable(), new Pool(layers, time));
+		return layers;
 	}
 
 	public void tick(ServerLevel level, TerraFluxConfig config) {
-		if (pending.isEmpty()) return;
+		long now = level.getGameTime();
+		for (int i = 0; i < 32 && !pending.isEmpty(); i++) {
+			if (now - pending.firstEntry().getValue().time() < TerraFluxConfig.TICKS_PER_DAY) break;
+			pending.pollFirstEntry();
+		}
+
+		MeltwaterData data = MeltwaterData.get(level);
+		// One full rotation per 256 ticks, at most 64 positions per tick, including unloaded ones.
+		int slot = (int) (now & 255);
+		int count = data.size() / 256 + (slot < data.size() % 256 ? 1 : 0);
+		if (count == 0) return;
 		var season = TerraFluxWorldData.get(level).getSeasonSnapshot(level, config);
-		int count = Math.min(BUDGET, pending.size());
-		for (int i = 0; i < count; i++) {
-			var entry = pending.pollFirstEntry();
-			BlockPos pos = entry.getKey();
+		for (int i = 0; i < count && data.size() > 0; i++) {
+			BlockPos pos = BlockPos.of(data.next());
 			if (!LocalClimate.loaded(level, pos)) continue;
-			int amount = amount(level.getBlockState(pos));
-			if (amount == 0) continue;
-			if (entry.getValue() && season.season() == Season.SUMMER) {
-				double temp = LocalClimate.ambient(level, pos, season.yearProgress(), config);
-				if (level.random.nextDouble() < HydrologyRule.evaporationChance(amount, temp)) {
-					write(level, pos, amount - 1);
-					continue;
-				}
-			}
-			flow(level, pos, amount);
-		}
-	}
-
-	/** Release a unit immediately. Water can rest on a shrinking snow cap until its support disappears. */
-	public void deposit(ServerLevel level, BlockPos pos) {
-		for (int i = 0; i < 4 && !level.isOutsideBuildHeight(pos); i++, pos = pos.above()) {
 			BlockState state = level.getBlockState(pos);
-			if (state.is(Blocks.WATER)) {
-				spill(level, pos, 1);
-				return;
+			if (state.is(ClimateBlocks.THIN_ICE) || state.is(ClimateBlocks.THICK_ICE)) continue;
+			if (!source(state)) {
+				data.remove(pos.asLong());
+				continue;
 			}
-			if (!open(state)) return;
-			if (amount(state) < 8) {
-				write(level, pos, amount(state) + 1);
-				return;
+			if (season.season() != Season.SUMMER || level.isRaining() || !level.isEmptyBlock(pos.above())) continue;
+			double temp = LocalClimate.ambient(level, pos, season.yearProgress(), config);
+			int neighbors = 0;
+			for (Direction direction : Direction.Plane.HORIZONTAL) {
+				if (source(level.getBlockState(pos.relative(direction)))) neighbors++;
+			}
+			boolean deep = level.getBlockState(pos.below()).is(Blocks.WATER);
+			if (level.random.nextDouble() < HydrologyRule.evaporationChance(neighbors, deep, temp)) {
+				// removeBlock would restore the existing fluid.
+				level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
 			}
 		}
 	}
 
-	private void flow(ServerLevel level, BlockPos pos, int source) {
-		BlockPos below = pos.below();
-		if (level.isOutsideBuildHeight(below)) return;
-		BlockState belowState = level.getBlockState(below);
-		if (belowState.is(Blocks.WATER)) {
-			if (belowState.getFluidState().isSource()) spill(level, below, source);
-			write(level, pos, 0);
-			return;
-		}
-		if (move(level, pos, below, source, true)) return;
+	public void meltLayer(ServerLevel level, BlockPos base, boolean cleared, int ratio) {
+		long now = level.getGameTime();
+		int layers = accumulate(base, 1, now);
+		if (!cleared) return;
+		pending.remove(base);
+		BlockPos outlet = outlet(level, base, layers);
+		if (outlet == null) return;
+		int total = accumulate(outlet, layers, now);
+		int cost = Math.max(1, ratio);
+		if (total < cost || SnowColumns.isSnow(level.getBlockState(outlet))) return;
+		pending.remove(outlet);
+		if (!place(level, outlet)) return;
+		// Excess avalanche melt can fill a second level, but never stack water on an open lawn.
+		BlockPos upper = outlet.above();
+		if (total - cost >= cost && enclosed(level, upper)) place(level, upper);
+	}
 
-		BlockPos lowest = null;
-		int minimum = source;
+	private static boolean enclosed(ServerLevel level, BlockPos pos) {
 		for (Direction direction : Direction.Plane.HORIZONTAL) {
 			BlockPos side = pos.relative(direction);
 			BlockState state = level.getBlockState(side);
-			if (state.is(Blocks.WATER)) {
-				write(level, pos, 0);
-				return;
-			}
-			if (!open(state)) continue;
-			BlockPos floor = side.below();
-			BlockState lower = level.getBlockState(floor);
-			// Surface runoff reaching the lip can cross a channel to a lower bank.
-			// Equalize rather than resend a whole flood back across the same channel.
-			if (lower.is(Blocks.WATER)) {
-				BlockPos bank = findBank(level, floor, pos);
-				if (bank != null && move(level, pos, bank, source, false)) return;
-				continue;
-			}
-			if (open(lower) && move(level, pos, floor, source, true)) return;
-			if (amount(state) < minimum) {
-				lowest = side;
-				minimum = amount(state);
-			}
+			if (!source(state) && !state.isFaceSturdy(level, side, direction.getOpposite())) return false;
 		}
-		if (lowest != null) move(level, pos, lowest, source, false);
-	}
-
-	private boolean move(ServerLevel level, BlockPos from, BlockPos to, int source, boolean downhill) {
-		BlockState target = level.getBlockState(to);
-		if (!open(target) || !LocalClimate.loaded(level, to)) return false;
-		int moved = HydrologyRule.transfer(source, amount(target), downhill);
-		if (moved == 0) return false;
-		write(level, to, amount(target) + moved);
-		write(level, from, source - moved);
 		return true;
 	}
 
-	/** River is a sink. Only incoming volume can overtop one bank, never a new vanilla source. */
-	private void spill(ServerLevel level, BlockPos river, int volume) {
-		BlockPos bank = findBank(level, river, null);
-		if (bank != null) write(level, bank, Math.min(8, volume + amount(level.getBlockState(bank))));
+	private static boolean place(ServerLevel level, BlockPos pos) {
+		BlockState target = level.getBlockState(pos);
+		if (!open(target) || level.isOutsideBuildHeight(pos)) return false;
+		MeltwaterData data = MeltwaterData.get(level);
+		if (!data.track(pos.asLong())) return false;
+		if (target.getBlock() instanceof CropBlock) level.destroyBlock(pos, true);
+		if (level.setBlockAndUpdate(pos, Blocks.WATER.defaultBlockState())) return true;
+		data.remove(pos.asLong());
+		return false;
 	}
 
-	private static BlockPos findBank(ServerLevel level, BlockPos river, BlockPos origin) {
-		BlockPos bank = null;
-		int lowest = 8;
-		for (Direction direction : Direction.Plane.HORIZONTAL) {
-			BlockPos next = river.relative(direction).above();
-			if (next.equals(origin) || level.isOutsideBuildHeight(next) || !LocalClimate.loaded(level, next)) continue;
-			BlockState state = level.getBlockState(next);
-			if (!open(state) || !level.getBlockState(next.below()).isSolid()) continue;
-			if (state.getBlock() instanceof CropBlock) return next;
-			if (amount(state) < lowest) {
-				bank = next;
-				lowest = amount(state);
+	/** Strict descent bounds the work and prevents cycles. Snow is permeable to runoff. */
+	private static BlockPos outlet(ServerLevel level, BlockPos pos, int layers) {
+		MeltwaterData data = MeltwaterData.get(level);
+		for (int step = 0; step < MAX_STEPS; step++) {
+			if (level.isOutsideBuildHeight(pos) || !LocalClimate.loaded(level, pos)) return null;
+			if (permeable(level.getBlockState(pos.below()))) {
+				pos = pos.below();
+				continue;
 			}
+			int walls = 0;
+			BlockPos river = null;
+			BlockPos downhill = null;
+			for (Direction direction : Direction.Plane.HORIZONTAL) {
+				BlockPos side = pos.relative(direction);
+				BlockState state = level.getBlockState(side);
+				if (source(state)) {
+					if (data.contains(side.asLong())) walls++;
+					else river = side;
+					continue;
+				}
+				if (!permeable(state)) {
+					if (state.isFaceSturdy(level, side, direction.getOpposite())) walls++;
+					continue;
+				}
+				BlockState below = level.getBlockState(side.below());
+				if (source(below) && !data.contains(side.below().asLong())) river = side.below();
+				if (permeable(below)) downhill = side.below();
+			}
+			if (river != null || downhill == null) {
+				if (!HydrologyRule.collects(walls, river != null, layers)) return null;
+				if (river != null) return bank(level, river, pos);
+				return soil(level.getBlockState(pos.below())) ? pos : null;
+			}
+			pos = downhill;
+		}
+		return null;
+	}
+
+	private static BlockPos bank(ServerLevel level, BlockPos water, BlockPos origin) {
+		if (!LocalClimate.loaded(level, water)) return null;
+		BlockPos bank = null;
+		for (Direction direction : Direction.Plane.HORIZONTAL) {
+			BlockPos side = water.relative(direction);
+			if (!LocalClimate.loaded(level, side)) continue;
+			BlockPos pos = soil(level.getBlockState(side)) ? side.above() : side;
+			BlockState state = level.getBlockState(pos);
+			if (!soil(level.getBlockState(pos.below())) || !permeable(state)) continue;
+			if (state.getBlock() instanceof CropBlock) return pos;
+			if (bank == null || pos.equals(origin)) bank = pos;
 		}
 		return bank;
 	}
 
+	private static boolean soil(BlockState state) {
+		return state.is(BlockTags.DIRT) || state.is(BlockTags.SAND) || state.is(BlockTags.BASE_STONE_OVERWORLD)
+				|| state.is(Blocks.GRAVEL) || state.is(Blocks.CLAY) || state.is(Blocks.FARMLAND);
+	}
+
+	private static boolean source(BlockState state) {
+		return state.is(Blocks.WATER) && state.getFluidState().isSource();
+	}
+
+	private static boolean permeable(BlockState state) {
+		return open(state) || SnowColumns.isSnow(state);
+	}
+
 	private static boolean open(BlockState state) {
-		return state.isAir() || state.is(ClimateBlocks.MELTWATER) || state.is(BlockTags.FIRE)
-				|| state.getBlock() instanceof CropBlock || state.is(Blocks.SHORT_GRASS) || state.is(Blocks.FERN);
-	}
-
-	private static int amount(BlockState state) {
-		return state.is(ClimateBlocks.MELTWATER) ? state.getValue(MeltwaterBlock.LEVEL) : 0;
-	}
-
-	private void write(ServerLevel level, BlockPos pos, int units) {
-		if (level.getBlockState(pos).getBlock() instanceof CropBlock) level.destroyBlock(pos, true);
-		level.setBlockAndUpdate(pos, units == 0 ? Blocks.AIR.defaultBlockState()
-				: ClimateBlocks.MELTWATER.defaultBlockState().setValue(MeltwaterBlock.LEVEL, units));
-		if (units > 0) enqueue(pos);
+		return state.isAir() || state.is(BlockTags.FIRE) || state.getBlock() instanceof CropBlock
+				|| state.is(Blocks.SHORT_GRASS) || state.is(Blocks.FERN)
+				|| state.is(Blocks.WATER) && !state.getFluidState().isSource();
 	}
 }

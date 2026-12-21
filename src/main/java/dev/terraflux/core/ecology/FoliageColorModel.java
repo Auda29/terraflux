@@ -1,40 +1,44 @@
 package dev.terraflux.core.ecology;
 
 import dev.terraflux.core.season.Season;
+import dev.terraflux.core.season.TemperatureModel;
 
 /** RGB multipliers for vanilla tinted models. */
 public final class FoliageColorModel {
 	public static final double AUTUMN_ONSET = 0.46;
-	private static final int GOLD = 0xF5CE43;
-	private static final int ORANGE = 0xE77824;
-	private static final int RUSSET = 0x983B24;
+	private static final int GOLD = 0xF8DC4E;
+	private static final int ORANGE = 0xF28C28;
+	private static final int RED = 0xCC4B26;
 
 	private FoliageColorModel() {
 	}
 
 	public static double autumnProgress(double temperature, double yearProgress) {
 		double year = Season.normalizeProgress(yearProgress);
-		// Limit the effect of cold peaks until late summer. A warm valley follows later.
-		double onset = smooth((year - AUTUMN_ONSET) / 0.12);
-		double cooling = clamp((1.4 - temperature) / 1.3);
-		return onset * clamp(0.8 * cooling + (year - 0.5) * 1.6);
+		// Calendar sets the pace. Cold crowns can lead warm valleys by about one color stage.
+		double onset = smooth((year - AUTUMN_ONSET) / 0.10);
+		double cooling = clamp((1.2 - temperature) / 1.4);
+		return onset * clamp((year - 0.5) * 2.8 + 0.4 * cooling);
 	}
 
 	public static int foliage(int green, double temperature, double yearProgress) {
-		double stage = 3 * autumnProgress(temperature, yearProgress);
-		if (stage < 1) return blend(green, GOLD, stage);
-		if (stage < 2) return blend(GOLD, ORANGE, stage - 1);
-		return blend(ORANGE, RUSSET, stage - 2);
+		return foliage(green, temperature, yearProgress, 0.5);
 	}
 
-	public static int leafPile(double variation) {
-		return blend(ORANGE, RUSSET, 0.2 + 0.7 * clamp(variation));
+	public static int foliage(int green, double temperature, double yearProgress, double variation) {
+		double progress = autumnProgress(temperature, yearProgress);
+		// Spread out the middle stages without shifting summer green or winter red.
+		double spread = 4 * progress * (1 - progress);
+		double stage = 3 * clamp(progress + (clamp(variation) - 0.5) * 0.54 * spread);
+		if (stage < 1) return blend(green, GOLD, stage);
+		if (stage < 2) return blend(GOLD, ORANGE, stage - 1);
+		return blend(ORANGE, RED, stage - 2);
 	}
 
 	public static int dryGrass(int green, double temperature, double yearProgress, double moisture) {
 		double year = Season.normalizeProgress(yearProgress);
 		double summer = smooth((year - 0.25) / 0.08) * smooth((0.5 - year) / 0.08);
-		double drought = smooth((temperature - 1.15) / 0.55) * (1 - clamp(moisture));
+		double drought = smooth((temperature - TemperatureModel.DROUGHT_THRESHOLD) / 0.4) * (1 - clamp(moisture));
 		return blend(green, 0xD9BA62, summer * drought);
 	}
 
