@@ -1,6 +1,6 @@
 # TerraFlux
 
-[Website (DE)](https://auda29.github.io/terraflux/) · [Website (EN)](https://auda29.github.io/terraflux/en.html) · [Download Alpha 4](https://github.com/Auda29/terraflux/releases/tag/v0.1.0-alpha.4) · [All releases](https://github.com/Auda29/terraflux/releases) · [Documentation](docs/README.md) · [Changelog](CHANGELOG.md)
+[Website (DE)](https://auda29.github.io/terraflux/) · [Website (EN)](https://auda29.github.io/terraflux/en.html) · [Download Alpha 5](https://github.com/Auda29/terraflux/releases/tag/v0.1.0-alpha.5) · [All releases](https://github.com/Auda29/terraflux/releases) · [Documentation](docs/README.md) · [Changelog](CHANGELOG.md)
 
 *Every season leaves a mark.*
 
@@ -25,11 +25,11 @@ mountainside in winter can feed a pond in spring and slow a wildfire in summer.
 
 ## Downloads and release status
 
-**0.1.0-alpha.4** targets Minecraft Java 1.21.1 on Fabric with Java 21+.
-[Get the release](https://github.com/Auda29/terraflux/releases/tag/v0.1.0-alpha.4)
-and check `terraflux-0.1.0-alpha.4+mc1.21.1.jar` against `SHA256SUMS.txt`.
+**0.1.0-alpha.5** targets Minecraft Java 1.21.1 on Fabric with Java 21+.
+[Get the release](https://github.com/Auda29/terraflux/releases/tag/v0.1.0-alpha.5)
+and check `terraflux-0.1.0-alpha.5+mc1.21.1.jar` against `SHA256SUMS.txt`.
 This is an experimental build. Live gameplay, multiplayer and Sodium/Iris tests
-are still pending. See the [release notes](docs/releases/0.1.0-alpha.4.md).
+are still pending. See the [release notes](docs/releases/0.1.0-alpha.5.md).
 
 ## Start playing
 

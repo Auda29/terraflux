@@ -2,14 +2,14 @@
 
 > *Every season leaves a mark.*
 
-## Stand für 0.1.0-alpha.4
+## Stand für 0.1.0-alpha.5
 
 * **Alpha 1 umgesetzt** — Jahreszeiten, Wind, Laub, Schnee, Eis, Wasser und Feuer in der Oberwelt (Phasen 0–4).
 * **Alpha 2 umgesetzt** — Niederschlag und Farben überarbeitet, Abfluss auf erfasste Vanilla-Wasserquellen umgestellt.
 * **Alpha 3 umgesetzt** — Jahreszeiten kalibriert, Dachlast, Lawinen, Eis, Schmelzwasser und Waldbrände überarbeitet. Hinzu kommen geschützte Schneeblöcke, lokalisierte Befehle, sichere Konfigurationsprüfung und aktualisierte Release-Pakete.
 * **Alpha 4 umgesetzt** — Windgetriebene Blattpartikel, Waldbrände bei trockenen Sommergewittern, mehrzellige Becken, sichere Speichergrenzen, strikte Konfigurationsprüfung und Hilfe im Spiel.
 
-Der Plan beschreibt auch Entwicklungsziele. Die Abnahmekriterien sind offene Prüfaufgaben. Spieltests, Multiplayer und Sodium/Iris stehen für Alpha 4 noch aus. Den aktuellen Stand dokumentieren die [Release-Notizen](releases/0.1.0-alpha.4.md) und der [Spieler-Guide](players/PLAYER_GUIDE.md).
+Der Plan beschreibt auch Entwicklungsziele. Die Abnahmekriterien sind offene Prüfaufgaben. Spieltests, Multiplayer und Sodium/Iris stehen für Alpha 5 noch aus. Den aktuellen Stand dokumentieren die [Release-Notizen](releases/0.1.0-alpha.5.md) und der [Spieler-Guide](players/PLAYER_GUIDE.md).
 
 **Basis-Stack (v1):** Minecraft `1.21.1` · Java `21` · **Fabric** (mit **Mojang Official Mappings**)
 **Erweiterbarkeit:** Strikte Trennung in einen loader-unabhängigen `core`-Kern und eine dünne `fabric`-Anbindung, um später ohne Rewrite auf **MultiLoader (Fabric + NeoForge)** und neuere Minecraft-Versionen zu erweitern.

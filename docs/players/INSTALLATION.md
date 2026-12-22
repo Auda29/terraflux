@@ -1,6 +1,6 @@
 # Installation and dependencies
 
-## Requirements (0.1.0-alpha.4)
+## Requirements (0.1.0-alpha.5)
 
 | Target | Required versions |
 |---|---|
@@ -12,7 +12,7 @@
 ## Singleplayer & Multiplayer
 
 1. Install **Fabric Loader** for Minecraft `1.21.1`.
-2. Download **Fabric API** (`1.21.1`) and [`terraflux-0.1.0-alpha.4+mc1.21.1.jar`](https://github.com/Auda29/terraflux/releases/tag/v0.1.0-alpha.4).
+2. Download **Fabric API** (`1.21.1`) and [`terraflux-0.1.0-alpha.5+mc1.21.1.jar`](https://github.com/Auda29/terraflux/releases/tag/v0.1.0-alpha.5).
 3. Save `SHA256SUMS.txt` from the same release beside the JAR. Run the following in that directory to verify it.
    ```bash
    sha256sum -c SHA256SUMS.txt

@@ -1,6 +1,6 @@
 # Mod compatibility and known limits
 
-TerraFlux 0.1.0-alpha.4 builds against Minecraft Java 1.21.1, Fabric Loader
+TerraFlux 0.1.0-alpha.5 builds against Minecraft Java 1.21.1, Fabric Loader
 0.20.1, Fabric API 0.116.19+1.21.1 and Java 21. Install the same build and
 matching Fabric API on the server and each client. Climate simulation runs in
 `minecraft:overworld`. Back up saves before upgrading.

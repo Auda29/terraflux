@@ -19,7 +19,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing verified GitHub release tag (e.g. v0.1.0-alpha.4)
+        description: Existing verified GitHub release tag (e.g. v0.1.0-alpha.5)
         type: string
         required: true
       publish:

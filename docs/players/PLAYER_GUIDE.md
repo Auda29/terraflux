@@ -1,4 +1,4 @@
-# Player guide for TerraFlux 0.1.0-alpha.4
+# Player guide for TerraFlux 0.1.0-alpha.5
 
 Back up your world before testing. The Overworld year lasts 48 Minecraft days by
 default. Each season lasts 12 days. The calendar and the season command use the
@@ -59,9 +59,8 @@ gradually disappear as old areas receive random ticks.
 ### Summer
 
 Above 0.95, dry grass yellows away from water. Shallow meltwater evaporates
-faster than deep, broad pools. Small, exposed, one-block-deep enclosed pools
-of up to four ordinary sources can also dry out. Check 2×2 irrigation basins
-regularly.
+faster than deep, broad pools. Only tiny natural 1–2 block puddles in soil/stone
+dry out completely — open 2×2 infinite wells and 1×3 trenches stay protected.
 
 Lightning during dry summer thunderstorms can start wildfires. With
 `doFireTick` enabled, wind can carry fire to vegetation and wooden builds. Rain and nearby water protect exposed ground
@@ -102,7 +101,7 @@ Check the log for the path and offending key, fix the file and retry.
 
 | System | Defaults |
 |---|---|
-| Calendar | `seasonLengthDays = 12`, `seasonalAmplitude = 0.75`, `altitudeLapseRate = 0.010` |
+| Calendar | `seasonLengthDays = 12`, `seasonalAmplitude = 0.75`, `altitudeLapseRate = 0.010`, `seasonAnnouncementEnabled = true` |
 | Blizzard | `blizzardTempThreshold = 0.05`, `blizzardWindThreshold = 0.65`, `blizzardHungerMultiplier = 2.0` |
 | Roofs | `roofCollapseEnabled = true`, `flatRoofBreakLayers = 8`, `roofSupportRadius = 3` |
 | Avalanches | `avalancheDiffThreshold = 2` (surface difference in layers), `avalancheBudgetPerTick = 16` (checks) |

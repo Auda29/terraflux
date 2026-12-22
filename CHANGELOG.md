@@ -2,6 +2,26 @@
 
 All notable changes to TerraFlux are documented in this file.
 
+## [0.1.0-alpha.5] - 2026-12-22
+
+- Added localized Overworld actionbar season announcements (`seasonAnnouncementEnabled`)
+  without login spam, and replaced full `LevelRenderer.allChanged()` rebuilds with
+  staggered 8-column `setSectionDirty` updates.
+- Added 11 permanent Fabric GameTests (`./gradlew --no-daemon runGametest`) isolated
+  from the production JAR covering roofs, avalanches, basins, dry-storm lightning,
+  ice, ground cover and season transitions.
+- Fixed grass and mycelium survival under `leaf_pile` and snow, protected 2×2 wells
+  and 1×3 raw-dirt trenches from summer drying, and improved multi-tier basin filling,
+  shaded melt accumulation and tree-canopy shade.
+- Preserved `MeltwaterData` across Frost Walker `frosted_ice` (including mining) and
+  piston immunity (`PushReaction.BLOCK`), thawed bridge-covered `thick_ice`, lifted
+  entities on deepening snow, fixed client `/tick freeze` particle growth, tuned
+  jungle winter foliage and added cherry/jungle regeneration.
+- Improved console `/terraflux inspect`, ambient drought band calculation, monotonic
+  year progression on `/terraflux season set` and coarse-pointer 44 px touch targets.
+
+See the [Alpha 5 release notes](docs/releases/0.1.0-alpha.5.md) for verification and open checks.
+
 ## [0.1.0-alpha.4] - 2026-12-22
 
 - Adjusted mountain temperatures and leaf timing. Added wind-driven leaf
