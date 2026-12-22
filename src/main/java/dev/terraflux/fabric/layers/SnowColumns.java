@@ -7,6 +7,7 @@ import dev.terraflux.fabric.data.SnowpackData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SnowLayerBlock;
@@ -58,6 +59,17 @@ public final class SnowColumns {
 		return fromTop(level, pos.atY(y - 1));
 	}
 
+	static boolean groundCover(BlockState state) {
+		return state.is(Blocks.SHORT_GRASS) || state.is(Blocks.FERN) || state.is(BlockTags.SMALL_FLOWERS);
+	}
+
+	// WORLD_SURFACE includes plants. A slide lands on the soil beneath them.
+	static Column landing(ServerLevel level, BlockPos pos) {
+		Column surface = surface(level, pos);
+		return surface.layers() == 0 && groundCover(level.getBlockState(surface.ground()))
+				? fromTop(level, surface.ground().below()) : surface;
+	}
+
 	static Column fromTop(ServerLevel level, BlockPos top) {
 		BlockPos ground = top;
 		int layers = 0;
@@ -83,44 +95,55 @@ public final class SnowColumns {
 			if (count < 0 || count > MAX_SNOW_LAYERS || level.isOutsideBuildHeight(ground)
 					|| seasonal(level, ground)) return false; // deeper seasonal snowpack
 			if (count <= layers) return true;
+			if (count > BLOCK_LAYERS) {
+				SnowpackData data = SnowpackData.get(level);
+				// Only new support tiers consume tracking slots.
+				int needed = blocks(count) - Math.max(1, blocks(layers));
+				if (needed > data.remaining()) return false;
+			}
 			if (ClimateBlocks.isSeasonalIce(level.getBlockState(ground))) return false;
 			if (heated(level, ground.above(blocks(count)))) return false;
 			if (layers == 0 && !Blocks.SNOW.defaultBlockState().canSurvive(level, ground.above())) return false;
 			for (int i = blocks(layers) + 1; i <= blocks(count); i++) {
 				BlockPos pos = ground.above(i);
-				if (level.isOutsideBuildHeight(pos) || !level.getBlockState(pos).isAir()) return false;
+				if (level.isOutsideBuildHeight(pos)) return false;
+				BlockState state = level.getBlockState(pos);
+				if (!state.isAir() && !groundCover(state)) return false;
 			}
 			return true;
 		}
 
 		/** After validation, remove top-down and build bottom-up so a cap never loses its support. */
-		void write(ServerLevel level, int count) {
+		boolean write(ServerLevel level, int count) {
 			int height = blocks(count);
 			for (int i = blocks(layers); i > height; i--) {
 				level.removeBlock(ground.above(i), false);
 			}
-			for (int i = 1; i <= height; i++) {
+			// Leave existing support tiers untouched, including legacy eight-layer supports.
+			for (int i = Math.max(1, Math.min(blocks(layers), height)); i <= height; i++) {
 				BlockPos pos = ground.above(i);
 				BlockState state = i < height ? Blocks.SNOW_BLOCK.defaultBlockState()
 						: Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, count - (i - 1) * BLOCK_LAYERS);
-				if (level.getBlockState(pos) != state && level.setBlockAndUpdate(pos, state)
-						&& state.is(Blocks.SNOW_BLOCK)) SnowpackData.get(level).track(pos.asLong());
+				if (level.getBlockState(pos) == state) continue;
+				boolean fullBlock = state.is(Blocks.SNOW_BLOCK);
+				if (fullBlock && !SnowpackData.get(level).track(pos.asLong())) return false;
+				if (!level.setBlockAndUpdate(pos, state)) {
+					if (fullBlock) SnowpackData.get(level).remove(pos.asLong());
+					return false;
+				}
 			}
+			return true;
 		}
 
 		boolean addLayer(ServerLevel level) {
-			if (!canHold(level, layers + 1)) return false;
-			write(level, layers + 1);
-			return true;
+			return canHold(level, layers + 1) && write(level, layers + 1);
 		}
 
 		boolean transfer(ServerLevel level, Column target, int amount) {
 			if (amount <= 0 || !canHold(level, layers - amount) || !target.canHold(level, target.layers + amount)) {
 				return false;
 			}
-			target.write(level, target.layers + amount);
-			write(level, layers - amount);
-			return true;
+			return target.write(level, target.layers + amount) && write(level, layers - amount);
 		}
 	}
 }

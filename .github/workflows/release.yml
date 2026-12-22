@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Version tag for a build-only dry run (e.g. v0.1.0-alpha.1)'
+        description: 'Version tag for a build-only dry run (e.g. v0.1.0-alpha.4)'
         required: true
         type: string
 
@@ -18,82 +18,110 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  release:
+  build:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     permissions:
-      contents: write
-    env:
-      RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      mc_version: ${{ steps.version.outputs.mc_version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          fetch-depth: 0
+          persist-credentials: false
       - name: Validate tag and version
         id: version
+        env:
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
         run: |
-          TAG="${RELEASE_TAG}"
-          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
-            echo "Invalid release tag: $TAG" >&2
+          set -euo pipefail
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$ ]]; then
+            echo "Invalid release tag" >&2
             exit 1
           fi
           VERSION="${TAG#v}"
-          MC_VER=$(grep '^minecraft_version=' gradle.properties | cut -d= -f2)
-          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
-          echo "mc_version=${MC_VER}" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-java@v4
+          MC_VER=$(sed -n 's/^minecraft_version=//p' gradle.properties)
+          if [[ ! "$MC_VER" =~ ^[0-9]+(\.[0-9]+)+$ ]]; then
+            echo "Invalid minecraft_version in gradle.properties" >&2
+            exit 1
+          fi
+          if [[ "$GITHUB_EVENT_NAME" == push && "$(sed -n 's/^mod_version=//p' gradle.properties)" != "$VERSION" ]]; then
+            echo "Tag does not match mod_version in gradle.properties" >&2
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "mc_version=$MC_VER" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: temurin
           java-version: '21'
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
       - name: Build and verify Fabric 1.21.1
-        run: ./gradlew --no-daemon build -Pmod_version="${{ steps.version.outputs.version }}"
-      - name: Assemble release assets and SHA-256 checksums
-        run: |
-          mkdir -p dist/release
-          VERSION="${{ steps.version.outputs.version }}"
-          MC_VER="${{ steps.version.outputs.mc_version }}"
-          OUT_JAR="terraflux-${VERSION}+mc${MC_VER}.jar"
-          cp "build/libs/terraflux-${VERSION}.jar" "dist/release/${OUT_JAR}"
-          (cd dist/release && sha256sum "${OUT_JAR}" > SHA256SUMS.txt)
-          cat dist/release/SHA256SUMS.txt >> "$GITHUB_STEP_SUMMARY"
-      - name: Publish GitHub Release (tag pushes only)
-        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
         env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          ./gradlew --no-daemon build -Pmod_version="$VERSION"
+      - name: Assemble release assets and SHA-256 checksums
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          MC_VER: ${{ steps.version.outputs.mc_version }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist/release
+          OUT_JAR="terraflux-${VERSION}+mc${MC_VER}.jar"
+          cp "build/libs/terraflux-${VERSION}.jar" "dist/release/$OUT_JAR"
+          (cd dist/release && sha256sum "$OUT_JAR" > SHA256SUMS.txt)
+          cat dist/release/SHA256SUMS.txt >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: terraflux-release
+          retention-days: 3
+          path: dist/release/
+          if-no-files-found: error
+
+  publish-release:
+    needs: build
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: docs/releases/${{ needs.build.outputs.version }}.md
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: terraflux-release
+          path: dist/release
+      - name: Verify and publish GitHub Release
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+          MC_VER: ${{ needs.build.outputs.mc_version }}
+          TAG: ${{ github.ref_name }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          VERSION="${{ steps.version.outputs.version }}"
-          TAG="${RELEASE_TAG}"
+          set -euo pipefail
+          JAR="terraflux-${VERSION}+mc${MC_VER}.jar"
+          (cd dist/release && sha256sum -c SHA256SUMS.txt && sha256sum "$JAR" | cmp - SHA256SUMS.txt)
           NOTES_FILE="docs/releases/${VERSION}.md"
-          PRERELEASE_FLAG=""
-          if [[ "$VERSION" == *-* ]]; then
-            PRERELEASE_FLAG="--prerelease"
-          fi
+          flags=(--verify-tag)
+          if [[ "$VERSION" == *-* ]]; then flags+=(--prerelease); fi
           if [[ -f "$NOTES_FILE" ]]; then
-            gh release create "$TAG" dist/release/*.jar dist/release/SHA256SUMS.txt \
-              --repo "$GITHUB_REPOSITORY" \
-              --title "TerraFlux ${VERSION}" \
-              --notes-file "$NOTES_FILE" \
-              $PRERELEASE_FLAG
+            flags+=(--notes-file "$NOTES_FILE")
           else
-            gh release create "$TAG" dist/release/*.jar dist/release/SHA256SUMS.txt \
-              --repo "$GITHUB_REPOSITORY" \
-              --title "TerraFlux ${VERSION}" \
-              --generate-notes \
-              $PRERELEASE_FLAG
+            flags+=(--generate-notes)
           fi
-      - name: Upload dry-run artifacts
-        if: github.event_name == 'workflow_dispatch'
-        uses: actions/upload-artifact@v4
-        with:
-          name: terraflux-${{ steps.version.outputs.version }}-dry-run
-          retention-days: 3
-          path: |
-            dist/release/*.jar
-            dist/release/SHA256SUMS.txt
+          gh release create "$TAG" "dist/release/$JAR" dist/release/SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --title "TerraFlux $VERSION" "${flags[@]}"
 
   platforms:
-    needs: release
+    needs: publish-release
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
     uses: ./.github/workflows/publish-platforms.yml
     with:

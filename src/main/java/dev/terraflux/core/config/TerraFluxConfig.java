@@ -9,7 +9,7 @@ public final class TerraFluxConfig {
 	// System 1: Season & Temperature
 	public int seasonLengthDays = 12;
 	public double seasonalAmplitude = 0.75;
-	public double altitudeLapseRate = 0.015;
+	public double altitudeLapseRate = 0.010;
 
 	// System 2: Wind & Weather
 	public double blizzardTempThreshold = 0.05;

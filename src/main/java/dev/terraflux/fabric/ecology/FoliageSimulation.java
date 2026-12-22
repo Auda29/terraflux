@@ -9,9 +9,12 @@ import dev.terraflux.fabric.block.LeafPileBlock;
 import dev.terraflux.fabric.data.DormantFoliageData;
 import dev.terraflux.fabric.data.TerraFluxWorldData;
 import dev.terraflux.fabric.layers.SnowColumns;
+import dev.terraflux.fabric.particle.ClimateParticles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ColorParticleOption;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
@@ -21,7 +24,6 @@ import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
-import net.minecraft.world.phys.Vec3;
 
 import java.util.LinkedHashMap;
 
@@ -139,23 +141,25 @@ public final class FoliageSimulation {
 
 	private static void shed(ServerLevel level, BlockPos pos, BlockState state, DormantFoliageData data,
 							 double temp, double year) {
+		if (data.full()) return;
 		BlockPos anchor = nearestLog(level, pos);
+		if (anchor == null || !data.store(new DormantFoliageData.Leaf(pos.asLong(),
+				BuiltInRegistries.BLOCK.getKey(state.getBlock()), anchor.asLong()))) return;
 		SnowColumns.clearLoad(level, pos);
-		if (!level.removeBlock(pos, false)) return;
-		if (anchor != null) {
-			data.store(new DormantFoliageData.Leaf(pos.asLong(), BuiltInRegistries.BLOCK.getKey(state.getBlock()), anchor.asLong()));
+		if (!level.removeBlock(pos, false)) {
+			data.remove(ChunkPos.asLong(pos), pos.asLong());
+			return;
 		}
-		int color;
+		ParticleOptions particle;
 		if (state.is(Blocks.CHERRY_LEAVES)) {
-			color = 0xF2B2CC;
-		} else if (state.is(Blocks.AZALEA_LEAVES) || state.is(Blocks.FLOWERING_AZALEA_LEAVES)) {
-			color = 0x638236;
+			particle = ParticleTypes.CHERRY_LEAVES;
 		} else {
-			double variation = FoliageColorModel.crownVariation(pos.getX(), pos.getZ());
-			color = FoliageColorModel.foliage(0x68A032, temp, year, variation);
+			int color = state.is(Blocks.AZALEA_LEAVES) || state.is(Blocks.FLOWERING_AZALEA_LEAVES)
+					? 0x638236 : FoliageColorModel.foliage(0x68A032, temp, year,
+							FoliageColorModel.crownVariation(pos.getX(), pos.getZ()));
+			particle = ColorParticleOption.create(ClimateParticles.FALLING_LEAF, 0xFF000000 | color);
 		}
-		level.sendParticles(new DustParticleOptions(Vec3.fromRGB24(color).toVector3f(), 1.0F),
-				pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 5, 0.35, 0.12, 0.35, 0.02);
+		level.sendParticles(particle, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 5, 0.35, 0.12, 0.35, 0.02);
 		if (level.random.nextBoolean()) LeafPiles.drop(level, pos);
 	}
 

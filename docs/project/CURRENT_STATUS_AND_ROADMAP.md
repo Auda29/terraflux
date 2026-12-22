@@ -1,7 +1,7 @@
 # Current status and roadmap
 
-**0.1.0-alpha.3** is implemented for Minecraft Java 1.21.1 on Fabric.
-[Release notes and verification](../releases/0.1.0-alpha.3.md) · [Player guide](../players/PLAYER_GUIDE.md)
+**0.1.0-alpha.4** is implemented for Minecraft Java 1.21.1 on Fabric.
+[Release notes and verification](../releases/0.1.0-alpha.4.md) · [Player guide](../players/PLAYER_GUIDE.md)
 
 ## Implemented milestones
 
@@ -10,6 +10,7 @@
 | Alpha 1 | Phases 0–4 introduced the calendar, wind, foliage, layered snow, roofs, avalanches, ice, seasonal water, drought, wildfire and regrowth. |
 | Alpha 2 | Seasonal precipitation and circular sampling improved. Runoff switched to tracked vanilla `minecraft:water` sources. Old `terraflux:meltwater` blocks remain registered for gradual cleanup. |
 | Alpha 3 | Calibrated seasons, protected full snow blocks, slab avalanches, roof support checks, snow-free ice, enclosed ponds, river flooding and wildfire safeguards. Updated foliage and fog, configuration validation, release checks, bilingual commands, packaging and website. |
+| Alpha 4 | Adjusted altitude cooling, foliage, avalanches, basins and dry storms. Added tracking limits, strict reloads, freeze support, survival help, safer release workflows and larger mobile controls. |
 
 ## Next steps
 

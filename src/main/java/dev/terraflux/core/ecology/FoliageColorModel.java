@@ -3,11 +3,11 @@ package dev.terraflux.core.ecology;
 import dev.terraflux.core.season.Season;
 import dev.terraflux.core.season.TemperatureModel;
 
-/** RGB multipliers for vanilla tinted models. */
+/** ARGB color multipliers for vanilla tinted models. */
 public final class FoliageColorModel {
 	public static final double DRY_GRASS_ONSET = 0.22;
 	public static final double AUTUMN_ONSET = 0.46;
-	private static final double WINTER_FADE = 0.90;
+	private static final double WINTER_FADE = 0.96;
 	private static final int GOLD = 0xF8DC4E;
 	private static final int ORANGE = 0xF28C28;
 	private static final int RED = 0xCC4B26;
@@ -45,7 +45,7 @@ public final class FoliageColorModel {
 	public static double autumnProgress(double temperature, double yearProgress) {
 		double year = Season.normalizeProgress(yearProgress);
 		// Calendar sets the pace. Cold crowns can lead warm valleys by about one color stage.
-		double onset = smooth((year - AUTUMN_ONSET) / 0.05);
+		double onset = smooth((year - AUTUMN_ONSET) / 0.04);
 		double cooling = clamp((1.2 - temperature) / 1.4);
 		double warmCeiling = 1.10 - 0.35 * smooth((year - 0.50) / 0.20);
 		double warmCap = smooth((warmCeiling - temperature) / 0.30);
@@ -66,8 +66,9 @@ public final class FoliageColorModel {
 		// Spread out the middle stages without shifting summer green or winter red.
 		double spread = 4 * progress * (1 - progress);
 		double stage = 3 * clamp(progress + (clamp(variation) - 0.5) * 0.54 * spread);
+		int alpha = green & 0xFF000000;
 		int color = stage < 1 ? blend(green, GOLD, stage)
-				: stage < 2 ? blend(GOLD, ORANGE, stage - 1) : blend(ORANGE, RED, stage - 2);
+				: stage < 2 ? blend(alpha | GOLD, ORANGE, stage - 1) : blend(alpha | ORANGE, RED, stage - 2);
 		// Fade the remaining crowns directly back to green without replaying autumn in reverse.
 		return year <= WINTER_FADE ? color : blend(color, green, smooth((year - WINTER_FADE) / (1 - WINTER_FADE)));
 	}
@@ -90,7 +91,7 @@ public final class FoliageColorModel {
 	}
 
 	private static int blend(int from, int to, double weight) {
-		int rgb = 0;
+		int rgb = from & 0xFF000000;
 		for (int shift = 0; shift <= 16; shift += 8) {
 			int a = (from >> shift) & 255;
 			int b = (to >> shift) & 255;

@@ -22,7 +22,7 @@ public final class LeafCycleModel {
 	}
 
 	public static boolean shouldShed(double temperature, double yearProgress) {
-		return Season.normalizeProgress(yearProgress) >= 0.60 && temperature < SHED_BELOW;
+		return Season.normalizeProgress(yearProgress) >= 0.54 && temperature < SHED_BELOW;
 	}
 
 	public static boolean shouldRegrow(double temperature, double yearProgress) {

@@ -6,14 +6,18 @@ TerraFlux uses three GitHub Actions workflows modeled on a verify-before-publish
    - Builds with Temurin Java 21 via `./gradlew --no-daemon build`.
    - Produces `dist/terraflux-<version>+mc1.21.1.jar` and `dist/SHA256SUMS.txt`.
 2. **`.github/workflows/release.yml`** (Tag `v[0-9]*` or manual dry-run):
-   - Validates the semver/prerelease tag, runs full `./gradlew --no-daemon build`, generates
-     `SHA256SUMS.txt`, and publishes a GitHub Release using `docs/releases/<version>.md`
-     (auto-marking `-alpha` / `-beta` tags as prereleases).
-   - Calls `publish-platforms.yml` in `plan` (dry-run) mode by default until platform
-     projects and tokens are approved.
+   - A read-only job validates the release tag and Minecraft version, runs
+     `./gradlew --no-daemon build` and stages the JAR with `SHA256SUMS.txt`.
+     Tag pushes must match `mod_version`. Manual runs stop after artifact upload.
+   - On tag pushes, a separate job with write access verifies the downloaded
+     artifact and creates a GitHub Release using `docs/releases/<version>.md`
+     when available. Hyphenated versions become prereleases.
+   - The local platform workflow then runs with `publish: false`.
 3. **`.github/workflows/publish-platforms.yml`** (Manual or workflow-call):
-   - Downloads the exact already-published GitHub Release JARs and verifies `SHA256SUMS.txt`
-     before uploading anything to Modrinth or CurseForge.
+   - The plan verifies the published JAR and exports its SHA-256 digest.
+     Uploads require a matching digest and a complete project ID and token pair
+     for at least one platform. Alpha builds use the alpha channel. Other
+     prereleases, including release candidates, use beta.
 
 ## Local Verification Commands
 ```bash

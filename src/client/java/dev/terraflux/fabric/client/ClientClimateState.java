@@ -4,7 +4,6 @@ import dev.terraflux.core.config.TerraFluxConfig;
 import dev.terraflux.core.ecology.FoliageColorModel;
 import dev.terraflux.core.season.Season;
 import dev.terraflux.core.season.TemperatureModel;
-import dev.terraflux.core.thermal.HeatModel;
 import dev.terraflux.core.weather.BlizzardModel;
 import dev.terraflux.core.weather.WindState;
 import dev.terraflux.fabric.ecology.Moisture;
@@ -37,7 +36,7 @@ public final class ClientClimateState {
 			Math.clamp(Math.round((biome.getBaseTemperature() + 1) * 80), 0, 255);
 
 	// Render workers use one consistent snapshot until the next visible color change.
-	private record Tint(double year, double seasonalDelta, double lapse, int radius, int seaLevel, boolean overworld) {
+	private record Tint(double year, double rawSeasonalDelta, double lapse, int radius, int seaLevel, boolean overworld) {
 		Tint(double year, TerraFluxConfig config, ClientLevel level) {
 			// Hold winter colors at the first frost, then fade them out independent of the thaw.
 			this(FoliageColorModel.tintYear(year),
@@ -47,11 +46,12 @@ public final class ClientClimateState {
 
 		double temperature(BlockAndTintGetter view, BlockPos pos) {
 			double base = (view.getBlockTint(pos, BIOME_TEMPERATURE) & 255) / 80.0 - 1;
-			return base + seasonalDelta - Math.max(0, pos.getY() - seaLevel) * lapse;
+			return base + TemperatureModel.seasonalDelta(base, rawSeasonalDelta)
+					- Math.max(0, pos.getY() - seaLevel) * lapse;
 		}
 	}
 
-	private static TerraFluxConfig syncedConfig;
+	private static volatile TerraFluxConfig syncedConfig;
 	private static volatile Tint tint;
 	private static volatile float blizzard;
 
@@ -59,18 +59,24 @@ public final class ClientClimateState {
 	}
 
 	public static void apply(TerraFluxSyncPayload payload) {
-		season = payload.season();
-		yearProgress = payload.yearProgress();
-		dayInSeason = payload.dayInSeason();
-		daysPerSeason = payload.daysPerSeason();
-		wind = new WindState(payload.windX(), payload.windZ(), payload.windSpeed(), payload.windAngleDegrees(), false);
+		if (!Double.isFinite(payload.yearProgress()) || !Double.isFinite(payload.windX())
+				|| !Double.isFinite(payload.windZ()) || !Double.isFinite(payload.windSpeed())
+				|| !Double.isFinite(payload.windAngleDegrees())) return;
 		TerraFluxConfig config = new TerraFluxConfig();
+		config.seasonLengthDays = payload.daysPerSeason();
 		config.seasonalAmplitude = payload.seasonalAmplitude();
 		config.altitudeLapseRate = payload.altitudeLapseRate();
 		config.blizzardTempThreshold = payload.blizzardTempThreshold();
 		config.blizzardWindThreshold = payload.blizzardWindThreshold();
 		config.waterMoistureRadius = payload.waterMoistureRadius();
-		boolean amplitudeChanged = syncedConfig != null && syncedConfig.seasonalAmplitude != config.seasonalAmplitude;
+		config.sanitize();
+		season = payload.season();
+		yearProgress = Season.normalizeProgress(payload.yearProgress());
+		daysPerSeason = config.seasonLengthDays;
+		dayInSeason = Math.clamp(payload.dayInSeason(), 1, daysPerSeason);
+		wind = WindState.fromAngleAndSpeed(payload.windAngleDegrees(), payload.windSpeed(), false);
+		TerraFluxConfig previousConfig = syncedConfig;
+		boolean amplitudeChanged = previousConfig != null && previousConfig.seasonalAmplitude != config.seasonalAmplitude;
 		syncedConfig = config;
 		Minecraft client = Minecraft.getInstance();
 		if (client.level == null || client.level.dimension() != Level.OVERWORLD) return;
@@ -80,7 +86,7 @@ public final class ClientClimateState {
 		double previousYear = hasPrevious ? previous.year() : FoliageColorModel.DRY_GRASS_ONSET;
 		// The seasonal delta also drifts with time. Only config changes bypass the date threshold.
 		boolean configChanged = hasPrevious && (previous.lapse() != next.lapse() || previous.radius() != next.radius()
-				|| (amplitudeChanged && previous.seasonalDelta() != next.seasonalDelta()));
+				|| (amplitudeChanged && previous.rawSeasonalDelta() != next.rawSeasonalDelta()));
 		if (hasPrevious && !configChanged && Math.abs(next.year() - previousYear) < 1.0 / 96.0) return;
 		tint = next;
 		if (configChanged || next.year() != previousYear) client.levelRenderer.allChanged();
@@ -88,7 +94,8 @@ public final class ClientClimateState {
 
 	static void changeLevel(ClientLevel level) {
 		blizzard = 0;
-		if (syncedConfig != null) tint = new Tint(yearProgress, syncedConfig, level);
+		TerraFluxConfig config = syncedConfig;
+		if (config != null) tint = new Tint(yearProgress, config, level);
 	}
 
 	static void reset() {
@@ -121,7 +128,8 @@ public final class ClientClimateState {
 	static void tickBlizzard(Minecraft client) {
 		ClientLevel level = client.level;
 		Tint snapshot = tint;
-		if (level == null || client.player == null || snapshot == null || !snapshot.overworld()) {
+		TerraFluxConfig config = syncedConfig;
+		if (level == null || client.player == null || config == null || snapshot == null || !snapshot.overworld()) {
 			blizzard = 0;
 			return;
 		}
@@ -132,16 +140,15 @@ public final class ClientClimateState {
 			updateBlizzard(0);
 			return;
 		}
-		TerraFluxConfig config = syncedConfig;
 		double temp = TemperatureModel.evaluate(biome.getBaseTemperature(), yearProgress,
 				pos.getY(), level.getSeaLevel(), true, 0, config).total();
-		temp += HeatModel.thermalBonus(level.getBrightness(LightLayer.BLOCK, pos), temp);
 		WindState current = wind;
 		float intensity = (float) BlizzardModel.intensity(true, temp, current.speed(),
 				config.blizzardTempThreshold, config.blizzardWindThreshold);
 		Vec3 camera = client.gameRenderer.getMainCamera().getPosition();
 		BlockPos eye = BlockPos.containing(camera);
-		float sky = level.getBrightness(LightLayer.SKY, eye) / 15.0F;
+		boolean covered = level.getHeight(Heightmap.Types.MOTION_BLOCKING, eye.getX(), eye.getZ()) > eye.getY();
+		float sky = covered ? 0 : level.getBrightness(LightLayer.SKY, eye) / 15.0F;
 		updateBlizzard(intensity * sky);
 		if (sky <= 0 || blizzard <= 0) return;
 		double speed = 0.35 * current.speed();
@@ -150,7 +157,8 @@ public final class ClientClimateState {
 			double y = camera.y + level.random.nextDouble() * 7 - 1;
 			double z = camera.z + level.random.nextDouble() * 18 - 9;
 			BlockPos spawn = BlockPos.containing(x, y, z);
-			if (level.getHeight(Heightmap.Types.MOTION_BLOCKING, spawn.getX(), spawn.getZ()) <= y) {
+			if (level.getHeight(Heightmap.Types.MOTION_BLOCKING, spawn.getX(), spawn.getZ()) <= y
+					&& level.getBiome(spawn).value().hasPrecipitation()) {
 				level.addParticle(ParticleTypes.SNOWFLAKE, x, y, z, current.dirX() * speed, -0.14, current.dirZ() * speed);
 			}
 		}
@@ -162,6 +170,7 @@ public final class ClientClimateState {
 	}
 
 	static int fallbackFoliageColor(int base) {
+		base |= 0xFF000000;
 		Tint snapshot = tint;
 		if (snapshot == null || !snapshot.overworld() || snapshot.year() <= FoliageColorModel.AUTUMN_ONSET) return base;
 		return FoliageColorModel.foliage(base, 0.3, snapshot.year());

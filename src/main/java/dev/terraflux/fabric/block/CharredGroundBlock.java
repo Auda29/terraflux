@@ -47,7 +47,9 @@ public final class CharredGroundBlock extends Block {
 		else if (biome.is(BiomeTags.IS_TAIGA) || biome.is(Biomes.WINDSWEPT_FOREST)
 				|| biome.is(Biomes.WINDSWEPT_HILLS) || biome.is(Biomes.WINDSWEPT_GRAVELLY_HILLS)) sapling = Blocks.SPRUCE_SAPLING;
 		else if (biome.is(Biomes.DARK_FOREST)) sapling = Blocks.DARK_OAK_SAPLING;
-		else if (biome.is(BiomeTags.IS_FOREST)) sapling = Blocks.OAK_SAPLING;
+		else if (biome.is(Biomes.SAVANNA) || biome.is(Biomes.SAVANNA_PLATEAU)
+				|| biome.is(Biomes.WINDSWEPT_SAVANNA)) sapling = Blocks.ACACIA_SAPLING;
+		else if (biome.is(BiomeTags.IS_FOREST) || biome.is(Biomes.WOODED_BADLANDS)) sapling = Blocks.OAK_SAPLING;
 		else return false;
 
 		// Dark oak needs a single 2x2 planting. Reserve the spacing around its entire footprint.

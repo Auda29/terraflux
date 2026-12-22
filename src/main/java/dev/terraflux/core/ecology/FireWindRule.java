@@ -12,6 +12,10 @@ public final class FireWindRule {
 				&& TemperatureModel.isSummerDroughtZone(temperature) && !moist;
 	}
 
+	public static boolean dryStorm(boolean thundering, double year, double temperature, boolean moist) {
+		return thundering && canIgnite(year, temperature, moist);
+	}
+
 	public static double spreadChance(int dx, int dz, WindState wind) {
 		double distance = Math.hypot(dx, dz);
 		if (distance == 0) return 0;

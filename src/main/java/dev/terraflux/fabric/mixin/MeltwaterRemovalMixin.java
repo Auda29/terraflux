@@ -26,6 +26,6 @@ abstract class MeltwaterRemovalMixin {
 
 	private static boolean terraflux$waterOrIce(BlockState state) {
 		return state.is(Blocks.WATER) && state.getFluidState().isSource()
-				|| state.is(ClimateBlocks.THIN_ICE) || state.is(ClimateBlocks.THICK_ICE);
+				|| ClimateBlocks.isSeasonalIce(state);
 	}
 }

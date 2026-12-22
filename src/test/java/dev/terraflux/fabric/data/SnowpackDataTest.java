@@ -19,11 +19,15 @@ class SnowpackDataTest {
 	}
 
 	@Test
-	void oldestSnowBecomesProtectedAtCapacity() {
+	void capacityPreservesOldestSnowAndAllowsReuseAfterMelt() {
 		var data = new SnowpackData();
-		for (int i = 0; i <= SnowpackData.CAP; i++) data.track(i);
-		assertFalse(data.contains(0));
-		assertTrue(data.contains(1));
-		assertTrue(data.contains(SnowpackData.CAP));
+		for (int i = 0; i < SnowpackData.CAP; i++) assertTrue(data.track(i));
+		assertTrue(data.full());
+		assertFalse(data.track(SnowpackData.CAP));
+		assertTrue(data.contains(0));
+		assertFalse(data.contains(SnowpackData.CAP));
+		data.remove(1);
+		assertEquals(1, data.remaining());
+		assertTrue(data.track(SnowpackData.CAP));
 	}
 }

@@ -2,13 +2,14 @@
 
 > *Every season leaves a mark.*
 
-## Stand für 0.1.0-alpha.3
+## Stand für 0.1.0-alpha.4
 
 * **Alpha 1 umgesetzt** — Jahreszeiten, Wind, Laub, Schnee, Eis, Wasser und Feuer in der Oberwelt (Phasen 0–4).
 * **Alpha 2 umgesetzt** — Niederschlag und Farben überarbeitet, Abfluss auf erfasste Vanilla-Wasserquellen umgestellt.
 * **Alpha 3 umgesetzt** — Jahreszeiten kalibriert, Dachlast, Lawinen, Eis, Schmelzwasser und Waldbrände überarbeitet. Hinzu kommen geschützte Schneeblöcke, lokalisierte Befehle, sichere Konfigurationsprüfung und aktualisierte Release-Pakete.
+* **Alpha 4 umgesetzt** — Windgetriebene Blattpartikel, Waldbrände bei trockenen Sommergewittern, mehrzellige Becken, sichere Speichergrenzen, strikte Konfigurationsprüfung und Hilfe im Spiel.
 
-Der Plan beschreibt auch Entwicklungsziele. Die Abnahmekriterien sind offene Prüfaufgaben. Spieltests, Multiplayer und Sodium/Iris stehen für Alpha 3 noch aus. Den aktuellen Stand dokumentieren die [Release-Notizen](releases/0.1.0-alpha.3.md) und der [Spieler-Guide](players/PLAYER_GUIDE.md).
+Der Plan beschreibt auch Entwicklungsziele. Die Abnahmekriterien sind offene Prüfaufgaben. Spieltests, Multiplayer und Sodium/Iris stehen für Alpha 4 noch aus. Den aktuellen Stand dokumentieren die [Release-Notizen](releases/0.1.0-alpha.4.md) und der [Spieler-Guide](players/PLAYER_GUIDE.md).
 
 **Basis-Stack (v1):** Minecraft `1.21.1` · Java `21` · **Fabric** (mit **Mojang Official Mappings**)
 **Erweiterbarkeit:** Strikte Trennung in einen loader-unabhängigen `core`-Kern und eine dünne `fabric`-Anbindung, um später ohne Rewrite auf **MultiLoader (Fabric + NeoForge)** und neuere Minecraft-Versionen zu erweitern.
@@ -78,12 +79,12 @@ Deckt ab: *Globale Windrichtung, Blizzards (12), Trockengewitter (25)*
 * **Blizzard (Wintersturm):**
   * Aktiv bei Niederschlag + `localTemp < blizzardTempThreshold (0.05)` + starkem Wind (`speed > 0.65`).
   * **Client:** Dichter grauer Nebel, schräge Wind-Schneepartikel, Vanilla-Pulverschnee-Eisrand am Bildschirm.
-  * **Server:** Spieler ohne Schutz (Dach/Wärmequelle) erhalten Kälte-/Frost-Effekt (blaue Herzen via `ticksFrozen`) sowie **2× schnelleren Hunger-/Erschöpfungsverbrauch** (`exhaustion * 2.0`).
+  * **Server:** Spieler ohne Schutz (Dach, Wärmequelle oder Lederrüstung) erhalten Kälte-/Frost-Effekt (blaue Herzen via `ticksFrozen`) sowie **2× schnelleren Hunger-/Erschöpfungsverbrauch** (`exhaustion * 2.0`).
 
 ---
 
 ### System 3: Schichtenphysik für Laub & Schnee (`core/layers`)
-Deckt ab: *Laubfall (4), Laubverwehung (5), Fallschutz (6), Schneeakkumulation > 8 (8), Dachlast (9), Steildach-Lawine (10), Schneeverwehung (11), Lawinen-Instabilität & Kettenreaktion (17, 18), Schneeball-Trigger (19), Baum-Lawinenschutz (20)*
+Deckt ab: *Laubfall (4), Laubverwehung (5), Fallschutz (6), Schneeakkumulation > 8 (8), Dachlast (9), Schneefreie Steildächer (10), Schneeverwehung (11), Lawinen-Instabilität & Kettenreaktion (17, 18), Schneeball-Trigger (19), Baum-Lawinenschutz (20)*
 
 * **Laubhaufen (`terraflux:leaf_pile`):**
   * 1–8 Schichten analog `SnowLayerBlock`, stapelbar über volle Laubblöcke.
@@ -101,7 +102,7 @@ Deckt ab: *Laubfall (4), Laubverwehung (5), Fallschutz (6), Schneeakkumulation >
     * **Schicht 6–7:** Warnsignale (Knarz-Sound + rieselnde Partikel).
     * **Schicht 8:** Ungestützte Dachblöcke und aufliegender Schnee brechen ab.
   * **Steildächer (Treppen/schräge Dächer):**
-    * Sammeln Schnee bis zu einem Schwellwert (3 Schichten), dann rutscht der Schnee schwallartig an der Traufe ab und häuft sich direkt darunter (kann Türen blockieren).
+    * Aufrechte Treppen bleiben schneefrei. So schweben keine Schneeschichten über den Stufen.
 * **Lawinen-Engine (`AvalancheScheduler`):**
   * **Stabilitätsregel** — Ab 16 Schichten kann sich eine Lawine spontan lösen. Nach einer Störung genügen 4 Schichten. Ein Schritt verschiebt 4–8 Schichten auf tiefer gelegenen Untergrund mit genügend Platz. Die Differenz der Schneeoberflächen muss mindestens `avalancheDiffThreshold` betragen.
   * **Lawinenschutz** — Nahe Stämme im Tag `#terraflux:avalanche_stoppers` können den Transfer blockieren.
@@ -118,9 +119,9 @@ Deckt ab: *Wärmequellen/Fackeln (13), schräge Sonnenschatten-Schmelze (21), ti
   * Verhindern Schneeakkumulation und schmelzen umliegenden Schnee (Fackel-Schmelze verdunstet direkt als Partikel, erzeugt im Winter kein Schmelzwasser).
 * **Schräge Sonnenschatten-Schmelze (Frühling):**
   * Vanilla-`SKY_LIGHT` fällt nur senkrecht – daher berechnen wir aus `world.getTimeOfDay()` einen echten **3D-Sonnenvektor** `(sx, sy, sz)` (inkl. leichtem Süd-Versatz für klare Schatten).
-  * Ein kurzer **DDA-Voxel-Raycast** (max. 20 Blöcke Richtung Sonne, leicht gecacht) prüft, ob ein Schneeblock direktes Sonnenlicht erhält:
+  * Ein kurzer **DDA-Voxel-Raycast** (max. 18 Blöcke Richtung Sonne) prüft, ob ein Schneeblock direktes Sonnenlicht erhält:
     * **Direkt beschienen:** Hohe Schmelzrate.
-    * **Im Schatten:** Minimaler/verzögerter Schmelzfortschritt → exakte Schatten-Silhouetten von Gebäuden, Säulen und Bergen bleiben als Schnee liegen.
+    * **Im Schatten:** Schatten verlangsamt die Schmelze deutlich.
   * Da schichtweise abgebaut wird, tauen dicke Lawinenhaufen automatisch deutlich später weg als dünner Normalschnee.
 
 ---
@@ -148,7 +149,7 @@ Deckt ab: *Laubverfärbung (3), Immergrün vs. Laubbaum (A), kahle Bäume im Win
 * **Pflanzenwachstum im Winter:**
   * Mixin in `CropBlock` / `SaplingBlock` / `StemBlock`: Bei lokaler Temperatur unter Frostgrenze pausiert natürliches Wachstum.
 * **Laub-Lebenszyklus (Laubbaum vs. Nadelbaum):**
-  * Block-Tags `#terraflux:deciduous_leaves` (Eiche, Birke, Schwarzeiche, Akazie, Kirsche, Mangrove) vs. `#terraflux:evergreen_leaves` (Fichte, Tropenholz).
+  * Block-Tags `#terraflux:deciduous_leaves` (Eiche, Birke, Schwarzeiche, Akazie, Kirsche, Mangrove, Azalee und blühende Azalee mit `azalea_leaves` und `flowering_azalea_leaves`) vs. `#terraflux:evergreen_leaves` (Fichte, Tropenholz).
   * **Herbst:** Client-seitiges `BlockColor`-Blending (Grün → Gelb → Orange → Rot/Braun) basierend auf lokaler Temperatur.
   * **Winter (Laubverlust):** Laubbäume werfen Partikel ab und entfernen ihre Laubblöcke. Die relativen Koordinaten der entfernten Blätter werden kompakt pro Chunk gespeichert (`DormantFoliageData`, gebunden an den zugehörigen Baumstamm). Fichten behalten ihre Nadeln!
   * **Frühling (Neuaustrieb):** Steigt die Temperatur wieder, wachsen die gespeicherten Blätter schrittweise nach – **nur sofern der zugehörige Stamm noch existiert** (gefällte Bäume erzeugen keine schwebenden Blätter!).
@@ -156,7 +157,7 @@ Deckt ab: *Laubverfärbung (3), Immergrün vs. Laubbaum (A), kahle Bäume im Win
   * Gras und Vegetation innerhalb eines Feuchte-Radius (standardmäßig 4 Blöcke) um Wasser bleiben grün und schwer entflammbar.
   * Trockenes Gras außerhalb dieses Radius färbt sich über Client-Colormap **gelb** und wird im Sommer brennbar.
 * **Wind-Waldbrände:**
-  * Sommer-Blitze entzünden trockenes gelbes Gras & Vegetation.
+  * Bei trockenen Sommergewittern können Blitze dürres Gras und Vegetation entzünden.
   * Feuer breitet sich als **Flächenbrand über Gras, Bäume und ungeschütztes Holz** bevorzugt in Windrichtung aus (Feuer-Spread-Mixin gewichtet Nachbarn über das Skalarprodukt mit dem Windvektor).
   * Regen und feuchte Ufer hemmen die Ausbreitung. Der Wurzelbereich kann auch Baumkronen schützen. Die Simulation beachtet `doFireTick`.
 * **Verkohlter Boden & Waldregeneration:**
@@ -171,7 +172,8 @@ Deckt ab: *Laubverfärbung (3), Immergrün vs. Laubbaum (A), kahle Bäume im Win
 ### Phase 0 – Fundament & Dev-Setup
 * Gradle-Projekt mit Fabric Loom (`1.21.1`, Java 21, Mojang Mappings).
 * Basis-Package-Struktur (`core/` + `fabric/`), JSON-Config, World-`SavedData` & Chunk-Attachment-Infrastruktur.
-* Debug- & Test-Commands: `/terraflux season set <spring|summer|fall|winter>`, `/terraflux wind set <angle> <speed>`, `/terraflux temp`, `/terraflux`, `/terraflux inspect`, `/terraflux reload`.
+* Alle Spieler können `/terraflux`, `/terraflux status`, `/terraflux temp`, `/terraflux inspect` und `/terraflux help` verwenden.
+* Ab Berechtigungsstufe 2 stehen `/terraflux season set <spring|summer|autumn|winter>`, `/terraflux wind set <angle> <speed>`, `/terraflux wind auto` und `/terraflux reload` zur Verfügung. Auch `frühling`, `fruehling`, `sommer`, `herbst` und `fall` sind gültig.
 * **Done-Kriterium:** Mod startet sauber im Client & Dedicated Server, Commands & Config funktionieren, Unit-Tests für `core/` laufen über `./gradlew --no-daemon test`.
 
 ### Phase 1 – Jahreszeiten, Wind & Herbst-Loop
@@ -185,7 +187,7 @@ Deckt ab: *Laubverfärbung (3), Immergrün vs. Laubbaum (A), kahle Bäume im Win
 * Wachstumsstopp für Feldfrüchte/Setzlinge im Winter.
 * Schneesäulen > 8 Schichten (`snow_block` + `snow`), Schneeverwehung (Luv blank / Lee hoch).
 * `AvalancheScheduler`: Schneebretter mit 4–8 Schichten, budgetierte Queue, Baumstamm-Stopper (`#minecraft:logs`), Schneeball-Trigger ohne zusätzliche Schicht.
-* Flachdach-Einsturz bei Schicht 8 (mit Stützweiten-Check + Vorwarnung bei 6–7) & Steildach-Abrutschen.
+* Flachdach-Einsturz bei Schicht 8 (mit Stützweiten-Check + Vorwarnung bei 6–7) & schneefreie Treppendächer.
 * Blizzard-Wetter (Nebel, schräge Partikel, Frostherzen, 2× Hungerverbrauch).
 * **Done-Kriterium:** Ein verschneiter Berghang baut sich über Stürme zu einem instabilen Profil (`12..19`) auf, ein Schneeball löst eine ruckelfreie Lawine aus, Bäume stoppen sie, eine gerodete Schneise begräbt ein Haus.
 
@@ -194,7 +196,7 @@ Deckt ab: *Laubverfärbung (3), Immergrün vs. Laubbaum (A), kahle Bäume im Win
 * Gewässerfrost Ufer→Mitte, `terraflux:thin_ice` (bricht beim Sprinten), `terraflux:thick_ice` (Boot-Highway) + Auftauen.
 * Schräge Sonnenschatten-Schmelze via 3D-Sonnenvektor-Raycast.
 * Erfasste `minecraft:water`-Quellen, Abfluss bergab, Flusspegel-Überschwemmung (spült Crops weg) & Lawinenteich.
-* **Done-Kriterium:** Im Frühling bleiben exakte Gebäudeschatten als Schnee liegen, Schmelzwasser lässt Flüsse über Felder treten, und der Lawinenhaufen am Haus wird zum Teich.
+* **Done-Kriterium:** Im Frühling taut Schnee im Gebäudeschatten deutlich langsamer, Schmelzwasser lässt Flüsse über Felder treten, und der Lawinenhaufen am Haus wird zum Teich.
 
 ### Phase 4 – Sommer, Waldbrand & geschlossener Kreislauf
 * Volumenabhängige Sommer-Verdunstung (flache Teiche trocknen schneller aus).
@@ -221,7 +223,7 @@ Deckt ab: *Laubverfärbung (3), Immergrün vs. Laubbaum (A), kahle Bäume im Win
 | Parameter | Standardwert | Zweck |
 | :--- | :--- | :--- |
 | `seasonLengthDays` | `12` Ingame-Tage | 1 Jahr = 48 Tage (~16 h Spielzeit) |
-| `altitudeLapseRate` | `0.015` / Block über `Y=63` | Deutlicher Berg-Tal-Gradient |
+| `altitudeLapseRate` | `0.010` / Block über `Y=63` | Deutlicher Berg-Tal-Gradient |
 | `flatRoofBreakLayers` | `8` Schichten | Wie im Reel; Vorwarnung ab `6` |
 | `roofSupportRadius` | `3` Blöcke | Nur ungestütztes Mittelfeld bricht ein |
 | `avalancheDiffThreshold` | `2` Schichten | Mindestdifferenz der Oberflächen |

@@ -14,6 +14,7 @@ import dev.terraflux.fabric.ecology.WildfireScheduler;
 import dev.terraflux.fabric.hydrology.HydrologyScheduler;
 import dev.terraflux.fabric.layers.WinterSimulation;
 import dev.terraflux.fabric.network.TerraFluxSyncPayload;
+import dev.terraflux.fabric.particle.ClimateParticles;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -42,6 +43,7 @@ public final class TerraFluxMod implements ModInitializer {
 		TerraFluxConfigManager.load();
 		LeafPileBlock.register();
 		ClimateBlocks.register();
+		ClimateParticles.register();
 
 		PayloadTypeRegistry.playS2C().register(TerraFluxSyncPayload.TYPE, TerraFluxSyncPayload.STREAM_CODEC);
 
@@ -70,11 +72,15 @@ public final class TerraFluxMod implements ModInitializer {
 	}
 
 	private void onServerTick(MinecraftServer server) {
-		foliage.tick(server.overworld(), TerraFluxConfigManager.get());
-		WINTER.tick(server.overworld(), TerraFluxConfigManager.get());
-		WATER.tick(server.overworld(), TerraFluxConfigManager.get());
-		FIRE.tick(server.overworld(), TerraFluxConfigManager.get());
-		int interval = Math.max(20, TerraFluxConfigManager.get().syncIntervalTicks);
+		TerraFluxConfig config = TerraFluxConfigManager.get();
+		if (server.tickRateManager().runsNormally()) {
+			ServerLevel overworld = server.overworld();
+			foliage.tick(overworld, config);
+			WINTER.tick(overworld, config);
+			WATER.tick(overworld, config);
+			FIRE.tick(overworld, config);
+		}
+		int interval = Math.max(20, config.syncIntervalTicks);
 		syncTickCounter++;
 		if (syncTickCounter >= interval) {
 			syncTickCounter = 0;

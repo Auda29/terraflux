@@ -117,7 +117,7 @@ public final class WinterSimulation {
 		if (snow.layers() == 0 && ground.is(LeafPileBlock.INSTANCE)
 				&& LeafPileBlock.decompose(level, pos, ground, LocalClimate.temperature(level, pos, year, config), year, false)) return;
 		if (shaded) return;
-		boolean roof = RoofPhysics.flatWood(ground) || RoofPhysics.stairs(ground);
+		boolean roof = RoofPhysics.flatWood(ground);
 		if (snow.layers() > 0 && RoofPhysics.needsCheck(ground, snow.layers(), config)) {
 			avalanches.enqueue(pos, false);
 		}
@@ -161,8 +161,7 @@ public final class WinterSimulation {
 			boolean sun = LocalClimate.directSunlight(level, top.above());
 			if (level.random.nextDouble() >= SunShadowModel.meltChance(ambient, spring, sun)) return false;
 		}
-		if (!snow.canHold(level, snow.layers() - 1)) return false;
-		snow.write(level, snow.layers() - 1);
+		if (!snow.canHold(level, snow.layers() - 1) || !snow.write(level, snow.layers() - 1)) return false;
 		if (heat) {
 			SnowColumns.vapor(level, top);
 		} else {
@@ -214,20 +213,32 @@ public final class WinterSimulation {
 			BlockPos next = base.offset(dx, 0, dz);
 			if (!LocalClimate.loaded(level, next) || blocked(level, next) || dx != 0 && dz != 0 && blocked(level, base.offset(dx, 0, 0))
 					&& blocked(level, base.offset(0, 0, dz))) break;
-			Column candidate = SnowColumns.surface(level, next);
-			if (candidate.ground().getY() != snow.ground().getY()
-					|| !candidate.canHold(level, candidate.layers() + 1)) break;
-			target = candidate;
+			Column candidate = SnowColumns.landing(level, next);
 			base = next;
+			if (candidate.ground().getY() != snow.ground().getY()) {
+				// Cross taller plants, but never skip a ledge or a hole.
+				BlockState cover = level.getBlockState(next);
+				if (!cover.is(Blocks.TALL_GRASS) && !cover.is(Blocks.LARGE_FERN) && !cover.is(BlockTags.FLOWERS)) return;
+				target = snow;
+				continue;
+			}
+			if (!candidate.canHold(level, candidate.layers() + 1)) return;
+			target = candidate;
 		}
-		if (target != snow && blocked(level, base.offset(dx, 0, dz)) && snow.transfer(level, target, 1)) {
-			avalanches.enqueue(target.ground(), false);
+		if (target == snow) return;
+		BlockPos wall = base.offset(dx, 0, dz);
+		// Each tier of drift needs a continuous windbreak up to that tier.
+		for (int i = 0; i <= target.layers() / 8; i++) {
+			if (!blocked(level, wall.above(i))) return;
 		}
+		if (snow.transfer(level, target, 1)) avalanches.enqueue(target.ground(), false);
 	}
 
 	private static boolean blocked(ServerLevel level, BlockPos pos) {
 		BlockState state = level.getBlockState(pos);
-		return !state.isAir() && !SnowColumns.seasonal(level, pos);
+		return !state.isAir() && !state.canBeReplaced() && !SnowColumns.groundCover(state)
+				&& !state.is(Blocks.TALL_GRASS) && !state.is(Blocks.LARGE_FERN)
+				&& !state.is(BlockTags.FLOWERS) && !SnowColumns.seasonal(level, pos);
 	}
 
 	public void snowball(ServerLevel level, BlockPos hit) {

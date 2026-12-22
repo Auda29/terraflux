@@ -56,7 +56,7 @@ a:focus-visible, summary:focus-visible { outline: 3px solid var(--gold); outline
 .eyebrow::before { content: '◆'; font-size: 7px; }
 h1, h2, h3, p { margin-top: 0; }
 h1, h2, h3 { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; }
-h1 { font-size: clamp(46px, 6.2vw, 84px); line-height: 1.03; letter-spacing: -2.6px; margin: 22px 0; max-width: 700px; }
+h1 { font-size: clamp(46px, 6.2vw, 84px); line-height: 1.03; letter-spacing: -0.03em; margin: 22px 0; max-width: 700px; }
 h1 em { font-style: italic; color: #e9d6ae; }
 .hero-content p { color: #d3d9cd; font-size: 16px; line-height: 1.85; max-width: 520px; margin-bottom: 0; }
 .actions { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-top: 30px; }
@@ -136,9 +136,10 @@ h1 em { font-style: italic; color: #e9d6ae; }
 .install p { font-size: 13px; color: var(--muted); margin: 0; }
 
 .faq { max-width: 860px; }
-details { border-bottom: 1px solid var(--line); padding: 20px 0; }
-summary { cursor: pointer; font-size: 15px; }
-details p { color: var(--muted); font-size: 13.5px; margin: 14px 0 0; max-width: 760px; }
+details { border-bottom: 1px solid var(--line); padding: 0; }
+details[open] { padding-bottom: 20px; }
+summary { padding: 20px 0; cursor: pointer; font-size: 15px; }
+details p { color: var(--muted); font-size: 13.5px; margin: 0; max-width: 760px; }
 code { font: 12px Consolas, monospace; background: #1c2823; padding: 2px 6px; border: 1px solid var(--line); color: #e8dec5; }
 
 .footer { border-top: 1px solid var(--line); padding-block: 32px 48px; }
@@ -157,6 +158,12 @@ code { font: 12px Consolas, monospace; background: #1c2823; padding: 2px 6px; bo
   .nav { flex-wrap: wrap; gap: 12px; padding-block: 16px; }
   .nav-links { flex-basis: 100%; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
   .nav-links .nav-download { padding-inline: 10px; }
+  .brand, .nav-links > a, .footer-links a, .language-switch a {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 44px; min-height: 44px;
+  }
+  .nav-links > a { gap: 4px; }
+  .footer-links { gap: 4px 18px; }
   .hero-foot .wrap { letter-spacing: normal; }
   .hero-foot span:first-child { display: none; }
   .season-card, .download-box { padding: 20px; }

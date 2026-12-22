@@ -2,7 +2,22 @@
 
 All notable changes to TerraFlux are documented in this file.
 
-## [0.1.0-alpha.3] - Unreleased
+## [0.1.0-alpha.4] - 2026-12-22
+
+- Adjusted mountain temperatures and leaf timing. Added wind-driven leaf
+  particles, snow-free stair roofs and avalanche movement onto level ground.
+- Fixed runoff in enclosed basins and lightning ignition during dry summer
+  storms. Full tracking stores now preserve existing entries.
+- Added bilingual survival help and climate bands, split inspection into local
+  and world readings, and guarded commands against loading chunks.
+- Rejected unknown and duplicate settings and nonstandard booleans. Valid
+  read-only configurations remain active. Simulation respects `/tick freeze`.
+- Pinned external CI actions, isolated release permissions and tied uploads
+  to the planned JAR digest. Improved mobile navigation and FAQ controls.
+
+See the [Alpha 4 release notes](docs/releases/0.1.0-alpha.4.md) for verification and open checks.
+
+## [0.1.0-alpha.3] - 2026-12-22
 
 - Calibrated seasons and improved snow accumulation, wooden roof checks,
   downhill slab avalanches, player snow protection and thin ice breakage.

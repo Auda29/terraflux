@@ -57,6 +57,7 @@ class LeafCycleModelTest {
 		double peak = TemperatureModel.evaluate(0.2, 0.23, 110, 63, false, 0, new TerraFluxConfig()).total();
 		assertTrue(LeafCycleModel.shouldRegrow(peak, 0.23));
 		assertFalse(LeafCycleModel.shouldShed(-0.2, 0.52));
-		assertTrue(LeafCycleModel.shouldShed(-0.2, 0.62));
+		assertTrue(LeafCycleModel.shouldShed(-0.2, 0.54));
+		assertFalse(LeafCycleModel.shouldShed(0.32, 0.54));
 	}
 }

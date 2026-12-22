@@ -17,8 +17,11 @@ import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.function.BiFunction;
 import java.util.function.Predicate;
 
 /** Melt is pooled by column until the snow clears, then by outlet until a source can form. */
@@ -65,9 +68,8 @@ public final class HydrologyScheduler {
 				overflow.add(pos);
 				continue;
 			}
-			if (source(level.getBlockState(pos.below())) && enclosed(level, pos)) {
-				fill(level, pos, pool.layers(), Math.max(1, config.snowToMeltwaterRatio));
-			}
+			List<BlockPos> basin = basin(level, pos);
+			if (!basin.isEmpty()) fill(level, basin, pool.layers(), Math.max(1, config.snowToMeltwaterRatio));
 		}
 
 		MeltwaterData data = MeltwaterData.get(level);
@@ -80,7 +82,7 @@ public final class HydrologyScheduler {
 			BlockPos pos = BlockPos.of(data.next());
 			if (!LocalClimate.loaded(level, pos)) continue;
 			BlockState state = level.getBlockState(pos);
-			if (state.is(ClimateBlocks.THIN_ICE) || state.is(ClimateBlocks.THICK_ICE)) continue;
+			if (ClimateBlocks.isSeasonalIce(state)) continue;
 			if (!source(state)) {
 				data.remove(pos.asLong());
 				continue;
@@ -104,36 +106,85 @@ public final class HydrologyScheduler {
 		int layers = accumulate(base, 1, now);
 		if (!cleared) return;
 		pending.remove(base);
-		BlockPos outlet = outlet(level, base, layers);
-		if (outlet == null) return;
+		List<BlockPos> outlets = outlets(level, base);
+		if (outlets.isEmpty()) return;
+		BlockPos outlet = poolOutlet(outlets, pos -> open(level.getBlockState(pos)));
 		int total = accumulate(outlet, layers, now);
 		int cost = Math.max(1, ratio);
 		if (total < cost || SnowColumns.isSnow(level.getBlockState(outlet))) return;
-		fill(level, outlet, total, cost);
+		fill(level, outlets, total, cost);
 	}
 
-	private void fill(ServerLevel level, BlockPos outlet, int total, int cost) {
-		int remaining = HydrologyRule.deposit(total, cost, height -> {
-			BlockPos target = outlet.above(height);
-			return (height == 0 || enclosed(level, target)) && place(level, target);
+	/** Pool sub-source amounts from separate columns without spending snow that has yet to clear. */
+	BlockPos poolOutlet(List<BlockPos> outlets, Predicate<BlockPos> open) {
+		if (outlets.size() > 1) {
+			int firstOpen = -1;
+			for (int i = 0; i < outlets.size(); i++) {
+				BlockPos pos = outlets.get(i);
+				if (!open.test(pos)) continue;
+				if (pending.containsKey(pos)) {
+					firstOpen = i;
+					break;
+				}
+				if (firstOpen < 0) firstOpen = i;
+			}
+			if (firstOpen > 0) Collections.swap(outlets, 0, firstOpen);
+		}
+		return outlets.getFirst();
+	}
+
+	private void fill(ServerLevel level, List<BlockPos> outlets, int total, int cost) {
+		BlockPos outlet = outlets.getFirst();
+		// Fill the floor before rising. Never use a river-bank exemption for the next tier.
+		int remaining = HydrologyRule.deposit(total, cost, index -> {
+			if (index < outlets.size()) return place(level, outlets.get(index));
+			BlockPos above = outlet.above();
+			return !basin(level, above).isEmpty() && place(level, above);
 		});
 		if (remaining == total) return;
 		pending.remove(outlet);
 		if (remaining == 0) return;
-		BlockPos next = outlet.above((total - remaining) / cost);
+		int placed = (total - remaining) / cost;
+		BlockPos next = placed < outlets.size() ? outlets.get(placed) : outlet.above(placed - outlets.size() + 1);
 		if (accumulate(next, remaining, level.getGameTime()) >= cost) {
 			if (overflow.size() >= LIMIT) overflow.removeFirst();
 			overflow.add(next);
 		}
 	}
 
-	private static boolean enclosed(ServerLevel level, BlockPos pos) {
-		for (Direction direction : Direction.Plane.HORIZONTAL) {
-			BlockPos side = pos.relative(direction);
-			BlockState state = level.getBlockState(side);
-			if (!source(state) && !state.isFaceSturdy(level, side, direction.getOpposite())) return false;
+	enum Cell { FLOOR, WALL, LEAK }
+
+	private static List<BlockPos> basin(ServerLevel level, BlockPos origin) {
+		if (level.isOutsideBuildHeight(origin)) return List.of();
+		return basin(origin, (pos, face) -> {
+			if (!LocalClimate.loaded(level, pos)) return Cell.LEAK;
+			BlockState state = level.getBlockState(pos);
+			if (source(state)) return Cell.WALL;
+			if (!permeable(level, pos, state)) return state.isFaceSturdy(level, pos, face) ? Cell.WALL : Cell.LEAK;
+			BlockPos below = pos.below();
+			BlockState floor = level.getBlockState(below);
+			if (permeable(level, below, floor) || !(soil(floor) || source(floor))) return Cell.LEAK;
+			return Cell.FLOOR;
+		});
+	}
+
+	/** Check every open cell and every inward-facing boundary before committing any water. */
+	static List<BlockPos> basin(BlockPos origin, BiFunction<BlockPos, Direction, Cell> inspect) {
+		if (inspect.apply(origin, Direction.UP) != Cell.FLOOR) return List.of();
+		var cells = new ArrayList<BlockPos>(32);
+		cells.add(origin);
+		for (int i = 0; i < cells.size(); i++) {
+			for (Direction direction : Direction.Plane.HORIZONTAL) {
+				BlockPos next = cells.get(i).relative(direction);
+				if (cells.contains(next)) continue;
+				Cell cell = inspect.apply(next, direction.getOpposite());
+				if (cell == Cell.LEAK) return List.of();
+				if (cell == Cell.WALL) continue;
+				if (cells.size() == 32) return List.of();
+				cells.add(next);
+			}
 		}
-		return true;
+		return cells;
 	}
 
 	private static boolean place(ServerLevel level, BlockPos pos) {
@@ -148,58 +199,60 @@ public final class HydrologyScheduler {
 	}
 
 	/** Strict descent bounds the work and prevents cycles. Snow is permeable to runoff. */
-	private static BlockPos outlet(ServerLevel level, BlockPos pos, int layers) {
+	private static List<BlockPos> outlets(ServerLevel level, BlockPos pos) {
 		MeltwaterData data = MeltwaterData.get(level);
 		for (int step = 0; step < MAX_STEPS; step++) {
-			if (level.isOutsideBuildHeight(pos) || !LocalClimate.loaded(level, pos)) return null;
+			if (level.isOutsideBuildHeight(pos) || !LocalClimate.loaded(level, pos)) return List.of();
 			if (permeable(level, pos.below(), level.getBlockState(pos.below()))) {
 				pos = pos.below();
 				continue;
 			}
-			int walls = 0;
 			BlockPos river = null;
 			BlockPos downhill = null;
 			for (Direction direction : Direction.Plane.HORIZONTAL) {
 				BlockPos side = pos.relative(direction);
 				BlockState state = level.getBlockState(side);
 				if (source(state)) {
-					if (data.contains(side.asLong())) walls++;
-					else if (river(level, side, data)) river = side;
+					if (river(level, side, data)) river = side;
 					continue;
 				}
-				if (!permeable(level, side, state)) {
-					if (state.isFaceSturdy(level, side, direction.getOpposite())) walls++;
-					continue;
-				}
+				if (!permeable(level, side, state)) continue;
 				BlockState below = level.getBlockState(side.below());
 				if (source(below) && river(level, side.below(), data)) river = side.below();
 				if (permeable(level, side.below(), below)) downhill = side.below();
 			}
-			if (river != null || downhill == null) {
-				if (!HydrologyRule.collects(walls, river != null, layers)) return null;
-				if (river != null) return bank(level, river, pos);
-				return soil(level.getBlockState(pos.below())) ? pos : null;
+			if (river != null) {
+				BlockPos bank = bank(level, river, pos);
+				return bank == null ? List.of() : List.of(bank);
 			}
+			if (downhill == null) return basin(level, pos);
 			pos = downhill;
 		}
-		return null;
+		return List.of();
 	}
 
 	private static boolean river(ServerLevel level, BlockPos start, MeltwaterData data) {
-		return connectedWater(start, pos -> !data.contains(pos.asLong()) && source(level.getBlockState(pos)));
+		return connectedWater(start, pos -> LocalClimate.loaded(level, pos)
+				&& !data.contains(pos.asLong()) && source(level.getBlockState(pos)));
 	}
 
-	// At most three horizontal steps from a loaded outlet. Ignore depth in irrigation shafts.
+	// Count only connected surface sources. Width and length include both endpoints.
 	static boolean connectedWater(BlockPos start, Predicate<BlockPos> naturalSource) {
 		if (!naturalSource.test(start)) return false;
-		var connected = new ArrayList<BlockPos>(4);
+		int minX = start.getX(), maxX = minX;
+		int minZ = start.getZ(), maxZ = minZ;
+		var connected = new ArrayList<BlockPos>(8);
 		connected.add(start);
 		for (int i = 0; i < connected.size(); i++) {
 			for (Direction direction : Direction.Plane.HORIZONTAL) {
 				BlockPos next = connected.get(i).relative(direction);
 				if (connected.contains(next) || !naturalSource.test(next)) continue;
 				connected.add(next);
-				if (connected.size() == 4) return true;
+				minX = Math.min(minX, next.getX());
+				maxX = Math.max(maxX, next.getX());
+				minZ = Math.min(minZ, next.getZ());
+				maxZ = Math.max(maxZ, next.getZ());
+				if (HydrologyRule.river(connected.size(), maxX - minX + 1, maxZ - minZ + 1)) return true;
 			}
 		}
 		return false;

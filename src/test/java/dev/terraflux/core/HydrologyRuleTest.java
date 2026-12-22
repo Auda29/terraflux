@@ -7,17 +7,20 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class HydrologyRuleTest {
 	@Test
-	void runoffCollectsOnlyInBasinsOrOnBanks() {
-		assertFalse(HydrologyRule.collects(0, false, 1));
-		assertFalse(HydrologyRule.collects(1, false, 4));
-		assertTrue(HydrologyRule.collects(4, false, 1));
-		assertTrue(HydrologyRule.collects(0, true, 1));
-		assertFalse(HydrologyRule.collects(0, false, 8));
+	void riversNeedEitherWidthOrEnoughSources() {
+		assertFalse(HydrologyRule.river(4, 2, 2));
+		assertFalse(HydrologyRule.river(7, 3, 3));
+		assertTrue(HydrologyRule.river(8, 3, 3));
+		assertTrue(HydrologyRule.river(4, 1, 4));
 	}
 
 	@Test
-	void shallowIsolatedWaterEvaporatesSoonestAndOnlyInDrought() {
-		assertEquals(0, HydrologyRule.evaporationChance(0, false, 0.95));
+	void coolPondsRecedeGentlyAndDroughtAcceleratesEvaporation() {
+		assertEquals(0, HydrologyRule.evaporationChance(0, false, 0.45));
+		double cool = HydrologyRule.evaporationChance(0, false, 0.48);
+		double warm = HydrologyRule.evaporationChance(0, false, 0.95);
+		assertTrue(cool > 0 && cool < warm);
+		assertTrue(warm < HydrologyRule.evaporationChance(0, false, 0.96));
 		double shallow = HydrologyRule.evaporationChance(0, false, 1.2);
 		double wide = HydrologyRule.evaporationChance(4, false, 1.2);
 		double deep = HydrologyRule.evaporationChance(4, true, 1.2);

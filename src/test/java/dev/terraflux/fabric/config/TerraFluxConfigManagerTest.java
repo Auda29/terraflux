@@ -8,6 +8,7 @@ import org.junit.jupiter.api.io.TempDir;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -35,7 +36,10 @@ class TerraFluxConfigManagerTest {
 				{"seasonLengthDays":0,"blizzardHungerMultiplier":-1,"seasonalAmplitude":1e999,"roofCollapseEnabled":false}
 				""");
 		assertTrue(TerraFluxConfigManager.loadFrom(path));
-		assertFalse(Files.exists(temp));
+		assertEquals("interrupted write", Files.readString(temp));
+		try (var files = Files.list(path.getParent())) {
+			assertEquals(2, files.count(), "Temporary file was not cleaned up");
+		}
 		var saved = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
 		assertEquals(1, saved.get("seasonLengthDays").getAsInt());
 		assertEquals(1, saved.get("blizzardHungerMultiplier").getAsDouble());
@@ -51,6 +55,9 @@ class TerraFluxConfigManagerTest {
 		var previous = TerraFluxConfigManager.get();
 		assertEquals(42, previous.seasonLengthDays);
 		for (String invalid : new String[]{"{", "", "null", "[]", "{} {}", "{unquoted:1}",
+				"{\"roofCollapseEnable\":false}", "{\"TICKS_PER_DAY\":1}",
+				"{\"roofCollapseEnabled\":false,\"roofCollapseEnabled\":true}",
+				"{\"roofCollapseEnabled\":TRUE}", "{\"roofCollapseEnabled\":FaLsE}",
 				"{\"seasonLengthDays\":1.5}", "{\"seasonLengthDays\":2147483648}", "{\"seasonLengthDays\":\"12\"}",
 				"{\"roofCollapseEnabled\":\"oops\"}", "{\"seasonalAmplitude\":null}", "{\"waterMoistureRadius\":{}}"}) {
 			Files.writeString(path, invalid);
@@ -63,15 +70,44 @@ class TerraFluxConfigManagerTest {
 	}
 
 	@Test
-	void blockedTempFileLeavesExistingFileAndSettingsIntact() throws IOException {
+	void loadsValidReadOnlyConfigWithoutReplacingIt() throws IOException {
+		String json = "{\"roofCollapseEnabled\":false}";
+		Path path = Files.writeString(directory.resolve("terraflux.json"), json);
+		assertTrue(path.toFile().setReadOnly());
+		boolean readOnly = !Files.isWritable(path); // Privileged users may still have write access.
+		try {
+			assertTrue(TerraFluxConfigManager.loadFrom(path));
+			assertFalse(TerraFluxConfigManager.get().roofCollapseEnabled);
+			if (readOnly) assertEquals(json, Files.readString(path));
+		} finally {
+			assertTrue(path.toFile().setWritable(true));
+		}
+	}
+
+	@Test
+	void failedNormalizationStillActivatesSanitizedSettings() throws IOException {
+		String json = "{\"roofCollapseEnabled\":false,\"seasonLengthDays\":0}";
+		Path path = Files.writeString(directory.resolve("terraflux.json"), json);
+		// A writable file can still live in a directory that forbids creating a temp file.
+		boolean changed = directory.toFile().setWritable(false, false);
+		try {
+			assertTrue(TerraFluxConfigManager.loadFrom(path));
+			assertFalse(TerraFluxConfigManager.get().roofCollapseEnabled);
+			assertEquals(1, TerraFluxConfigManager.get().seasonLengthDays);
+			if (!Files.isWritable(directory)) assertEquals(json, Files.readString(path));
+		} finally {
+			if (changed) assertTrue(directory.toFile().setWritable(true));
+		}
+	}
+
+	@Test
+	void canonicalConfigIsNotRewritten() throws IOException {
 		Path path = directory.resolve("terraflux.json");
-		Path temp = Files.createDirectory(path.resolveSibling("terraflux.json.tmp"));
-		Files.writeString(path, "{\"seasonLengthDays\":10}");
-		var previous = TerraFluxConfigManager.get();
-		assertFalse(TerraFluxConfigManager.loadFrom(path));
-		assertSame(previous, TerraFluxConfigManager.get());
-		assertEquals("{\"seasonLengthDays\":10}", Files.readString(path));
-		assertTrue(Files.isDirectory(temp));
+		assertTrue(TerraFluxConfigManager.loadFrom(path));
+		Files.setLastModifiedTime(path, FileTime.fromMillis(100000));
+		var timestamp = Files.getLastModifiedTime(path);
+		assertTrue(TerraFluxConfigManager.loadFrom(path));
+		assertEquals(timestamp, Files.getLastModifiedTime(path));
 	}
 
 	@Test

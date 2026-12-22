@@ -41,15 +41,20 @@ class DormantFoliageDataTest {
 	}
 
 	@Test
-	void oldestLeafIsEvictedIndependentlyOfRegrowthRotation() {
+	void sheddingStopsAtCapacityUntilAStoredLeafRegrows() {
 		var data = new DormantFoliageData();
 		var oak = ResourceLocation.withDefaultNamespace("oak_leaves");
-		for (int i = 0; i < 262144; i++) data.store(new DormantFoliageData.Leaf(i, oak, 0));
+		for (int i = 0; i < 262144; i++) assertTrue(data.store(new DormantFoliageData.Leaf(i, oak, 0)));
 		assertTrue(data.full());
 		assertEquals(0, data.next(0).pos());
-		data.store(new DormantFoliageData.Leaf(262144, oak, 0));
-		data.remove(0, 0);
-		assertTrue(data.full());
+		var next = new DormantFoliageData.Leaf(262144, oak, 0);
+		data.setDirty(false);
+		assertFalse(data.store(next));
+		assertFalse(data.isDirty());
 		assertEquals(1, data.next(0).pos());
+		data.remove(0, 0);
+		assertFalse(data.full());
+		assertTrue(data.store(next));
+		assertTrue(data.full());
 	}
 }

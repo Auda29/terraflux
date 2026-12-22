@@ -6,6 +6,7 @@ import dev.terraflux.core.season.TemperatureModel;
 import dev.terraflux.fabric.LocalClimate;
 import dev.terraflux.fabric.config.TerraFluxConfigManager;
 import dev.terraflux.fabric.data.TerraFluxWorldData;
+import dev.terraflux.fabric.layers.SnowColumns;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
@@ -33,6 +34,7 @@ abstract class PrecipitationMixin {
 		if (level.dimension() != Level.OVERWORLD) return original.call(biome, view, pos);
 		if (!biome.hasPrecipitation() || level.isOutsideBuildHeight(pos) || !LocalClimate.loaded(level, pos)
 				|| level.getBrightness(LightLayer.BLOCK, pos) >= 10) return false;
+		if (SnowColumns.isSnow(level.getBlockState(pos.below()))) return false;
 		BlockState state = level.getBlockState(pos);
 		if (!state.isAir() && !state.is(Blocks.SNOW)) return false;
 		var config = TerraFluxConfigManager.get();

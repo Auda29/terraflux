@@ -1,33 +1,35 @@
 # TerraFlux
 
-[Website (DE)](https://auda29.github.io/terraflux/) · [Website (EN)](https://auda29.github.io/terraflux/en.html) · [Download Alpha 3](https://github.com/Auda29/terraflux/releases/tag/v0.1.0-alpha.3) · [All releases](https://github.com/Auda29/terraflux/releases) · [Documentation](docs/README.md) · [Changelog](CHANGELOG.md)
+[Website (DE)](https://auda29.github.io/terraflux/) · [Website (EN)](https://auda29.github.io/terraflux/en.html) · [Download Alpha 4](https://github.com/Auda29/terraflux/releases/tag/v0.1.0-alpha.4) · [All releases](https://github.com/Auda29/terraflux/releases) · [Documentation](docs/README.md) · [Changelog](CHANGELOG.md)
 
 *Every season leaves a mark.*
 
 TerraFlux links the seasons in Minecraft’s Overworld. A drift that slides down a
 mountainside in winter can feed a pond in spring and slow a wildfire in summer.
 
-- **Autumn** cools the mountains first. Deciduous trees shed leaves and wind piles
-  them against walls. Deep piles cushion falls.
+- **Autumn** cools the mountains first. Wind carries falling leaves from deciduous
+  trees and piles them against walls. Deep piles cushion falls.
 - **Winter** slows farming as frost pauses crop growth and lakes freeze.
-  Sprinting breaks thin ice immediately.
+  Sprinting breaks thin ice immediately. Leather armor protects against
+  blizzard frost and extra exhaustion.
   Unsupported flat wooden roofs can collapse under eight snow layers. On slopes,
   16 layers can slide spontaneously. A snowball can trigger a slide from four
   layers. Trunks can block the path. Player-built full snow blocks are protected.
 - **Spring** thaws sunny slopes first. Runoff collects as tracked vanilla
-  `minecraft:water` sources in enclosed basins or floods low riverbanks, where
-  crops can wash away. Old `terraflux:meltwater` blocks gradually disappear.
-- **Summer** dries shallow pools faster than deep ones. Wind can spread fire
-  across dry ground and wood. Rain and damp banks limit spread, and scorched
-  soil can support new saplings.
+  `minecraft:water` sources in enclosed basins and can flood low banks along rivers
+  and other connected bodies of water. Crops can wash away. Old
+  `terraflux:meltwater` blocks gradually disappear.
+- **Summer** dries shallow pools faster than deep ones. Lightning during dry
+  thunderstorms can start wind-driven wildfires. Rain and damp banks limit spread,
+  and scorched soil can support new saplings.
 
 ## Downloads and release status
 
-**0.1.0-alpha.3** targets Minecraft Java 1.21.1 on Fabric with Java 21+.
-[Get the release](https://github.com/Auda29/terraflux/releases/tag/v0.1.0-alpha.3)
-and check `terraflux-0.1.0-alpha.3+mc1.21.1.jar` against `SHA256SUMS.txt`.
+**0.1.0-alpha.4** targets Minecraft Java 1.21.1 on Fabric with Java 21+.
+[Get the release](https://github.com/Auda29/terraflux/releases/tag/v0.1.0-alpha.4)
+and check `terraflux-0.1.0-alpha.4+mc1.21.1.jar` against `SHA256SUMS.txt`.
 This is an experimental build. Live gameplay, multiplayer and Sodium/Iris tests
-are still pending. See the [release notes](docs/releases/0.1.0-alpha.3.md).
+are still pending. See the [release notes](docs/releases/0.1.0-alpha.4.md).
 
 ## Start playing
 
@@ -35,11 +37,13 @@ are still pending. See the [release notes](docs/releases/0.1.0-alpha.3.md).
    and **Fabric** (requires Fabric Loader `>=0.16.0` and Fabric API). Install TerraFlux on
    both the server and every client in multiplayer.
 2. Back up existing saves before testing an Alpha build.
-3. Read the [short player guide](docs/players/PLAYER_GUIDE.md) for survival tips,
-   commands and configuration. Run `/terraflux` or `/terraflux status` for the
-   calendar and wind. Use `/terraflux temp` and `/terraflux inspect` in the
-   Overworld. Operators (level 2) can apply edits to `config/terraflux.json`
+3. Run `/terraflux help` for survival tips or open the [player guide](docs/players/PLAYER_GUIDE.md).
+   Use `/terraflux` or `/terraflux status` for the calendar, wind and local
+   climate band. Try `/terraflux temp` and `/terraflux inspect` in the Overworld.
+4. Operators (level 2) can apply edits to `config/terraflux.json`
    with `/terraflux reload` and change seasons with `/terraflux season set winter`.
+   Unknown or duplicate keys cause a reload to fail. Valid read-only settings
+   still take effect.
 
 ## Compatibility and feedback
 

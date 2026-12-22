@@ -1,6 +1,6 @@
 # Installation and dependencies
 
-## Requirements (0.1.0-alpha.3)
+## Requirements (0.1.0-alpha.4)
 
 | Target | Required versions |
 |---|---|
@@ -12,14 +12,15 @@
 ## Singleplayer & Multiplayer
 
 1. Install **Fabric Loader** for Minecraft `1.21.1`.
-2. Download **Fabric API** (`1.21.1`) and [`terraflux-0.1.0-alpha.3+mc1.21.1.jar`](https://github.com/Auda29/terraflux/releases/tag/v0.1.0-alpha.3).
+2. Download **Fabric API** (`1.21.1`) and [`terraflux-0.1.0-alpha.4+mc1.21.1.jar`](https://github.com/Auda29/terraflux/releases/tag/v0.1.0-alpha.4).
 3. Save `SHA256SUMS.txt` from the same release beside the JAR. Run the following in that directory to verify it.
    ```bash
    sha256sum -c SHA256SUMS.txt
    ```
 4. Place both JAR files into your `.minecraft/mods` folder.
 5. **Multiplayer:** Install TerraFlux and Fabric API on **both the server and every player client** (TerraFlux registers custom simulation blocks and syncs climate/wind state to clients).
-6. Back up existing worlds before testing an Alpha release.
+6. Back up existing worlds and `config/terraflux.json` before testing. Remove older TerraFlux JARs from the mods folder.
+7. Run `/terraflux help` in the Overworld. If you are upgrading, check your saved `altitudeLapseRate`. Existing values are preserved. Set it to `0.010` to use the Alpha 4 default.
 
 ## Reporting a problem
 

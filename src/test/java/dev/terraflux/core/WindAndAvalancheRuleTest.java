@@ -26,13 +26,27 @@ class WindAndAvalancheRuleTest {
 		assertEquals(0, AvalancheRule.release(8, 8, 1, 2, false, false));
 		assertEquals(8, AvalancheRule.release(8, 8, 1, 2, true, false));
 		assertEquals(0, AvalancheRule.release(3, 0, 3, 2, true, false));
-		assertEquals(0, AvalancheRule.release(24, 0, 0, 2, true, false));
+		assertEquals(0, AvalancheRule.release(24, 0, 0, 2, false, false));
 		assertEquals(0, AvalancheRule.release(24, 0, -1, 2, true, false));
 		assertEquals(8, AvalancheRule.release(16, 16, 1, 2, false, false));
 		assertEquals(0, AvalancheRule.release(16, 16, 1, 9, false, false));
 		assertEquals(0, AvalancheRule.release(16, 16, 1, 2, true, true));
 		assertEquals(4, AvalancheRule.release(16, 20, 1, 2, true, false));
 		assertEquals(0, AvalancheRule.release(16, 23, 3, 2, true, false));
+	}
+
+	@Test
+	void disturbedRunoutTapersAndStrictlyLowersPotentialOnFlatGround() {
+		for (int upper = 0; upper <= 24; upper++) {
+			for (int lower = 0; lower <= 24; lower++) {
+				int amount = AvalancheRule.release(upper, lower, 0, 2, true, false);
+				int diff = upper - lower;
+				assertEquals(diff < 4 ? 0 : Math.min(4, diff / 2), amount);
+				if (amount == 0) continue;
+				assertTrue(Math.pow(upper - amount, 2) + Math.pow(lower + amount, 2) < upper * upper + lower * lower);
+				assertEquals(0, AvalancheRule.release(upper, lower, 0, 2, true, true));
+			}
+		}
 	}
 
 	@Test

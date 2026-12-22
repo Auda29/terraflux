@@ -1,4 +1,4 @@
-# Player guide for TerraFlux 0.1.0-alpha.3
+# Player guide for TerraFlux 0.1.0-alpha.4
 
 Back up your world before testing. The Overworld year lasts 48 Minecraft days by
 default. Each season lasts 12 days. The calendar and the season command use the
@@ -12,8 +12,8 @@ change the result. These are Minecraft temperature units.
 ### Autumn
 
 Watch the high slopes for the first color changes. As the year cools,
-deciduous trees shed leaves while evergreens keep their foliage. Wind piles
-leaves against obstacles. Six or more layers cushion falls. Leave the trunks
+deciduous trees shed leaves while evergreens keep their foliage. Wind carries falling
+leaves through the air and piles them against obstacles. Six or more layers cushion falls. Leave the trunks
 standing if you want the canopy to return in spring.
 
 ### Winter
@@ -21,15 +21,15 @@ standing if you want the canopy to return in spring.
 - Store food before frost. Natural crop, stem and sapling growth pauses below
   0.15. During precipitation, temperatures below 0.05 and wind above 0.65
   can produce blizzards. Seek cover to avoid frost and doubled exhaustion.
-  Leather helps against freezing.
+  Leather armor protects against both frost and extra blizzard exhaustion.
 - Flat wooden roofs can creak at 6–7 layers and collapse at 8. Support planks
   and upper or double wooden slabs with sturdy walls or pillars within three
-  blocks along a cardinal direction. Upright stair roofs shed snow downhill
-  from three layers when a landing is available. Keep entrances clear.
+  blocks along a cardinal direction. Fences and walls can support roofs.
+  Steep roofs made from upright stairs stay snow-free.
 - Drifts can reach 24 layers. A slope can release a slab on its own at 16
   layers. A snowball hit or a nearby slide can disturb four or more layers.
-  Each transfer moves 4–8 layers to lower ground with enough room. Standing
-  trunks can block it. A snowball adds no snow.
+  A downhill slide moves 4–8 layers at a time and can spread a little onto
+  level ground. Standing trunks can block it. A snowball adds no snow.
 - Full snow blocks you place are protected from seasonal movement and melt.
   Ordinary snow layers still participate. Seasonal snow can cover leaf piles
   and protects grass beneath it.
@@ -39,13 +39,17 @@ standing if you want the canopy to return in spring.
 
 ### Spring
 
-Sunlit snow melts before shaded snow, including beneath tree canopies. Nearby
+Shade from walls and trees significantly slows the thaw. Nearby
 block heat can vaporize snow without runoff. Natural thaw pools by column until
 the snow clears. Runoff follows lower ground. Four melted layers can supply one
 tracked vanilla `minecraft:water` source at a suitable outlet. Enclosed hollows
-can fill into ponds. Near connected river water, low banks can flood and crops
-can wash away. Build farms above the bank. Open flat ground does not collect
-a source just because snow melted there.
+can fill into ponds. On open flat ground, the water drains away.
+
+**Keep farms above low banks.** Runoff can flood low banks along rivers and
+other connected bodies of water, washing away crops. An isolated 2×2 irrigation basin is too
+small to trigger river flooding, but larger pools and channels can qualify.
+The check counts connected, untracked surface sources. Eight sources or a
+span of four blocks along either axis is enough, even in a player-built pond.
 
 Meltwater flows like vanilla water. TerraFlux keeps track of its sources through
 freezing and thawing and excludes them from infinite-source formation. Removing
@@ -56,10 +60,11 @@ gradually disappear as old areas receive random ticks.
 
 Above 0.95, dry grass yellows away from water. Shallow meltwater evaporates
 faster than deep, broad pools. Small, exposed, one-block-deep enclosed pools
-of up to four ordinary sources can also dry out. Check irrigation regularly.
+of up to four ordinary sources can also dry out. Check 2×2 irrigation basins
+regularly.
 
-Lightning can ignite dry ground. With `doFireTick` enabled, wind can carry fire
-to vegetation and wooden builds. Rain and nearby water protect exposed ground
+Lightning during dry summer thunderstorms can start wildfires. With
+`doFireTick` enabled, wind can carry fire to vegetation and wooden builds. Rain and nearby water protect exposed ground
 and damp tree roots can protect the canopy. Scorched soil can recover to grass
 or sprout spaced, biome-appropriate saplings. Saplings on charred ground get
 3.5 times the usual growth chance by default.
@@ -68,26 +73,36 @@ or sprout spaced, biome-appropriate saplings. Saplings on charred ground get
 
 | Command | Permission | Result |
 |---|---|---|
-| `/terraflux` or `/terraflux status` | Everyone | Overworld year, season, day and wind. Local temperature appears only in the Overworld. |
+| `/terraflux` or `/terraflux status` | Everyone | Overworld year, season, day and wind. Players also see temperature and climate band in loaded Overworld areas. |
+| `/terraflux help` | Everyone | Four seasonal survival tips and player commands |
 | `/terraflux temp` | Everyone | Local temperature breakdown and climate band in the Overworld |
-| `/terraflux inspect` | Everyone | Local foliage, moisture, sunlight and blizzard readings, queue lengths and Overworld counts of tracked meltwater sources and seasonal full snow blocks |
-| `/terraflux season set <season>` | Level 2 | Jump to the start of `spring`, `summer`, `autumn` or `winter`. Aliases include `fruehling`, `sommer`, `herbst` and `fall`. |
+| `/terraflux inspect` | Everyone | Chunk, temperature band, leaf phase, dormant leaves, moisture and sunlight. The second line shows local blizzard intensity, queues and Overworld counts against tracking limits. |
+| `/terraflux season set <season>` | Level 2 | Jump to the start of `spring`, `summer`, `autumn` or `winter`. Aliases include `frühling`, `fruehling`, `sommer`, `herbst` and `fall`. |
 | `/terraflux wind set <angle> <speed>` | Level 2 | Set wind direction (0–360°, 0° east) and speed (0–1) |
 | `/terraflux wind auto` | Level 2 | Resume automatic wind |
 | `/terraflux reload` | Level 2 | Validate settings and send refreshed climate data to connected clients on success |
+
+Local readings need the surrounding chunks to be loaded. The drought band
+appears only in summer above 0.95. At the same temperature in other seasons,
+the band reads **Hot**. Leaf phase depends on the calendar and temperature.
+Cold trees can start shedding in autumn, and even cold peaks can regrow by
+late spring.
 
 ## Configuration
 
 Edit `config/terraflux.json` in the game or server directory, then run
 `/terraflux reload`. A missing file is created with defaults. Valid settings
-are saved with missing values filled in and numbers limited to supported ranges.
-Malformed JSON or invalid field types leave the file untouched and the previous
-valid settings active (defaults on first startup). Check the log, fix the file
-and retry.
+take effect even on read-only storage. TerraFlux fills missing values, limits
+numbers to supported ranges and writes back only when the file differs.
+
+Use exact key names and lowercase `true` or `false`. Unknown keys (including
+`roofCollapseEnable`), duplicate keys, invalid types and malformed JSON leave
+the file untouched and the previous settings active (defaults on first startup).
+Check the log for the path and offending key, fix the file and retry.
 
 | System | Defaults |
 |---|---|
-| Calendar | `seasonLengthDays = 12`, `seasonalAmplitude = 0.75`, `altitudeLapseRate = 0.015` |
+| Calendar | `seasonLengthDays = 12`, `seasonalAmplitude = 0.75`, `altitudeLapseRate = 0.010` |
 | Blizzard | `blizzardTempThreshold = 0.05`, `blizzardWindThreshold = 0.65`, `blizzardHungerMultiplier = 2.0` |
 | Roofs | `roofCollapseEnabled = true`, `flatRoofBreakLayers = 8`, `roofSupportRadius = 3` |
 | Avalanches | `avalancheDiffThreshold = 2` (surface difference in layers), `avalancheBudgetPerTick = 16` (checks) |

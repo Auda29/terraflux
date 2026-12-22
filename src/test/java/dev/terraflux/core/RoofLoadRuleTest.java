@@ -8,8 +8,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class RoofLoadRuleTest {
 	@Test
-	void onlyUnsupportedWoodCanWarnOrCollapse() {
-		for (int layers : new int[]{6, 7, 8, 24}) {
+	void onlyUnsupportedFlatWoodCanWarnOrCollapse() {
+		for (int layers : new int[]{1, 3, 6, 7, 8, 24}) {
 			assertEquals(SAFE, RoofLoadRule.classify(true, false, true, layers, 8));
 			assertEquals(SAFE, RoofLoadRule.classify(true, true, false, layers, 8));
 			assertEquals(SAFE, RoofLoadRule.classify(false, true, true, layers, 8));

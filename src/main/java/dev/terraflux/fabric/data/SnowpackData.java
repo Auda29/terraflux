@@ -8,7 +8,7 @@ import net.minecraft.world.level.saveddata.SavedData;
 
 /** Only full snow blocks placed by the simulation are mutable. Unknown positions fail closed. */
 public final class SnowpackData extends SavedData {
-	static final int CAP = 262_144;
+	public static final int CAP = 262_144;
 	private static final Factory<SnowpackData> FACTORY = new Factory<>(SnowpackData::new, SnowpackData::load, null);
 	private final LongLinkedOpenHashSet blocks = new LongLinkedOpenHashSet();
 
@@ -16,10 +16,18 @@ public final class SnowpackData extends SavedData {
 		return level.getDataStorage().computeIfAbsent(FACTORY, "terraflux_snowpack");
 	}
 
-	public void track(long pos) {
-		if (!blocks.add(pos)) return;
-		if (blocks.size() > CAP) blocks.removeFirstLong();
+	public boolean full() {
+		return remaining() == 0;
+	}
+
+	public int remaining() {
+		return CAP - blocks.size();
+	}
+
+	public boolean track(long pos) {
+		if (full() || !blocks.add(pos)) return false;
 		setDirty();
+		return true;
 	}
 
 	public int size() {

@@ -16,6 +16,15 @@ class FireWindRuleTest {
 	}
 
 	@Test
+	void onlyHotUnprotectedSummerThunderstormsBypassRain() {
+		assertTrue(FireWindRule.dryStorm(true, 0.35, 1.1, false));
+		assertFalse(FireWindRule.dryStorm(false, 0.35, 1.1, false));
+		assertFalse(FireWindRule.dryStorm(true, 0.35, 1.1, true));
+		assertFalse(FireWindRule.dryStorm(true, 0.35, 0.95, false));
+		assertFalse(FireWindRule.dryStorm(true, 0.50, 1.1, false));
+	}
+
+	@Test
 	void downwindBiasVanishesInCalmWeather() {
 		var east = WindState.fromAngleAndSpeed(0, 1, true);
 		var calm = WindState.fromAngleAndSpeed(0, 0, true);

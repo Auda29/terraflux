@@ -51,6 +51,7 @@ public final class IceCycle {
 			BlockPos pos = pool.get(i);
 			BlockPos below = pos.below();
 			if (!LocalClimate.loaded(level, pos) || MeltwaterData.get(level).contains(pos.asLong())
+					|| level.isRaining() && level.getBiome(pos).value().hasPrecipitation()
 					|| !level.isEmptyBlock(pos.above()) || !level.canSeeSky(pos.above())
 					|| !level.getFluidState(below).isEmpty() || !level.getBlockState(below).isFaceSturdy(level, below, Direction.UP)) return;
 			for (Direction direction : Direction.Plane.HORIZONTAL) {

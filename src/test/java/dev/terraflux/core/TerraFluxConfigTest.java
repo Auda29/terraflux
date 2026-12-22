@@ -16,7 +16,7 @@ class TerraFluxConfigTest {
 			config.blizzardHungerMultiplier = config.charredGrowthMultiplier = invalid;
 			config.sanitize();
 			assertEquals(0.75, config.seasonalAmplitude);
-			assertEquals(0.015, config.altitudeLapseRate);
+			assertEquals(0.010, config.altitudeLapseRate);
 			assertEquals(0.05, config.blizzardTempThreshold);
 			assertEquals(0.65, config.blizzardWindThreshold);
 			assertEquals(2.0, config.blizzardHungerMultiplier);

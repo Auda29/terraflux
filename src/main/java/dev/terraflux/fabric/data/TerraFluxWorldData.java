@@ -35,8 +35,7 @@ public final class TerraFluxWorldData extends SavedData {
 		TerraFluxWorldData data = new TerraFluxWorldData();
 		data.seasonTickOffset = tag.getLong("seasonTickOffset");
 		data.windOverrideActive = tag.getBoolean("windOverrideActive");
-		data.windOverrideAngle = tag.getDouble("windOverrideAngle");
-		data.windOverrideSpeed = tag.getDouble("windOverrideSpeed");
+		data.normalizeWind(tag.getDouble("windOverrideAngle"), tag.getDouble("windOverrideSpeed"));
 		return data;
 	}
 
@@ -71,9 +70,13 @@ public final class TerraFluxWorldData extends SavedData {
 
 	public void setWindOverride(double angleDegrees, double speed) {
 		this.windOverrideActive = true;
-		this.windOverrideAngle = ((angleDegrees % 360.0) + 360.0) % 360.0;
-		this.windOverrideSpeed = Math.max(0.0, Math.min(1.0, speed));
+		normalizeWind(angleDegrees, speed);
 		setDirty();
+	}
+
+	private void normalizeWind(double angle, double speed) {
+		windOverrideAngle = Double.isFinite(angle) ? ((angle % 360.0) + 360.0) % 360.0 : 0.0;
+		windOverrideSpeed = Double.isFinite(speed) ? Math.clamp(speed, 0.0, 1.0) : 0.5;
 	}
 
 	public void clearWindOverride() {

@@ -65,7 +65,7 @@ public final class AvalancheScheduler {
 			Column upper = SnowColumns.surface(level, key);
 			if (upper.layers() == 0 || roofs.check(level, upper, config, this)) continue;
 			var ground = level.getBlockState(upper.ground());
-			if (RoofPhysics.stairs(ground) || RoofPhysics.flatWood(ground)
+			if (RoofPhysics.flatWood(ground)
 					|| !entry.getValue() && upper.layers() < AvalancheRule.OVERLOAD
 					|| stopped(level, upper, upper.layers())) continue;
 			Column target = null;
@@ -73,7 +73,7 @@ public final class AvalancheScheduler {
 			for (Direction direction : Direction.Plane.HORIZONTAL) {
 				BlockPos neighbor = key.relative(direction);
 				if (!LocalClimate.loaded(level, neighbor)) continue;
-				Column lower = SnowColumns.surface(level, neighbor);
+				Column lower = SnowColumns.landing(level, neighbor);
 				int drop = upper.ground().getY() - lower.ground().getY();
 				int release = AvalancheRule.release(upper.layers(), lower.layers(), drop,
 						config.avalancheDiffThreshold, entry.getValue(), false);
@@ -84,7 +84,7 @@ public final class AvalancheScheduler {
 				amount = release;
 			}
 			if (target == null || !upper.transfer(level, target, amount)) continue;
-			// Each move lowers the mass's ground elevation. Reconsider the remaining slab
+			// Moves descend or reduce the height difference on level ground. Reconsider the remaining slab
 			// against the new heights so successive releases fan into other low neighbors.
 			enqueue(target.ground(), true);
 			if (upper.layers() - amount >= AvalancheRule.MIN_SLAB) enqueue(upper.ground(), true);

@@ -11,10 +11,22 @@ class FoliageColorModelTest {
 	private static final int GREEN = 0x609638;
 
 	@Test
+	void allFoliageStagesAndDroughtPreserveInputAlpha() {
+		for (int alpha : new int[]{0x00000000, 0x7F000000, 0xFF000000}) {
+			for (double year : new double[]{0.47, 0.55, 0.65, 0.75, 0.98}) {
+				assertEquals(alpha | FoliageColorModel.foliage(GREEN, 0.1, year),
+						FoliageColorModel.foliage(alpha | GREEN, 0.1, year));
+			}
+			assertEquals(alpha | 0xD9BA62, FoliageColorModel.dryGrass(alpha | GREEN, 1.7, 0.375, 0));
+		}
+	}
+
+	@Test
 	void winterHoldsColdColorsThenFadesDirectlyToSpringGreen() {
 		int red = FoliageColorModel.foliage(GREEN, 0.1, 0.75);
 		assertEquals(red, FoliageColorModel.foliage(GREEN, 0.1, 0.89));
-		int fading = FoliageColorModel.foliage(GREEN, 0.1, 0.95);
+		assertEquals(red, FoliageColorModel.foliage(GREEN, 0.1, 0.96));
+		int fading = FoliageColorModel.foliage(GREEN, 0.1, 0.98);
 		assertTrue(fading > GREEN && fading < red);
 		for (double variation : new double[]{0, 0.5, 1}) {
 			assertEquals(GREEN, FoliageColorModel.foliage(GREEN, 0.1, 0.9999, variation));
@@ -27,7 +39,8 @@ class FoliageColorModelTest {
 	void staticWinterAndGreenSpringShareSnapshotsWithinEachPeriod() {
 		assertEquals(FoliageColorModel.tintYear(0.75), FoliageColorModel.tintYear(0.89));
 		assertEquals(FoliageColorModel.tintYear(0), FoliageColorModel.tintYear(0.22));
-		assertNotEquals(FoliageColorModel.tintYear(0.89), FoliageColorModel.tintYear(0.95));
+		assertEquals(FoliageColorModel.tintYear(0.89), FoliageColorModel.tintYear(0.96));
+		assertNotEquals(FoliageColorModel.tintYear(0.96), FoliageColorModel.tintYear(0.98));
 		assertNotEquals(FoliageColorModel.tintYear(0.25), FoliageColorModel.tintYear(0.35));
 	}
 
@@ -52,7 +65,7 @@ class FoliageColorModelTest {
 	@Test
 	void summerStaysGreenThenCoolsThroughGoldOrangeAndRed() {
 		assertEquals(GREEN, FoliageColorModel.foliage(GREEN, -0.5, 0.375, 1));
-		assertTrue(FoliageColorModel.autumnProgress(0.8, 0.50) > 0.2);
+		assertTrue(FoliageColorModel.autumnProgress(0.8, 0.50) > 0.27);
 		assertNotEquals(GREEN, FoliageColorModel.dryGrass(GREEN, 1.3, 0.25, 0));
 		double earlyOffset = 0.2 + 0.26 * (1.2 - 0.7) / 1.4;
 		double midOffset = 0.2 + 0.26 * (1.2 - 0.4) / 1.4;

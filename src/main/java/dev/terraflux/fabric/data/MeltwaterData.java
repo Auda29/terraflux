@@ -6,9 +6,9 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 
-/** Overworld-owned source positions. Sampling order is independent of FIFO eviction. */
+/** Overworld-owned source positions. Rotate without discarding live sources. */
 public final class MeltwaterData extends SavedData {
-	private static final int CAP = 16384;
+	public static final int CAP = 16384;
 	private static final Factory<MeltwaterData> FACTORY = new Factory<>(MeltwaterData::new, MeltwaterData::load, null);
 	private final LongLinkedOpenHashSet sources = new LongLinkedOpenHashSet();
 	private final LongLinkedOpenHashSet rotation = new LongLinkedOpenHashSet();
@@ -18,9 +18,8 @@ public final class MeltwaterData extends SavedData {
 	}
 
 	public boolean track(long pos) {
-		if (!sources.add(pos)) return false;
+		if (sources.size() >= CAP || !sources.add(pos)) return false;
 		rotation.add(pos);
-		if (sources.size() > CAP) rotation.remove(sources.removeFirstLong());
 		setDirty();
 		return true;
 	}

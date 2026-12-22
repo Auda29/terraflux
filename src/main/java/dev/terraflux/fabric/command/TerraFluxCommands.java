@@ -33,7 +33,7 @@ import java.util.stream.Stream;
 public final class TerraFluxCommands {
 	private static final SuggestionProvider<CommandSourceStack> SEASON_SUGGESTIONS =
 			(ctx, builder) -> SharedSuggestionProvider.suggest(
-					Stream.concat(Stream.of(Season.values()).map(Season::id), Stream.of("fruehling", "sommer", "herbst", "fall")),
+					Stream.concat(Stream.of(Season.values()).map(Season::id), Stream.of("frühling", "fruehling", "sommer", "herbst", "fall")),
 					builder
 			);
 
@@ -45,13 +45,14 @@ public final class TerraFluxCommands {
 				.executes(ctx -> showStatus(ctx.getSource()))
 				.then(Commands.literal("reload").requires(src -> src.hasPermission(2))
 						.executes(ctx -> reload(ctx.getSource())))
+				.then(Commands.literal("help").executes(ctx -> showHelp(ctx.getSource())))
 				.then(Commands.literal("status").executes(ctx -> showStatus(ctx.getSource())))
 				.then(Commands.literal("inspect").executes(ctx -> inspect(ctx.getSource())))
 				.then(Commands.literal("temp").executes(ctx -> showTemperature(ctx.getSource())))
 				.then(Commands.literal("season")
 						.requires(src -> src.hasPermission(2))
 						.then(Commands.literal("set")
-								.then(Commands.argument("season", StringArgumentType.word())
+								.then(Commands.argument("season", StringArgumentType.greedyString())
 										.suggests(SEASON_SUGGESTIONS)
 										.executes(ctx -> setSeason(
 												ctx.getSource(),
@@ -71,6 +72,13 @@ public final class TerraFluxCommands {
 		);
 	}
 
+	private static int showHelp(CommandSourceStack source) {
+		for (Season season : Season.values()) {
+			source.sendSuccess(() -> Component.translatable("command.terraflux.help." + season.id()), false);
+		}
+		return 1;
+	}
+
 	private static int reload(CommandSourceStack source) {
 		if (!TerraFluxConfigManager.reload()) {
 			source.sendFailure(Component.translatable("command.terraflux.reload.failed"));
@@ -87,9 +95,15 @@ public final class TerraFluxCommands {
 		TerraFluxWorldData data = TerraFluxWorldData.get(overworld);
 		SeasonClock.Snapshot season = data.getSeasonSnapshot(overworld, config);
 		WindState wind = data.getWindState(overworld);
-		Component local = source.getLevel() == overworld
-				? Component.translatable("command.terraflux.status.local", decimal(evaluateAtSource(source, season, config).total()))
-				: Component.translatable("command.terraflux.overworld");
+		Component local;
+		if (!source.isPlayer() || source.getLevel() != overworld) {
+			local = Component.translatable("command.terraflux.overworld");
+		} else if (!LocalClimate.loaded(overworld, BlockPos.containing(source.getPosition()))) {
+			local = Component.translatable("command.terraflux.status.unloaded");
+		} else {
+			double temp = evaluateAtSource(source, season, config).total();
+			local = Component.translatable("command.terraflux.status.local", decimal(temp), climateBand(temp, season.season()));
+		}
 		source.sendSuccess(() -> Component.translatable("command.terraflux.status",
 				season.yearNumber(), seasonName(season.season()), season.dayInSeason(), season.daysPerSeason(),
 				Math.round(season.seasonProgress() * 100),
@@ -103,7 +117,7 @@ public final class TerraFluxCommands {
 	private static int inspect(CommandSourceStack source) {
 		ServerLevel level = source.getServer().overworld();
 		if (source.getLevel() != level) {
-			source.sendFailure(Component.translatable("command.terraflux.overworld"));
+			source.sendFailure(Component.translatable("command.terraflux.overworld.only"));
 			return 0;
 		}
 		TerraFluxConfig config = TerraFluxConfigManager.get();
@@ -119,15 +133,15 @@ public final class TerraFluxCommands {
 		DormantFoliageData data = DormantFoliageData.get(level);
 		String phase = LeafCycleModel.shouldShed(temp, season.yearProgress()) ? "shedding"
 				: LeafCycleModel.shouldRegrow(temp, season.yearProgress()) ? "regrowth" : "stable";
-		source.sendSuccess(() -> Component.translatable("command.terraflux.inspect",
-				chunk.toString(), data.count(chunk.toLong()),
-				data.full() ? Component.translatable("command.terraflux.storage_full") : Component.empty(),
-				decimal(temp), Component.translatable("command.terraflux.foliage." + phase),
-				decimal(LeafCycleModel.SHED_BELOW), decimal(LeafCycleModel.REGROW_ABOVE), decimal(intensity),
-				TerraFluxMod.WINTER.queued(), TerraFluxMod.WATER.size(),
-				MeltwaterData.get(level).size(), SnowpackData.get(level).size(),
+		source.sendSuccess(() -> Component.translatable("command.terraflux.inspect.local",
+				chunk.toString(), decimal(temp), climateBand(temp, season.season()),
+				Component.translatable("command.terraflux.foliage." + phase), data.count(chunk.toLong()),
 				yesNo(Moisture.nearby(level, pos.below(), config.waterMoistureRadius)),
 				yesNo(LocalClimate.directSunlight(level, pos))), false);
+		source.sendSuccess(() -> Component.translatable("command.terraflux.inspect.global",
+				decimal(intensity), TerraFluxMod.WINTER.queued(), TerraFluxMod.WATER.size(),
+				MeltwaterData.get(level).size(), MeltwaterData.CAP, SnowpackData.get(level).size(), SnowpackData.CAP,
+				data.size(), DormantFoliageData.MAX_LEAVES), false);
 		return 1;
 	}
 
@@ -135,20 +149,20 @@ public final class TerraFluxCommands {
 		ServerLevel overworld = source.getServer().overworld();
 		TerraFluxConfig config = TerraFluxConfigManager.get();
 		if (source.getLevel() != overworld) {
-			source.sendFailure(Component.translatable("command.terraflux.overworld"));
+			source.sendFailure(Component.translatable("command.terraflux.overworld.only"));
 			return 0;
 		}
 		SeasonClock.Snapshot season = TerraFluxWorldData.get(overworld).getSeasonSnapshot(overworld, config);
 		BlockPos pos = BlockPos.containing(source.getPosition());
+		if (!LocalClimate.loaded(overworld, pos)) {
+			source.sendFailure(Component.translatable("command.terraflux.unloaded"));
+			return 0;
+		}
 		TemperatureModel.Breakdown temp = evaluateAtSource(source, season, config);
-
-		String band = TemperatureModel.isFreezing(temp.total()) ? "freezing"
-				: TemperatureModel.isSummerDroughtZone(temp.total()) ? "drought"
-				: TemperatureModel.isAutumnFoliageZone(temp.total()) ? "cool" : "temperate";
 		source.sendSuccess(() -> Component.translatable("command.terraflux.temp",
 				pos.getX(), pos.getY(), pos.getZ(), decimal(temp.total()), decimal(temp.biomeBase()),
 				signed(temp.seasonalDelta()), signed(temp.altitudeDelta()), signed(temp.weatherDelta()),
-				signed(temp.thermalBonus()), Component.translatable("command.terraflux.band." + band)), false);
+				signed(temp.thermalBonus()), climateBand(temp.total(), season.season())), false);
 		return 1;
 	}
 
@@ -187,6 +201,14 @@ public final class TerraFluxCommands {
 
 		source.sendSuccess(() -> Component.translatable("command.terraflux.wind.auto"), true);
 		return 1;
+	}
+
+	private static Component climateBand(double temp, Season season) {
+		String band;
+		if (TemperatureModel.isFreezing(temp)) band = "freezing";
+		else if (TemperatureModel.isSummerDroughtZone(temp)) band = season == Season.SUMMER ? "drought" : "hot";
+		else band = TemperatureModel.isAutumnFoliageZone(temp) ? "cool" : "temperate";
+		return Component.translatable("command.terraflux.band." + band);
 	}
 
 	private static Component seasonName(Season season) {

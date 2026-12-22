@@ -9,6 +9,7 @@
   - [Master plan & 6-system architecture](PLAN.md)
   - [Current status and roadmap](project/CURRENT_STATUS_AND_ROADMAP.md)
 - **Releases & CI**
+  - [0.1.0-alpha.4 release notes](releases/0.1.0-alpha.4.md)
   - [0.1.0-alpha.3 release notes](releases/0.1.0-alpha.3.md)
   - [0.1.0-alpha.2 release notes](releases/0.1.0-alpha.2.md)
   - [0.1.0-alpha.1 release notes](releases/0.1.0-alpha.1.md)

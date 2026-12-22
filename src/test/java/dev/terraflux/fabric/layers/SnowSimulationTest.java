@@ -4,16 +4,21 @@ import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.SlabType;
+import net.minecraft.world.level.block.state.properties.StairsShape;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -26,7 +31,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class SnowSimulationTest {
 	@Test
-	void onlyWoodenSlabsWithAFullTopFaceSupportRoofSnow() {
+	void onlyFullTopSlabsAndNoStairsCountAsFlatWood() {
 		SharedConstants.tryDetectVersion();
 		Bootstrap.bootStrap();
 		var roofs = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("terraflux", "collapsible_roofs"));
@@ -34,13 +39,23 @@ class SnowSimulationTest {
 		var tags = new HashMap<TagKey<Block>, List<Holder<Block>>>();
 		registry.getTags().forEach(entry -> tags.put(entry.getFirst(), entry.getSecond().stream().toList()));
 		var original = tags.getOrDefault(roofs, List.of());
-		tags.put(roofs, List.of(registry.wrapAsHolder(Blocks.OAK_SLAB)));
+		tags.put(roofs, List.of(registry.wrapAsHolder(Blocks.OAK_SLAB), registry.wrapAsHolder(Blocks.OAK_STAIRS)));
 		try {
 			registry.bindTags(tags);
 			for (SlabType type : SlabType.values()) {
 				var slab = Blocks.OAK_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, type);
-				assertEquals(type != SlabType.BOTTOM, RoofPhysics.supportsSnow(slab), type.name());
+				var collision = slab.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
+				assertEquals(type != SlabType.BOTTOM, Block.isFaceFull(collision, Direction.UP), type.name());
 				assertEquals(type != SlabType.BOTTOM, RoofPhysics.flatWood(slab), type.name());
+			}
+			for (Half half : Half.values()) {
+				for (StairsShape shape : StairsShape.values()) {
+					var stair = Blocks.OAK_STAIRS.defaultBlockState().setValue(StairBlock.HALF, half)
+							.setValue(StairBlock.SHAPE, shape);
+					var collision = stair.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
+					assertEquals(half == Half.TOP, Block.isFaceFull(collision, Direction.UP), stair.toString());
+					assertFalse(RoofPhysics.flatWood(stair));
+				}
 			}
 		} finally {
 			tags.put(roofs, original);

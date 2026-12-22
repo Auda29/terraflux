@@ -1,5 +1,6 @@
 package dev.terraflux.fabric.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import dev.terraflux.fabric.TerraFluxMod;
 import dev.terraflux.fabric.ecology.WildfireScheduler;
 import net.minecraft.core.BlockPos;
@@ -25,6 +26,11 @@ abstract class FireBlockMixin {
 	@Inject(method = "tick", at = @At("HEAD"))
 	private void terraflux$spread(BlockState state, ServerLevel level, BlockPos pos, RandomSource random, CallbackInfo ci) {
 		TerraFluxMod.FIRE.enqueue(level, pos);
+	}
+
+	@ModifyReturnValue(method = "isNearRain", at = @At("RETURN"))
+	private boolean terraflux$stormRain(boolean rain, Level level, BlockPos pos) {
+		return rain && !(level instanceof ServerLevel server && WildfireScheduler.dryStorm(server, pos.below()));
 	}
 
 	// Only scan moisture on the successful burn branch, before it consumes a block.

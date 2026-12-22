@@ -35,9 +35,22 @@ public final class WildfireScheduler {
 		if (enabled(level) && pending.size() < 4096) pending.putIfAbsent(pos.immutable(), level.getGameTime() + 8);
 	}
 
-	private static boolean rainedOn(ServerLevel level, BlockPos pos) {
+	public static boolean dryStorm(ServerLevel level, BlockPos ground) {
+		if (!level.isThundering() || !enabled(level) || !LocalClimate.loaded(level, ground)) return false;
+		var config = TerraFluxConfigManager.get();
+		double year = TerraFluxWorldData.get(level).getSeasonSnapshot(level, config).yearProgress();
+		return dryStorm(level, ground, year, config);
+	}
+
+	private static boolean dryStorm(ServerLevel level, BlockPos ground, double year, TerraFluxConfig config) {
+		return FireWindRule.dryStorm(level.isThundering(), year, LocalClimate.ambient(level, ground, year, config),
+				Moisture.protectedColumn(level, ground, config.waterMoistureRadius));
+	}
+
+	private static boolean rainedOn(ServerLevel level, BlockPos pos, double year, TerraFluxConfig config) {
 		return level.isRaining() && level.getBiome(pos).value().hasPrecipitation()
-				&& level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ()) <= pos.getY();
+				&& level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ()) <= pos.getY()
+				&& (!level.isThundering() || !dryStorm(level, pos.below(), year, config));
 	}
 
 	public static boolean protectedBank(ServerLevel level, BlockPos pos) {
@@ -51,8 +64,9 @@ public final class WildfireScheduler {
 	private static boolean protectedTarget(ServerLevel level, BlockPos pos, boolean spread) {
 		if (!enabled(level)) return false;
 		var config = TerraFluxConfigManager.get();
-		if (TerraFluxWorldData.get(level).getSeasonSnapshot(level, config).season() != Season.SUMMER) return false;
-		return !LocalClimate.loaded(level, pos) || spread && rainedOn(level, pos.above())
+		var season = TerraFluxWorldData.get(level).getSeasonSnapshot(level, config);
+		if (season.season() != Season.SUMMER) return false;
+		return !LocalClimate.loaded(level, pos) || spread && rainedOn(level, pos.above(), season.yearProgress(), config)
 				|| Moisture.protectedColumn(level, pos, config.waterMoistureRadius);
 	}
 
@@ -78,7 +92,7 @@ public final class WildfireScheduler {
 			BlockPos pos = pending.pollFirstEntry().getKey();
 			if (!LocalClimate.loaded(level, pos) || !level.getBlockState(pos).is(Blocks.FIRE)) continue;
 			BlockPos ground = pos.below();
-			if (rainedOn(level, pos)) {
+			if (rainedOn(level, pos, year, config)) {
 				BlockState support = level.getBlockState(ground);
 				if (!support.is(level.dimensionType().infiniburn())) level.removeBlock(pos, false);
 				continue;
@@ -90,7 +104,10 @@ public final class WildfireScheduler {
 				BlockPos next = pos.relative(direction);
 				if (!LocalClimate.loaded(level, next)) continue;
 				if (soil(level.getBlockState(next))) next = next.above();
-				else if (level.isEmptyBlock(next) && level.isEmptyBlock(next.below())) next = next.below();
+				else if (level.isEmptyBlock(next) || vegetation(level.getBlockState(next))) {
+					BlockState lower = level.getBlockState(next.below());
+					if (lower.isAir() || vegetation(lower)) next = next.below();
+				}
 				ignite(level, next, year, config);
 			}
 		}
@@ -110,19 +127,22 @@ public final class WildfireScheduler {
 		return state.is(BlockTags.LOGS_THAT_BURN) || state.is(BlockTags.PLANKS) || state.is(BlockTags.LEAVES);
 	}
 
+	private static boolean vegetation(BlockState state) {
+		return state.is(Blocks.SHORT_GRASS) || state.is(Blocks.TALL_GRASS) || state.is(Blocks.FERN)
+				|| state.is(Blocks.LARGE_FERN) || state.is(BlockTags.SAPLINGS);
+	}
+
 	private static void ignite(ServerLevel level, BlockPos pos, double year, TerraFluxConfig config) {
 		BlockState target = level.getBlockState(pos);
 		if (!target.getFluidState().isEmpty()) return;
-		boolean vegetation = target.is(Blocks.SHORT_GRASS) || target.is(Blocks.TALL_GRASS)
-				|| target.is(Blocks.FERN) || target.is(BlockTags.SAPLINGS);
 		if (fuel(target)) {
 			pos = pos.above();
 			if (!level.isEmptyBlock(pos)) return;
-		} else if (!vegetation) {
+		} else if (!vegetation(target)) {
 			BlockState below = level.getBlockState(pos.below());
 			if (!target.isAir() || !(soil(below) || fuel(below))) return;
 		}
-		if (rainedOn(level, pos) || !dry(level, pos.below(), year, config)) return;
+		if (rainedOn(level, pos, year, config) || !dry(level, pos.below(), year, config)) return;
 		BlockState fire = BaseFireBlock.getState(level, pos);
 		if (fire.canSurvive(level, pos)) level.setBlockAndUpdate(pos, fire);
 	}

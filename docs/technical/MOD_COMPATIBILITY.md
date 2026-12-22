@@ -1,6 +1,6 @@
 # Mod compatibility and known limits
 
-TerraFlux 0.1.0-alpha.3 builds against Minecraft Java 1.21.1, Fabric Loader
+TerraFlux 0.1.0-alpha.4 builds against Minecraft Java 1.21.1, Fabric Loader
 0.20.1, Fabric API 0.116.19+1.21.1 and Java 21. Install the same build and
 matching Fabric API on the server and each client. Climate simulation runs in
 `minecraft:overworld`. Back up saves before upgrading.
@@ -18,6 +18,18 @@ matching Fabric API on the server and each client. Climate simulation runs in
   shader packs have not been tested for this build. Automated tests do not
   establish rendering or modpack compatibility.
 
+## Overworld tracking limits
+
+All three stores fail closed at capacity. New work that needs a record stops
+until space becomes available. Existing entries stay tracked. Use
+`/terraflux inspect` for current counts and limits.
+
+| Store | Limit | Effect when full |
+|---|---:|---|
+| `DormantFoliageData` | 262,144 leaves | Leaves stay on the tree when regrowth cannot be recorded. |
+| `SnowpackData` | 262,144 full blocks | Snow columns cannot expand into new tracked full blocks. |
+| `MeltwaterData` | 16,384 sources | Runoff cannot place a new tracked water source. |
+
 ## World data and packs
 
 - Runoff places real `minecraft:water` sources. `MeltwaterData` tracks their
@@ -30,6 +42,6 @@ matching Fabric API on the server and each client. Climate simulation runs in
   Ordinary `minecraft:snow` layers remain seasonal. Thin and thick ice are in
   the vanilla `snow_layer_cannot_survive_on` tag.
 - By default `#terraflux:collapsible_roofs` covers planks and wooden slabs.
-  Bottom slabs are excluded. Stairs have a separate slide rule. Datapacks
+  Bottom slabs are excluded. Upright stairs stay snow-free. Datapacks
   can change the roof and `#terraflux:avalanche_stoppers` tags.
 - NeoForge, newer Minecraft versions and cross-loader saves remain future work.
