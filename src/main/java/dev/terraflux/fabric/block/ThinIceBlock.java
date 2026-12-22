@@ -24,6 +24,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 
 import java.util.LinkedHashMap;
 
@@ -63,7 +64,7 @@ public final class ThinIceBlock extends IceBlock {
 
 	ThinIceBlock() {
 		super(Properties.of().mapColor(MapColor.ICE).friction(0.98F).strength(0.35F)
-				.sound(SoundType.GLASS).noOcclusion().noLootTable());
+				.pushReaction(PushReaction.BLOCK).sound(SoundType.GLASS).noOcclusion().noLootTable());
 		registerDefaultState(defaultBlockState().setValue(CRACKS, 0));
 	}
 

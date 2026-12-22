@@ -14,13 +14,33 @@ repositories {
 	mavenCentral()
 }
 
+// Keep the test mod off the production classpath and out of remapJar.
+sourceSets {
+	gametest {
+		compileClasspath += main.output + main.compileClasspath
+		runtimeClasspath += main.output + main.runtimeClasspath
+	}
+}
+
 loom {
 	splitEnvironmentSourceSets()
 
 	mods {
+		"terraflux-gametest" {
+			sourceSet sourceSets.gametest
+		}
 		"terraflux" {
 			sourceSet sourceSets.main
 			sourceSet sourceSets.client
+		}
+	}
+	runs {
+		gametest {
+			server()
+			source sourceSets.gametest
+			vmArg "-Dfabric-api.gametest"
+			vmArg "-Xmx1536m"
+			runDir "build/run/gametest"
 		}
 	}
 }

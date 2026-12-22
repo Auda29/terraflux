@@ -144,7 +144,7 @@ public final class WinterSimulation {
 		if (RoofPhysics.flatWood(ground)) return Math.max(8, config.flatRoofBreakLayers);
 		if (snow.layers() < 8 || ground.is(BlockTags.LEAVES) || ground.is(LeafPileBlock.INSTANCE)) return 8;
 		for (Direction direction : Direction.Plane.HORIZONTAL) {
-			Column side = SnowColumns.surface(level, snow.ground().relative(direction));
+			Column side = SnowColumns.landing(level, snow.ground().relative(direction));
 			if (side.ground().getY() < snow.ground().getY()) return AvalancheRule.OVERLOAD;
 		}
 		return 8;

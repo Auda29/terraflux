@@ -24,7 +24,8 @@ abstract class FrozenMeltwaterMixin {
 			target = "Lnet/minecraft/server/level/ServerLevel;removeBlock(Lnet/minecraft/core/BlockPos;Z)Z"))
 	private void terraflux$rememberIce(BlockPos pos, CallbackInfoReturnable<Boolean> cir,
 			@Share("trackedIce") LocalBooleanRef tracked) {
-		tracked.set(level.dimension() == Level.OVERWORLD && ClimateBlocks.isSeasonalIce(level.getBlockState(pos))
+		var state = level.getBlockState(pos);
+		tracked.set(level.dimension() == Level.OVERWORLD && (ClimateBlocks.isSeasonalIce(state) || state.is(Blocks.FROSTED_ICE))
 				&& MeltwaterData.get(level).contains(pos.asLong()));
 	}
 

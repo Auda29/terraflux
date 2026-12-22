@@ -43,7 +43,9 @@ public final class CharredGroundBlock extends Block {
 	private static boolean sprout(ServerLevel level, BlockPos top) {
 		var biome = level.getBiome(top);
 		Block sapling;
-		if (biome.is(Biomes.BIRCH_FOREST) || biome.is(Biomes.OLD_GROWTH_BIRCH_FOREST)) sapling = Blocks.BIRCH_SAPLING;
+		if (biome.is(Biomes.CHERRY_GROVE)) sapling = Blocks.CHERRY_SAPLING;
+		else if (biome.is(BiomeTags.IS_JUNGLE)) sapling = Blocks.JUNGLE_SAPLING;
+		else if (biome.is(Biomes.BIRCH_FOREST) || biome.is(Biomes.OLD_GROWTH_BIRCH_FOREST)) sapling = Blocks.BIRCH_SAPLING;
 		else if (biome.is(BiomeTags.IS_TAIGA) || biome.is(Biomes.WINDSWEPT_FOREST)
 				|| biome.is(Biomes.WINDSWEPT_HILLS) || biome.is(Biomes.WINDSWEPT_GRAVELLY_HILLS)) sapling = Blocks.SPRUCE_SAPLING;
 		else if (biome.is(Biomes.DARK_FOREST)) sapling = Blocks.DARK_OAK_SAPLING;

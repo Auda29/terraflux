@@ -154,14 +154,17 @@ code { font: 12px Consolas, monospace; background: #1c2823; padding: 2px 6px; bo
   .nav-links .optional { display: none; }
 }
 
-@media (max-width: 600px) {
-  .nav { flex-wrap: wrap; gap: 12px; padding-block: 16px; }
-  .nav-links { flex-basis: 100%; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
-  .nav-links .nav-download { padding-inline: 10px; }
+@media (max-width: 600px), (pointer: coarse) {
   .brand, .nav-links > a, .footer-links a, .language-switch a {
     display: inline-flex; align-items: center; justify-content: center;
     min-width: 44px; min-height: 44px;
   }
+}
+
+@media (max-width: 600px) {
+  .nav { flex-wrap: wrap; gap: 12px; padding-block: 16px; }
+  .nav-links { flex-basis: 100%; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+  .nav-links .nav-download { padding-inline: 10px; }
   .nav-links > a { gap: 4px; }
   .footer-links { gap: 4px 18px; }
   .hero-foot .wrap { letter-spacing: normal; }

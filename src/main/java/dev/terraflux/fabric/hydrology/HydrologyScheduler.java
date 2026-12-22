@@ -18,8 +18,8 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.function.BiFunction;
 import java.util.function.Predicate;
@@ -29,9 +29,13 @@ public final class HydrologyScheduler {
 	// Enough for every column in the largest (96-block) sampling disc.
 	private static final int LIMIT = 32768;
 	private static final int MAX_STEPS = 16;
-	private record Pool(int layers, long time) {}
+	// Only runoff can move to another outlet while this column still holds snow.
+	private record Pool(int runoff, int held, long time) {
+		int total() { return runoff + held; }
+	}
+	private record Retry(long due, int attempts) {}
 	private final LinkedHashMap<BlockPos, Pool> pending = new LinkedHashMap<>();
-	private final LinkedHashSet<BlockPos> overflow = new LinkedHashSet<>();
+	private final LinkedHashMap<BlockPos, Retry> overflow = new LinkedHashMap<>();
 
 	public void reset() {
 		overflow.clear();
@@ -43,33 +47,55 @@ public final class HydrologyScheduler {
 	}
 
 	int accumulate(BlockPos pos, int layers, long time) {
+		return accumulate(pos, layers, 0, time, false);
+	}
+
+	private int accumulate(BlockPos pos, int runoff, int held, long time, boolean covered) {
 		Pool previous = pending.remove(pos);
-		if (previous != null && time - previous.time() < TerraFluxConfig.TICKS_PER_DAY) {
-			layers += previous.layers();
+		if (previous != null && (covered || time - previous.time() < TerraFluxConfig.TICKS_PER_DAY)) {
+			runoff += previous.runoff();
+			held += previous.held();
 		}
-		if (pending.size() >= LIMIT) pending.pollFirstEntry();
-		pending.put(pos.immutable(), new Pool(layers, time));
-		return layers;
+		if (pending.size() >= LIMIT) overflow.remove(pending.pollFirstEntry().getKey());
+		Pool pool = new Pool(runoff, held, time);
+		pending.put(pos.immutable(), pool);
+		return pool.total();
+	}
+
+	private void retry(BlockPos pos, long now, int attempts) {
+		if (attempts < 64) overflow.putLast(pos.immutable(), new Retry(now + 8, attempts + 1));
 	}
 
 	public void tick(ServerLevel level, TerraFluxConfig config) {
 		long now = level.getGameTime();
 		for (int i = 0; i < 32 && !pending.isEmpty(); i++) {
 			if (now - pending.firstEntry().getValue().time() < TerraFluxConfig.TICKS_PER_DAY) break;
-			pending.pollFirstEntry();
+			var entry = pending.pollFirstEntry();
+			BlockPos pos = entry.getKey();
+			// A shaded column can take several days to clear. Never load a chunk to expire it.
+			if (!LocalClimate.loaded(level, pos) || SnowColumns.seasonal(level, pos)) {
+				Pool pool = entry.getValue();
+				pending.put(pos, new Pool(pool.runoff(), pool.held(), now));
+			} else {
+				overflow.remove(pos);
+			}
 		}
 
-		int batches = Math.min(8, overflow.size());
-		for (int i = 0; i < batches; i++) {
-			BlockPos pos = overflow.removeFirst();
+		for (int i = 0; i < 8 && !overflow.isEmpty(); i++) {
+			if (overflow.firstEntry().getValue().due() > now) break;
+			var entry = overflow.pollFirstEntry();
+			BlockPos pos = entry.getKey();
 			Pool pool = pending.get(pos);
-			if (pool == null || now - pool.time() >= TerraFluxConfig.TICKS_PER_DAY) continue;
-			if (!LocalClimate.loaded(level, pos)) {
-				overflow.add(pos);
+			if (pool == null) continue;
+			List<BlockPos> basin = basin(level, pos);
+			if (basin.isEmpty() || !open(level.getBlockState(basin.getFirst()))) {
+				retry(pos, now, entry.getValue().attempts());
 				continue;
 			}
-			List<BlockPos> basin = basin(level, pos);
-			if (!basin.isEmpty()) fill(level, basin, pool.layers(), Math.max(1, config.snowToMeltwaterRatio));
+			boolean covered = SnowColumns.seasonal(level, pos);
+			pending.remove(pos);
+			if (covered && pool.held() > 0) pending.put(pos, new Pool(0, pool.held(), now));
+			deposit(level, basin, covered ? pool.runoff() : pool.total(), config.snowToMeltwaterRatio);
 		}
 
 		MeltwaterData data = MeltwaterData.get(level);
@@ -82,7 +108,7 @@ public final class HydrologyScheduler {
 			BlockPos pos = BlockPos.of(data.next());
 			if (!LocalClimate.loaded(level, pos)) continue;
 			BlockState state = level.getBlockState(pos);
-			if (ClimateBlocks.isSeasonalIce(state)) continue;
+			if (state.is(Blocks.FROSTED_ICE) || ClimateBlocks.isSeasonalIce(state)) continue;
 			if (!source(state)) {
 				data.remove(pos.asLong());
 				continue;
@@ -102,17 +128,23 @@ public final class HydrologyScheduler {
 	}
 
 	public void meltLayer(ServerLevel level, BlockPos base, boolean cleared, int ratio) {
-		long now = level.getGameTime();
-		int layers = accumulate(base, 1, now);
+		int layers = accumulate(base, 0, 1, level.getGameTime(), true);
 		if (!cleared) return;
 		pending.remove(base);
-		List<BlockPos> outlets = outlets(level, base);
-		if (outlets.isEmpty()) return;
+		overflow.remove(base);
+		deposit(level, outlets(level, base), layers, ratio);
+	}
+
+	private void deposit(ServerLevel level, List<BlockPos> outlets, int layers, int ratio) {
+		if (outlets.isEmpty() || layers == 0) return;
+		long now = level.getGameTime();
 		BlockPos outlet = poolOutlet(outlets, pos -> open(level.getBlockState(pos)));
-		int total = accumulate(outlet, layers, now);
+		boolean covered = SnowColumns.seasonal(level, outlet);
+		int total = accumulate(outlet, layers, 0, now, covered);
 		int cost = Math.max(1, ratio);
-		if (total < cost || SnowColumns.isSnow(level.getBlockState(outlet))) return;
-		fill(level, outlets, total, cost);
+		if (total < cost) return;
+		if (covered) retry(outlet, now, 0);
+		else fill(level, outlets, total, cost);
 	}
 
 	/** Pool sub-source amounts from separate columns without spending snow that has yet to clear. */
@@ -135,37 +167,50 @@ public final class HydrologyScheduler {
 
 	private void fill(ServerLevel level, List<BlockPos> outlets, int total, int cost) {
 		BlockPos outlet = outlets.getFirst();
-		// Fill the floor before rising. Never use a river-bank exemption for the next tier.
-		int remaining = HydrologyRule.deposit(total, cost, index -> {
-			if (index < outlets.size()) return place(level, outlets.get(index));
-			BlockPos above = outlet.above();
-			return !basin(level, above).isEmpty() && place(level, above);
-		});
+		// Basin order puts open cells first. Revalidate the next tier on a later tick.
+		int remaining = HydrologyRule.deposit(total, cost,
+				index -> index < outlets.size() && place(level, outlets.get(index)));
 		if (remaining == total) return;
-		pending.remove(outlet);
-		if (remaining == 0) return;
 		int placed = (total - remaining) / cost;
-		BlockPos next = placed < outlets.size() ? outlets.get(placed) : outlet.above(placed - outlets.size() + 1);
-		if (accumulate(next, remaining, level.getGameTime()) >= cost) {
-			if (overflow.size() >= LIMIT) overflow.removeFirst();
-			overflow.add(next);
+		for (int i = 0; i < placed; i++) {
+			BlockPos filled = outlets.get(i);
+			Pool pool = pending.remove(filled);
+			overflow.remove(filled);
+			if (i > 0 && pool != null) remaining += pool.total();
 		}
+		if (remaining == 0) return;
+		BlockPos next = placed < outlets.size() ? outlets.get(placed) : outlet.above();
+		long now = level.getGameTime();
+		if (accumulate(next, remaining, 0, now, SnowColumns.seasonal(level, next)) >= cost) retry(next, now, 0);
 	}
 
 	enum Cell { FLOOR, WALL, LEAK }
 
 	private static List<BlockPos> basin(ServerLevel level, BlockPos origin) {
-		if (level.isOutsideBuildHeight(origin)) return List.of();
-		return basin(origin, (pos, face) -> {
+		var cells = basinTier(level, origin);
+		return cells == null ? List.of() : cells;
+	}
+
+	/** Returns null for an invalid tier and an empty list for a full, enclosed tier. */
+	private static List<BlockPos> basinTier(ServerLevel level, BlockPos origin) {
+		if (level.isOutsideBuildHeight(origin)) return null;
+		MeltwaterData data = MeltwaterData.get(level);
+		var cells = basin(origin, (pos, face) -> {
 			if (!LocalClimate.loaded(level, pos)) return Cell.LEAK;
 			BlockState state = level.getBlockState(pos);
-			if (source(state)) return Cell.WALL;
+			if (source(state)) return data.contains(pos.asLong()) ? Cell.FLOOR : Cell.WALL;
 			if (!permeable(level, pos, state)) return state.isFaceSturdy(level, pos, face) ? Cell.WALL : Cell.LEAK;
 			BlockPos below = pos.below();
 			BlockState floor = level.getBlockState(below);
 			if (permeable(level, below, floor) || !(soil(floor) || source(floor))) return Cell.LEAK;
 			return Cell.FLOOR;
 		});
+		if (cells.isEmpty()) return null;
+		// Traverse tracked sources, but never charge snow for filling them twice.
+		cells.removeIf(pos -> source(level.getBlockState(pos)));
+		if (cells.isEmpty()) return List.of();
+		cells.sort(Comparator.comparing(pos -> SnowColumns.isSnow(level.getBlockState(pos))));
+		return cells;
 	}
 
 	/** Check every open cell and every inward-facing boundary before committing any water. */
@@ -203,7 +248,7 @@ public final class HydrologyScheduler {
 		MeltwaterData data = MeltwaterData.get(level);
 		for (int step = 0; step < MAX_STEPS; step++) {
 			if (level.isOutsideBuildHeight(pos) || !LocalClimate.loaded(level, pos)) return List.of();
-			if (permeable(level, pos.below(), level.getBlockState(pos.below()))) {
+			if (downhill(level, pos.below(), level.getBlockState(pos.below()), data)) {
 				pos = pos.below();
 				continue;
 			}
@@ -219,16 +264,30 @@ public final class HydrologyScheduler {
 				if (!permeable(level, side, state)) continue;
 				BlockState below = level.getBlockState(side.below());
 				if (source(below) && river(level, side.below(), data)) river = side.below();
-				if (permeable(level, side.below(), below)) downhill = side.below();
+				if (downhill(level, side.below(), below, data)) downhill = side.below();
 			}
 			if (river != null) {
 				BlockPos bank = bank(level, river, pos);
 				return bank == null ? List.of() : List.of(bank);
 			}
-			if (downhill == null) return basin(level, pos);
+			if (downhill == null) {
+				// Check higher tiers directly so we don't descend into the same full basin again.
+				while (step < MAX_STEPS && !level.isOutsideBuildHeight(pos)) {
+					var cells = basinTier(level, pos);
+					if (cells == null) return List.of();
+					if (!cells.isEmpty()) return cells;
+					pos = pos.above();
+					step++;
+				}
+				return List.of();
+			}
 			pos = downhill;
 		}
 		return List.of();
+	}
+
+	private static boolean downhill(ServerLevel level, BlockPos pos, BlockState state, MeltwaterData data) {
+		return permeable(level, pos, state) || source(state) && data.contains(pos.asLong());
 	}
 
 	private static boolean river(ServerLevel level, BlockPos start, MeltwaterData data) {
@@ -274,8 +333,12 @@ public final class HydrologyScheduler {
 	}
 
 	private static boolean soil(BlockState state) {
+		return naturalSoil(state) || state.is(Blocks.FARMLAND);
+	}
+
+	static boolean naturalSoil(BlockState state) {
 		return state.is(BlockTags.DIRT) || state.is(BlockTags.SAND) || state.is(BlockTags.BASE_STONE_OVERWORLD)
-				|| state.is(Blocks.GRAVEL) || state.is(Blocks.CLAY) || state.is(Blocks.FARMLAND);
+				|| state.is(Blocks.GRAVEL) || state.is(Blocks.CLAY);
 	}
 
 	private static boolean source(BlockState state) {

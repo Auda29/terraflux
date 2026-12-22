@@ -33,6 +33,7 @@ public final class TerraFluxClient implements ClientModInitializer {
 		);
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClientClimateState.reset());
 		ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register((client, level) -> ClientClimateState.changeLevel(level));
+		ClientTickEvents.END_CLIENT_TICK.register(ClientClimateState::refreshSections);
 		ClientTickEvents.END_CLIENT_TICK.register(ClientClimateState::tickBlizzard);
 		ParticleFactoryRegistry.getInstance().register(ClimateParticles.FALLING_LEAF, FallingLeafParticle.Provider::new);
 		ColorResolverRegistry.register(ClientClimateState.BIOME_TEMPERATURE);

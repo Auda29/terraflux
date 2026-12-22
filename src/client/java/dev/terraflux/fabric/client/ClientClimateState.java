@@ -11,14 +11,19 @@ import dev.terraflux.fabric.network.TerraFluxSyncPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ColorResolver;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.Iterator;
 
 /**
  * Client-side mirror of server climate state, consumed by foliage tinting,
@@ -54,6 +59,7 @@ public final class ClientClimateState {
 	private static volatile TerraFluxConfig syncedConfig;
 	private static volatile Tint tint;
 	private static volatile float blizzard;
+	private static Iterator<BlockPos.MutableBlockPos> refreshColumns;
 
 	private ClientClimateState() {
 	}
@@ -89,16 +95,46 @@ public final class ClientClimateState {
 				|| (amplitudeChanged && previous.rawSeasonalDelta() != next.rawSeasonalDelta()));
 		if (hasPrevious && !configChanged && Math.abs(next.year() - previousYear) < 1.0 / 96.0) return;
 		tint = next;
-		if (configChanged || next.year() != previousYear) client.levelRenderer.allChanged();
+		if ((configChanged || next.year() != previousYear) && client.player != null) {
+			ChunkPos center = client.player.chunkPosition();
+			refreshColumns = BlockPos.spiralAround(new BlockPos(center.x, 0, center.z),
+					client.options.getEffectiveRenderDistance(), Direction.EAST, Direction.SOUTH).iterator();
+		}
+	}
+
+	// Walk outwards lazily. The public overload queues worker rebuilds and keeps old meshes visible.
+	static void refreshSections(Minecraft client) {
+		ClientLevel level = client.level;
+		if (refreshColumns == null || level == null || client.player == null || level.dimension() != Level.OVERWORLD) return;
+		ChunkPos center = client.player.chunkPosition();
+		int distance = client.options.getEffectiveRenderDistance();
+		for (int i = 0; i < 8; i++) {
+			if (!refreshColumns.hasNext()) {
+				refreshColumns = null;
+				return;
+			}
+			BlockPos column = refreshColumns.next();
+			int x = column.getX(), z = column.getZ();
+			if (center.getChessboardDistance(x, z) > distance) continue;
+			var chunk = level.getChunkSource().getChunk(x, z, ChunkStatus.FULL, false);
+			if (chunk == null) continue;
+			var sections = chunk.getSections();
+			for (int index = 0; index < sections.length; index++) {
+				if (sections[index].hasOnlyAir()) continue;
+				client.levelRenderer.setSectionDirty(x, level.getSectionYFromSectionIndex(index), z);
+			}
+		}
 	}
 
 	static void changeLevel(ClientLevel level) {
+		refreshColumns = null;
 		blizzard = 0;
 		TerraFluxConfig config = syncedConfig;
 		if (config != null) tint = new Tint(yearProgress, config, level);
 	}
 
 	static void reset() {
+		refreshColumns = null;
 		syncedConfig = null;
 		tint = null;
 		yearProgress = 0.0;
@@ -133,7 +169,7 @@ public final class ClientClimateState {
 			blizzard = 0;
 			return;
 		}
-		if (client.isPaused()) return;
+		if (client.isPaused() || !level.tickRateManager().runsNormally()) return;
 		BlockPos pos = client.player.blockPosition();
 		Biome biome = level.getBiome(pos).value();
 		if (!biome.hasPrecipitation() || !level.isRaining()) {

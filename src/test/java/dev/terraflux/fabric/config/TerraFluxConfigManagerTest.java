@@ -27,13 +27,14 @@ class TerraFluxConfigManagerTest {
 		assertTrue(TerraFluxConfigManager.loadFrom(path));
 		assertFalse(Files.exists(temp));
 		var defaults = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
+		assertTrue(defaults.get("seasonAnnouncementEnabled").getAsBoolean());
 		assertEquals(12, defaults.get("seasonLengthDays").getAsInt());
 		assertEquals(3, defaults.get("roofSupportRadius").getAsInt());
 		assertEquals(16, defaults.get("avalancheBudgetPerTick").getAsInt());
 
 		Files.writeString(temp, "interrupted write");
 		Files.writeString(path, """
-				{"seasonLengthDays":0,"blizzardHungerMultiplier":-1,"seasonalAmplitude":1e999,"roofCollapseEnabled":false}
+				{"seasonAnnouncementEnabled":false,"seasonLengthDays":0,"blizzardHungerMultiplier":-1,"seasonalAmplitude":1e999,"roofCollapseEnabled":false}
 				""");
 		assertTrue(TerraFluxConfigManager.loadFrom(path));
 		assertEquals("interrupted write", Files.readString(temp));
@@ -41,6 +42,7 @@ class TerraFluxConfigManagerTest {
 			assertEquals(2, files.count(), "Temporary file was not cleaned up");
 		}
 		var saved = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
+		assertFalse(TerraFluxConfigManager.get().seasonAnnouncementEnabled);
 		assertEquals(1, saved.get("seasonLengthDays").getAsInt());
 		assertEquals(1, saved.get("blizzardHungerMultiplier").getAsDouble());
 		assertEquals(0.75, saved.get("seasonalAmplitude").getAsDouble());
@@ -54,7 +56,7 @@ class TerraFluxConfigManagerTest {
 		assertTrue(TerraFluxConfigManager.loadFrom(path));
 		var previous = TerraFluxConfigManager.get();
 		assertEquals(42, previous.seasonLengthDays);
-		for (String invalid : new String[]{"{", "", "null", "[]", "{} {}", "{unquoted:1}",
+		for (String invalid : new String[]{"{\"seasonAnnouncementEnabled\":\"false\"}", "{", "", "null", "[]", "{} {}", "{unquoted:1}",
 				"{\"roofCollapseEnable\":false}", "{\"TICKS_PER_DAY\":1}",
 				"{\"roofCollapseEnabled\":false,\"roofCollapseEnabled\":true}",
 				"{\"roofCollapseEnabled\":TRUE}", "{\"roofCollapseEnabled\":FaLsE}",

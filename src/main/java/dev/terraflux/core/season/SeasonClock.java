@@ -37,13 +37,12 @@ public final class SeasonClock {
 	}
 
 	/**
-	 * Computes a new tick offset so that {@code evaluate(worldDayTime, offset, config)} starts
-	 * cleanly at the beginning of {@code targetSeason}.
+	 * Forward delta from the effective climate time to the next start of {@code targetSeason}.
 	 */
-	public static long computeOffsetForSeason(long worldDayTime, Season targetSeason, TerraFluxConfig config) {
+	public static long computeOffsetForSeason(long climateTime, Season targetSeason, TerraFluxConfig config) {
 		long ticksPerYear = config.ticksPerYear();
 		long targetTickInYear = Math.round(targetSeason.startProgress() * ticksPerYear);
-		long currentTickInYear = Math.floorMod(worldDayTime, ticksPerYear);
+		long currentTickInYear = Math.floorMod(climateTime, ticksPerYear);
 		long delta = targetTickInYear - currentTickInYear;
 		if (delta < 0L) {
 			delta += ticksPerYear;

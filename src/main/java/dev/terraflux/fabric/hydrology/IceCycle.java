@@ -53,15 +53,17 @@ public final class IceCycle {
 			if (!LocalClimate.loaded(level, pos) || MeltwaterData.get(level).contains(pos.asLong())
 					|| level.isRaining() && level.getBiome(pos).value().hasPrecipitation()
 					|| !level.isEmptyBlock(pos.above()) || !level.canSeeSky(pos.above())
+					|| !HydrologyScheduler.naturalSoil(level.getBlockState(below))
 					|| !level.getFluidState(below).isEmpty() || !level.getBlockState(below).isFaceSturdy(level, below, Direction.UP)) return;
 			for (Direction direction : Direction.Plane.HORIZONTAL) {
 				BlockPos next = pos.relative(direction);
 				if (pool.contains(next)) continue;
 				BlockState state = level.getBlockState(next);
 				if (state.is(Blocks.WATER) && state.getFluidState().isSource()) {
-					if (pool.size() == 4) return;
+					if (pool.size() == 2) return;
 					pool.add(next);
-				} else if (!state.getFluidState().isEmpty() || !state.isFaceSturdy(level, next, direction.getOpposite())) return;
+				} else if (!HydrologyScheduler.naturalSoil(state) || !state.getFluidState().isEmpty()
+						|| !state.isFaceSturdy(level, next, direction.getOpposite())) return;
 			}
 		}
 		for (BlockPos pos : pool) level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());

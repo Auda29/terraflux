@@ -5,10 +5,12 @@ import dev.terraflux.core.thermal.HeatModel;
 import dev.terraflux.fabric.block.ClimateBlocks;
 import dev.terraflux.fabric.data.SnowpackData;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -124,9 +126,14 @@ public final class SnowColumns {
 				BlockPos pos = ground.above(i);
 				BlockState state = i < height ? Blocks.SNOW_BLOCK.defaultBlockState()
 						: Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, count - (i - 1) * BLOCK_LAYERS);
-				if (level.getBlockState(pos) == state) continue;
+				BlockState previous = level.getBlockState(pos);
+				if (previous == state) continue;
 				boolean fullBlock = state.is(Blocks.SNOW_BLOCK);
 				if (fullBlock && !SnowpackData.get(level).track(pos.asLong())) return false;
+				if (state.getCollisionShape(level, pos).max(Direction.Axis.Y)
+						> previous.getCollisionShape(level, pos).max(Direction.Axis.Y)) {
+					Block.pushEntitiesUp(previous, state, level, pos);
+				}
 				if (!level.setBlockAndUpdate(pos, state)) {
 					if (fullBlock) SnowpackData.get(level).remove(pos.asLong());
 					return false;

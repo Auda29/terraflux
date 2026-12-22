@@ -57,7 +57,7 @@ public final class TerraFluxWorldData extends SavedData {
 	}
 
 	public void setSeason(ServerLevel overworld, Season targetSeason, TerraFluxConfig config) {
-		this.seasonTickOffset = SeasonClock.computeOffsetForSeason(overworld.getDayTime(), targetSeason, config);
+		seasonTickOffset += SeasonClock.computeOffsetForSeason(climateTime(overworld), targetSeason, config);
 		setDirty();
 	}
 

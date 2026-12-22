@@ -30,6 +30,8 @@ class FoliageColorModelTest {
 		assertTrue(fading > GREEN && fading < red);
 		for (double variation : new double[]{0, 0.5, 1}) {
 			assertEquals(GREEN, FoliageColorModel.foliage(GREEN, 0.1, 0.9999, variation));
+			assertEquals(0xCC4B26, FoliageColorModel.foliage(GREEN, 0.1, 0.75, variation));
+			assertEquals(GREEN, FoliageColorModel.foliage(GREEN, 0.46, 0.75, variation));
 			assertEquals(GREEN, FoliageColorModel.foliage(GREEN, 0.75, 0.75, variation));
 			assertEquals(GREEN, FoliageColorModel.foliage(GREEN, 1.2, 0.875, variation));
 		}

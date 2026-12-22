@@ -51,7 +51,7 @@ public final class FoliageColorModel {
 		double warmCap = smooth((warmCeiling - temperature) / 0.30);
 		double autumn = warmCap * onset * clamp(0.20 + (year - 0.5) * 2.4 + 0.26 * cooling);
 		// Warm crowns retain green while cold ones reach red at the start of winter.
-		double winter = smooth((0.75 - temperature) / 0.30);
+		double winter = smooth((0.42 - temperature) / 0.25);
 		return autumn + (winter - autumn) * smooth((year - 0.70) / 0.05);
 	}
 

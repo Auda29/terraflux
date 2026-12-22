@@ -8,6 +8,7 @@ import dev.terraflux.core.weather.BlizzardModel;
 import dev.terraflux.fabric.data.TerraFluxWorldData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.LightLayer;
 
 public final class LocalClimate {
@@ -52,7 +53,8 @@ public final class LocalClimate {
 			int oldZ = cursor.getZ() >> 4;
 			cursor.setWithOffset(origin, x, y, z);
 			if ((oldX != cursor.getX() >> 4 || oldZ != cursor.getZ() >> 4) && !loaded(level, cursor)) return true;
-			return level.getBlockState(cursor).canOcclude();
+			var state = level.getBlockState(cursor);
+			return state.canOcclude() || state.is(BlockTags.LEAVES);
 		});
 	}
 

@@ -1,6 +1,7 @@
 package dev.terraflux.fabric;
 
 import dev.terraflux.core.config.TerraFluxConfig;
+import dev.terraflux.core.season.Season;
 import dev.terraflux.core.season.SeasonClock;
 import dev.terraflux.core.weather.WindState;
 import dev.terraflux.fabric.block.ClimateBlocks;
@@ -22,6 +23,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -36,6 +38,7 @@ public final class TerraFluxMod implements ModInitializer {
 	public static final HydrologyScheduler WATER = new HydrologyScheduler();
 	public static final WildfireScheduler FIRE = new WildfireScheduler();
 	private final FoliageSimulation foliage = new FoliageSimulation();
+	private static Season lastAnnouncedSeason;
 	private int syncTickCounter = 0;
 
 	@Override
@@ -57,6 +60,7 @@ public final class TerraFluxMod implements ModInitializer {
 
 		ServerTickEvents.END_SERVER_TICK.register(this::onServerTick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			lastAnnouncedSeason = null;
 			foliage.reset();
 			WINTER.reset();
 			WATER.reset();
@@ -73,8 +77,9 @@ public final class TerraFluxMod implements ModInitializer {
 
 	private void onServerTick(MinecraftServer server) {
 		TerraFluxConfig config = TerraFluxConfigManager.get();
+		ServerLevel overworld = server.overworld();
+		announceSeason(overworld, config);
 		if (server.tickRateManager().runsNormally()) {
-			ServerLevel overworld = server.overworld();
 			foliage.tick(overworld, config);
 			WINTER.tick(overworld, config);
 			WATER.tick(overworld, config);
@@ -86,6 +91,16 @@ public final class TerraFluxMod implements ModInitializer {
 			syncTickCounter = 0;
 			broadcastClimate(server);
 		}
+	}
+
+	public static void announceSeason(ServerLevel overworld, TerraFluxConfig config) {
+		var snapshot = TerraFluxWorldData.get(overworld).getSeasonSnapshot(overworld, config);
+		Season current = snapshot.season();
+		if (config.seasonAnnouncementEnabled && lastAnnouncedSeason != null && lastAnnouncedSeason != current) {
+			Component message = Component.translatable("actionbar.terraflux.season." + current.id(), snapshot.dayInSeason());
+			for (ServerPlayer player : overworld.players()) player.displayClientMessage(message, true);
+		}
+		lastAnnouncedSeason = current;
 	}
 
 	public static void broadcastClimate(MinecraftServer server) {
