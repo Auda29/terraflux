@@ -12,19 +12,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class WindAndAvalancheRuleTest {
 	@Test
-	void groundElevationDistinguishesSlopesFromLevelDrifts() {
-		assertFalse(AvalancheRule.canTransfer(19, 18, 90, 89, 2, false));
-		assertTrue(AvalancheRule.canTransfer(20, 18, 90, 89, 2, false));
-		assertFalse(AvalancheRule.canTransfer(20, 18, 90, 89, 3, false));
-		assertFalse(AvalancheRule.canTransfer(20, 18, 90, 89, 2, true));
-		assertFalse(AvalancheRule.canTransfer(20, 17, 90, 90, 2, false));
-		assertTrue(AvalancheRule.canTransfer(20, 16, 90, 90, 2, false));
-		assertFalse(AvalancheRule.canTransfer(20, 16, 90, 90, 5, false));
-		assertFalse(AvalancheRule.canTransfer(20, 0, 90, 91, 2, false));
-	}
-
-
-	@Test
 	void windVectorIsNormalizedAndSpeedIncreasesInStorms() {
 		WindState clear = WindModel.evaluate(10_000L, false, false);
 		WindState storm = WindModel.evaluate(10_000L, true, true);
@@ -35,38 +22,36 @@ class WindAndAvalancheRuleTest {
 	}
 
 	@Test
-	void reelAvalancheInstabilityMatchesExactLayerRule() {
-		// 4 -> 4 stable, 5 -> 4 stable, 6 -> 4 unstable -> 5 -> 5
-		assertFalse(AvalancheRule.isUnstable(4, 4, 2, false));
-		assertFalse(AvalancheRule.isUnstable(5, 4, 2, false));
-		assertTrue(AvalancheRule.isUnstable(6, 4, 2, false));
-		assertFalse(AvalancheRule.isUnstable(6, 4, 2, true)); // blocked by tree trunk
-
-		int[] pair = {6, 4};
-		boolean[] noTrees = {false, false};
-		int transfers = AvalancheRule.stepSlope(pair, noTrees, 2, 64);
-		assertEquals(1, transfers);
-		assertArrayEquals(new int[]{5, 5}, pair);
+	void snowballReleasesDeepUniformSnowOnlyDownhill() {
+		assertEquals(0, AvalancheRule.release(8, 8, 1, 2, false, false));
+		assertEquals(8, AvalancheRule.release(8, 8, 1, 2, true, false));
+		assertEquals(0, AvalancheRule.release(3, 0, 3, 2, true, false));
+		assertEquals(0, AvalancheRule.release(24, 0, 0, 2, true, false));
+		assertEquals(0, AvalancheRule.release(24, 0, -1, 2, true, false));
+		assertEquals(8, AvalancheRule.release(16, 16, 1, 2, false, false));
+		assertEquals(0, AvalancheRule.release(16, 16, 1, 9, false, false));
+		assertEquals(0, AvalancheRule.release(16, 16, 1, 2, true, true));
+		assertEquals(4, AvalancheRule.release(16, 20, 1, 2, true, false));
+		assertEquals(0, AvalancheRule.release(16, 23, 3, 2, true, false));
 	}
 
 	@Test
-	void snowballAddsOneLayerAndTriggersFullSlopeCascadeUnlessStoppedByTrees() {
-		// Reel slope profile: 19 -> 18 -> 17 -> 16 -> 15 -> 14 -> 13 -> 12 (every step is 1 layer away)
-		int[] slope = {19, 18, 17, 16, 15, 14, 13, 12};
-		boolean[] noTrees = new boolean[slope.length];
-
-		assertEquals(0, AvalancheRule.stepSlope(slope, noTrees, 2, 64), "Slope should be stable before snowball");
-
-		// Snowball hits top (+1 layer)
-		slope[0] += 1;
-		int transfers = AvalancheRule.stepSlope(slope, noTrees, 2, 64);
-		assertEquals(slope.length - 1, transfers, "Whole slope should cascade in one pass");
-		assertArrayEquals(new int[]{19, 18, 17, 16, 15, 14, 13, 13}, slope);
-
-		// With a tree stopper in the middle (index 3), avalanche stops before reaching the bottom
-		int[] protectedSlope = {20, 18, 17, 16, 15, 14, 13, 12};
-		boolean[] withTree = {false, false, false, true, false, false, false, false};
-		AvalancheRule.stepSlope(protectedSlope, withTree, 2, 64);
-		assertEquals(12, protectedSlope[protectedSlope.length - 1], "Tree must protect bottom of slope");
+	void slideConservesMassAndTerminatesWithADeepDeposit() {
+		int[] layers = {8, 8, 8, 8};
+		int transfers = 0;
+		boolean moving;
+		do {
+			moving = false;
+			for (int i = 0; i < layers.length - 1; i++) {
+				int amount = AvalancheRule.release(layers[i], layers[i + 1], 1, 2, true, false);
+				if (amount == 0) continue;
+				assertTrue(amount >= 4 && amount <= 8);
+				layers[i] -= amount;
+				layers[i + 1] += amount;
+				moving = true;
+				assertTrue(++transfers < 10);
+			}
+		} while (moving);
+		assertArrayEquals(new int[]{0, 0, 8, 24}, layers);
 	}
 }

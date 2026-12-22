@@ -11,6 +11,7 @@
 		"PrecipitationMixin",
 		"SnowballMixin",
 		"SnowLayerMixin",
+		"SpreadingSnowyDirtBlockMixin",
 		"PlayerExhaustionMixin"
 	],
 	"injectors": {

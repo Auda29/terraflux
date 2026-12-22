@@ -16,7 +16,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.function.Predicate;
 
 /** Melt is pooled by column until the snow clears, then by outlet until a source can form. */
 public final class HydrologyScheduler {
@@ -25,8 +28,10 @@ public final class HydrologyScheduler {
 	private static final int MAX_STEPS = 16;
 	private record Pool(int layers, long time) {}
 	private final LinkedHashMap<BlockPos, Pool> pending = new LinkedHashMap<>();
+	private final LinkedHashSet<BlockPos> overflow = new LinkedHashSet<>();
 
 	public void reset() {
+		overflow.clear();
 		pending.clear();
 	}
 
@@ -49,6 +54,20 @@ public final class HydrologyScheduler {
 		for (int i = 0; i < 32 && !pending.isEmpty(); i++) {
 			if (now - pending.firstEntry().getValue().time() < TerraFluxConfig.TICKS_PER_DAY) break;
 			pending.pollFirstEntry();
+		}
+
+		int batches = Math.min(8, overflow.size());
+		for (int i = 0; i < batches; i++) {
+			BlockPos pos = overflow.removeFirst();
+			Pool pool = pending.get(pos);
+			if (pool == null || now - pool.time() >= TerraFluxConfig.TICKS_PER_DAY) continue;
+			if (!LocalClimate.loaded(level, pos)) {
+				overflow.add(pos);
+				continue;
+			}
+			if (source(level.getBlockState(pos.below())) && enclosed(level, pos)) {
+				fill(level, pos, pool.layers(), Math.max(1, config.snowToMeltwaterRatio));
+			}
 		}
 
 		MeltwaterData data = MeltwaterData.get(level);
@@ -90,11 +109,22 @@ public final class HydrologyScheduler {
 		int total = accumulate(outlet, layers, now);
 		int cost = Math.max(1, ratio);
 		if (total < cost || SnowColumns.isSnow(level.getBlockState(outlet))) return;
+		fill(level, outlet, total, cost);
+	}
+
+	private void fill(ServerLevel level, BlockPos outlet, int total, int cost) {
+		int remaining = HydrologyRule.deposit(total, cost, height -> {
+			BlockPos target = outlet.above(height);
+			return (height == 0 || enclosed(level, target)) && place(level, target);
+		});
+		if (remaining == total) return;
 		pending.remove(outlet);
-		if (!place(level, outlet)) return;
-		// Excess avalanche melt can fill a second level, but never stack water on an open lawn.
-		BlockPos upper = outlet.above();
-		if (total - cost >= cost && enclosed(level, upper)) place(level, upper);
+		if (remaining == 0) return;
+		BlockPos next = outlet.above((total - remaining) / cost);
+		if (accumulate(next, remaining, level.getGameTime()) >= cost) {
+			if (overflow.size() >= LIMIT) overflow.removeFirst();
+			overflow.add(next);
+		}
 	}
 
 	private static boolean enclosed(ServerLevel level, BlockPos pos) {
@@ -122,7 +152,7 @@ public final class HydrologyScheduler {
 		MeltwaterData data = MeltwaterData.get(level);
 		for (int step = 0; step < MAX_STEPS; step++) {
 			if (level.isOutsideBuildHeight(pos) || !LocalClimate.loaded(level, pos)) return null;
-			if (permeable(level.getBlockState(pos.below()))) {
+			if (permeable(level, pos.below(), level.getBlockState(pos.below()))) {
 				pos = pos.below();
 				continue;
 			}
@@ -134,16 +164,16 @@ public final class HydrologyScheduler {
 				BlockState state = level.getBlockState(side);
 				if (source(state)) {
 					if (data.contains(side.asLong())) walls++;
-					else river = side;
+					else if (river(level, side, data)) river = side;
 					continue;
 				}
-				if (!permeable(state)) {
+				if (!permeable(level, side, state)) {
 					if (state.isFaceSturdy(level, side, direction.getOpposite())) walls++;
 					continue;
 				}
 				BlockState below = level.getBlockState(side.below());
-				if (source(below) && !data.contains(side.below().asLong())) river = side.below();
-				if (permeable(below)) downhill = side.below();
+				if (source(below) && river(level, side.below(), data)) river = side.below();
+				if (permeable(level, side.below(), below)) downhill = side.below();
 			}
 			if (river != null || downhill == null) {
 				if (!HydrologyRule.collects(walls, river != null, layers)) return null;
@@ -155,6 +185,26 @@ public final class HydrologyScheduler {
 		return null;
 	}
 
+	private static boolean river(ServerLevel level, BlockPos start, MeltwaterData data) {
+		return connectedWater(start, pos -> !data.contains(pos.asLong()) && source(level.getBlockState(pos)));
+	}
+
+	// At most three horizontal steps from a loaded outlet. Ignore depth in irrigation shafts.
+	static boolean connectedWater(BlockPos start, Predicate<BlockPos> naturalSource) {
+		if (!naturalSource.test(start)) return false;
+		var connected = new ArrayList<BlockPos>(4);
+		connected.add(start);
+		for (int i = 0; i < connected.size(); i++) {
+			for (Direction direction : Direction.Plane.HORIZONTAL) {
+				BlockPos next = connected.get(i).relative(direction);
+				if (connected.contains(next) || !naturalSource.test(next)) continue;
+				connected.add(next);
+				if (connected.size() == 4) return true;
+			}
+		}
+		return false;
+	}
+
 	private static BlockPos bank(ServerLevel level, BlockPos water, BlockPos origin) {
 		if (!LocalClimate.loaded(level, water)) return null;
 		BlockPos bank = null;
@@ -163,7 +213,7 @@ public final class HydrologyScheduler {
 			if (!LocalClimate.loaded(level, side)) continue;
 			BlockPos pos = soil(level.getBlockState(side)) ? side.above() : side;
 			BlockState state = level.getBlockState(pos);
-			if (!soil(level.getBlockState(pos.below())) || !permeable(state)) continue;
+			if (!soil(level.getBlockState(pos.below())) || !permeable(level, pos, state)) continue;
 			if (state.getBlock() instanceof CropBlock) return pos;
 			if (bank == null || pos.equals(origin)) bank = pos;
 		}
@@ -179,8 +229,8 @@ public final class HydrologyScheduler {
 		return state.is(Blocks.WATER) && state.getFluidState().isSource();
 	}
 
-	private static boolean permeable(BlockState state) {
-		return open(state) || SnowColumns.isSnow(state);
+	private static boolean permeable(ServerLevel level, BlockPos pos, BlockState state) {
+		return open(state) || SnowColumns.isSnow(state) && SnowColumns.seasonal(level, pos);
 	}
 
 	private static boolean open(BlockState state) {

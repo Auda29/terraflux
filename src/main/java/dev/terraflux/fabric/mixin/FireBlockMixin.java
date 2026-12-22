@@ -32,13 +32,13 @@ abstract class FireBlockMixin {
 			target = "Lnet/minecraft/world/level/Level;getBlockState(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;"),
 			cancellable = true)
 	private void terraflux$protectFuel(Level level, BlockPos pos, int chance, RandomSource random, int age, CallbackInfo ci) {
-		if (level instanceof ServerLevel server && WildfireScheduler.protectedBank(server, pos)) ci.cancel();
+		if (level instanceof ServerLevel server && WildfireScheduler.protectedFromSpread(server, pos)) ci.cancel();
 	}
 
 	@Inject(method = "getIgniteOdds(Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;)I",
 			at = @At("RETURN"), cancellable = true)
 	private void terraflux$protectBank(LevelReader level, BlockPos pos, CallbackInfoReturnable<Integer> cir) {
-		if (cir.getReturnValueI() > 0 && level instanceof ServerLevel server && WildfireScheduler.protectedBank(server, pos.below())) {
+		if (cir.getReturnValueI() > 0 && level instanceof ServerLevel server && WildfireScheduler.protectedFromSpread(server, pos.below())) {
 			cir.setReturnValue(0);
 		}
 	}

@@ -1,6 +1,7 @@
 package dev.terraflux.fabric.layers;
 
 import dev.terraflux.core.config.TerraFluxConfig;
+import dev.terraflux.core.layers.AvalancheRule;
 import dev.terraflux.core.layers.LayerDriftRule;
 import dev.terraflux.core.season.Season;
 import dev.terraflux.core.season.TemperatureModel;
@@ -18,6 +19,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -81,28 +83,71 @@ public final class WinterSimulation {
 					&& level.getBlockState(snow.ground()).is(ClimateBlocks.MELTWATER); depth++) {
 				snow = SnowColumns.fromTop(level, snow.ground().below());
 			}
-			BlockState ground = level.getBlockState(snow.ground());
-			if (snow.layers() == 0 && (ground.is(Blocks.WATER) || ground.is(ClimateBlocks.THIN_ICE)
-					|| ground.is(ClimateBlocks.THICK_ICE))) {
-				IceCycle.sample(level, snow.ground(), ground, LocalClimate.temperature(level, snow.ground().above(),
-						year, config), season.season() == Season.SUMMER);
-				continue;
-			}
-			if (snow.layers() == 0 && !level.isRaining()) continue;
-			if (snow.layers() > 0 && melt(level, snow, year, season.season(), config)) continue;
-			// Recheck existing roof loads after chunk reloads or manual snow placement, even in calm weather.
-			if (snow.layers() > 0 && RoofPhysics.needsCheck(level.getBlockState(snow.ground()), snow.layers(), config)) {
-				avalanches.enqueueAround(pos);
-			}
-			if (!TemperatureModel.isFreezing(LocalClimate.temperature(level, snow.ground().above(), year, config))) continue;
-			if (level.isRaining() && level.random.nextInt(3) == 0
-					&& level.getBiome(snow.top()).value().hasPrecipitation() && snow.addLayer(level)) {
-				avalanches.enqueueAround(pos);
-			} else if (snow.layers() > 0) {
-				drift(level, snow, wind);
-			}
+			Column shaded = beneathCanopy(level, snow);
+			if (shaded != null) sample(level, shaded, year, season.season(), config, wind, true);
+			sample(level, snow, year, season.season(), config, wind, false);
 		}
 		avalanches.tick(level, config);
+	}
+
+	private static Column beneathCanopy(ServerLevel level, Column surface) {
+		BlockPos crown = surface.ground();
+		if (!level.getBlockState(crown).is(BlockTags.LEAVES)) return null;
+		int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, crown.getX(), crown.getZ());
+		// A snow-covered crown can itself be motion blocking. Look through that crown too.
+		BlockPos pos = crown.atY(Math.min(y, crown.getY() - 1));
+		for (int i = 0; i < 48 && !level.isOutsideBuildHeight(pos); i++, pos = pos.below()) {
+			BlockState state = level.getBlockState(pos);
+			if (!state.isAir() && !state.is(BlockTags.LEAVES)) return SnowColumns.fromTop(level, pos);
+		}
+		return null;
+	}
+
+	private void sample(ServerLevel level, Column snow, double year, Season season, TerraFluxConfig config,
+						WindState wind, boolean shaded) {
+		BlockPos pos = snow.ground();
+		BlockState ground = level.getBlockState(pos);
+		if (ground.is(Blocks.WATER) || ClimateBlocks.isSeasonalIce(ground)) {
+			if (snow.layers() > 0 && snow.canHold(level, 0)) snow.write(level, 0);
+			IceCycle.sample(level, pos, ground, LocalClimate.temperature(level, pos.above(), year, config),
+					season == Season.SUMMER);
+			return;
+		}
+		if (snow.layers() > 0 && melt(level, snow, year, season, config)) return;
+		if (snow.layers() == 0 && ground.is(LeafPileBlock.INSTANCE)
+				&& LeafPileBlock.decompose(level, pos, ground, LocalClimate.temperature(level, pos, year, config), year, false)) return;
+		if (shaded) return;
+		boolean roof = RoofPhysics.flatWood(ground) || RoofPhysics.stairs(ground);
+		if (snow.layers() > 0 && RoofPhysics.needsCheck(ground, snow.layers(), config)) {
+			avalanches.enqueue(pos, false);
+		}
+		if (snow.layers() == 0 && !level.isRaining()) return;
+		if (!TemperatureModel.isFreezing(LocalClimate.temperature(level, pos.above(), year, config))) return;
+		if (level.isRaining() && level.getBiome(snow.top()).value().hasPrecipitation()) {
+			if (ground.is(LeafPileBlock.INSTANCE) && snow.layers() == 0 && ground.getValue(LeafPileBlock.LAYERS) < 8) {
+				BlockState fresh = Blocks.SNOW.defaultBlockState();
+				if (!SnowColumns.heated(level, pos) && fresh.canSurvive(level, pos)) level.setBlockAndUpdate(pos, fresh);
+				return;
+			}
+			// Normal terrain fills to one block. Slopes can overload, and drifts have extra headroom.
+			if (snow.layers() < snowfallLimit(level, snow, ground, config) && snow.addLayer(level)) {
+				snow = new Column(pos, snow.layers() + 1);
+				if (roof || snow.layers() >= AvalancheRule.OVERLOAD) avalanches.enqueue(pos, false);
+			}
+		}
+		if (LayerDriftRule.driftSnow(wind, snow.layers(), roof, level.random.nextDouble())) {
+			drift(level, snow, wind);
+		}
+	}
+
+	private static int snowfallLimit(ServerLevel level, Column snow, BlockState ground, TerraFluxConfig config) {
+		if (RoofPhysics.flatWood(ground)) return Math.max(8, config.flatRoofBreakLayers);
+		if (snow.layers() < 8 || ground.is(BlockTags.LEAVES) || ground.is(LeafPileBlock.INSTANCE)) return 8;
+		for (Direction direction : Direction.Plane.HORIZONTAL) {
+			Column side = SnowColumns.surface(level, snow.ground().relative(direction));
+			if (side.ground().getY() < snow.ground().getY()) return AvalancheRule.OVERLOAD;
+		}
+		return 8;
 	}
 
 	private static boolean melt(ServerLevel level, Column snow, double year,
@@ -120,7 +165,7 @@ public final class WinterSimulation {
 		snow.write(level, snow.layers() - 1);
 		if (heat) {
 			SnowColumns.vapor(level, top);
-		} else if (season == Season.SPRING) {
+		} else {
 			TerraFluxMod.WATER.meltLayer(level, snow.ground().above(), snow.layers() == 1, config.snowToMeltwaterRatio);
 		}
 		return true;
@@ -135,52 +180,54 @@ public final class WinterSimulation {
 		int start = entry.getValue();
 		for (int i = start; i < start + 8; i++) {
 			Column column = SnowColumns.surface(level, chunk.getBlockAt(i & 15, 0, i >> 4));
-			BlockPos pos = column.top();
-			BlockState state = level.getBlockState(pos);
-			double temp = LocalClimate.temperature(level, pos, year, config);
-			if (TemperatureModel.isFreezing(temp)) continue;
-			if (state.is(LeafPileBlock.INSTANCE)) LeafPileBlock.decompose(level, pos, state, temp, year, true);
-			else if (state.is(ClimateBlocks.CHARRED_GROUND)) level.setBlockAndUpdate(pos, Blocks.GRASS_BLOCK.defaultBlockState());
-			else if (season == Season.SUMMER) {
-				if (column.layers() > 0 && column.canHold(level, 0)) column.write(level, 0);
-				else if (state.is(ClimateBlocks.THIN_ICE) || state.is(ClimateBlocks.THICK_ICE)) {
-					level.setBlockAndUpdate(pos, Blocks.WATER.defaultBlockState());
-				}
-			}
+			Column shaded = beneathCanopy(level, column);
+			if (shaded != null) catchUpColumn(level, shaded, config, season, year);
+			catchUpColumn(level, column, config, season, year);
 		}
 		if (start + 8 < 256) catchUp.putLast(chunk, start + 8);
 	}
 
+	private static void catchUpColumn(ServerLevel level, Column column, TerraFluxConfig config, Season season, double year) {
+		BlockPos pos = column.top();
+		BlockState state = level.getBlockState(pos);
+		double temp = LocalClimate.temperature(level, pos, year, config);
+		if (TemperatureModel.isFreezing(temp)) return;
+		if (state.is(LeafPileBlock.INSTANCE)) LeafPileBlock.decompose(level, pos, state, temp, year, true);
+		else if (state.is(ClimateBlocks.CHARRED_GROUND)) level.setBlockAndUpdate(pos, Blocks.GRASS_BLOCK.defaultBlockState());
+		else if (column.layers() > 0) {
+			if (season == Season.SUMMER && column.canHold(level, 0)) column.write(level, 0);
+			else melt(level, column, year, season, config);
+		} else if (ClimateBlocks.isSeasonalIce(state)) {
+			level.setBlockAndUpdate(pos, Blocks.WATER.defaultBlockState());
+		}
+	}
+
 	private void drift(ServerLevel level, Column snow, WindState wind) {
-		if (RoofPhysics.stairs(level.getBlockState(snow.ground()))) return;
 		LayerDriftRule.Step step = LayerDriftRule.downwind(wind);
 		int dx = step.dx();
 		int dz = step.dz();
 		BlockPos base = snow.ground().above();
 		// Shelter immediately behind a wall retains snow. Closed diagonal corners cannot leak.
-		boolean sheltered = blocked(level, base.offset(-dx, 0, -dz));
-		if (!LayerDriftRule.shouldDrift(wind, level.random.nextDouble(), sheltered)) return;
+		if (blocked(level, base.offset(-dx, 0, -dz))) return;
 		Column target = snow;
-		for (int distance = 0; distance < 5; distance++) {
+		for (int distance = 0; distance < 2; distance++) {
 			BlockPos next = base.offset(dx, 0, dz);
 			if (!LocalClimate.loaded(level, next) || blocked(level, next) || dx != 0 && dz != 0 && blocked(level, base.offset(dx, 0, 0))
 					&& blocked(level, base.offset(0, 0, dz))) break;
 			Column candidate = SnowColumns.surface(level, next);
-			if (candidate.ground().getY() > target.ground().getY()
+			if (candidate.ground().getY() != snow.ground().getY()
 					|| !candidate.canHold(level, candidate.layers() + 1)) break;
 			target = candidate;
-			if (target.ground().getY() < snow.ground().getY()) break;
 			base = next;
 		}
-		if (target != snow && snow.transfer(level, target, 1)) {
-			avalanches.enqueueAround(target.ground());
-			avalanches.enqueueAround(snow.ground());
+		if (target != snow && blocked(level, base.offset(dx, 0, dz)) && snow.transfer(level, target, 1)) {
+			avalanches.enqueue(target.ground(), false);
 		}
 	}
 
 	private static boolean blocked(ServerLevel level, BlockPos pos) {
 		BlockState state = level.getBlockState(pos);
-		return !state.isAir() && !SnowColumns.isSnow(state);
+		return !state.isAir() && !SnowColumns.seasonal(level, pos);
 	}
 
 	public void snowball(ServerLevel level, BlockPos hit) {
@@ -191,12 +238,11 @@ public final class WinterSimulation {
 	}
 
 	private boolean hitSnow(ServerLevel level, BlockPos pos) {
-		if (!SnowColumns.isSnow(level.getBlockState(pos))) return false;
-		BlockPos top = pos;
-		for (int i = 0; i < 2 && SnowColumns.isSnow(level.getBlockState(top.above())); i++) top = top.above();
-		Column snow = SnowColumns.fromTop(level, top);
-		snow.addLayer(level);
-		avalanches.enqueueAround(pos);
+		if (!LocalClimate.loaded(level, pos) || !SnowColumns.seasonal(level, pos)) return false;
+		Column snow = SnowColumns.surface(level, pos);
+		if (snow.layers() < AvalancheRule.MIN_SLAB || pos.getY() <= snow.ground().getY()
+				|| pos.getY() > snow.top().getY()) return false;
+		avalanches.enqueue(pos, true);
 		return true;
 	}
 

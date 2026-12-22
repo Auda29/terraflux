@@ -6,6 +6,7 @@ import dev.terraflux.fabric.config.TerraFluxConfigManager;
 import dev.terraflux.fabric.data.TerraFluxWorldData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
@@ -32,15 +33,34 @@ public final class CharredGroundBlock extends Block {
 		if (above.is(BlockTags.LOGS)) {
 			level.setBlockAndUpdate(pos, Blocks.DIRT.defaultBlockState());
 		} else if (above.isAir() && level.getMaxLocalRawBrightness(top) >= 9) {
-			if (random.nextInt(32) == 0) {
-				var biome = level.getBiome(top);
-				Block sapling = biome.value().getBaseTemperature() < 0.5 ? Blocks.SPRUCE_SAPLING
-						: biome.is(Biomes.BIRCH_FOREST) || biome.is(Biomes.OLD_GROWTH_BIRCH_FOREST)
-						? Blocks.BIRCH_SAPLING : Blocks.OAK_SAPLING;
-				level.setBlockAndUpdate(top, sapling.defaultBlockState());
-			} else if (random.nextInt(level.isRainingAt(top) ? 4 : 16) == 0) {
-				level.setBlockAndUpdate(pos, Blocks.GRASS_BLOCK.defaultBlockState());
-			}
+			if (random.nextInt(level.isRainingAt(top) ? 4 : 16) != 0) return;
+			// One recovery roll per patch, so rain speeds recovery without changing the mix.
+			if (random.nextInt(12) == 0 && sprout(level, top)) return;
+			level.setBlockAndUpdate(pos, Blocks.GRASS_BLOCK.defaultBlockState());
 		}
+	}
+
+	private static boolean sprout(ServerLevel level, BlockPos top) {
+		var biome = level.getBiome(top);
+		Block sapling;
+		if (biome.is(Biomes.BIRCH_FOREST) || biome.is(Biomes.OLD_GROWTH_BIRCH_FOREST)) sapling = Blocks.BIRCH_SAPLING;
+		else if (biome.is(BiomeTags.IS_TAIGA) || biome.is(Biomes.WINDSWEPT_FOREST)
+				|| biome.is(Biomes.WINDSWEPT_HILLS) || biome.is(Biomes.WINDSWEPT_GRAVELLY_HILLS)) sapling = Blocks.SPRUCE_SAPLING;
+		else if (biome.is(Biomes.DARK_FOREST)) sapling = Blocks.DARK_OAK_SAPLING;
+		else if (biome.is(BiomeTags.IS_FOREST)) sapling = Blocks.OAK_SAPLING;
+		else return false;
+
+		// Dark oak needs a single 2x2 planting. Reserve the spacing around its entire footprint.
+		int width = sapling == Blocks.DARK_OAK_SAPLING ? 2 : 1;
+		for (BlockPos pos : BlockPos.betweenClosed(top.offset(-3, -4, -3), top.offset(width + 2, 4, width + 2))) {
+			BlockState state = level.getBlockState(pos);
+			if (state.is(BlockTags.SAPLINGS) || state.is(BlockTags.LOGS)) return false;
+		}
+		BlockPos end = top.offset(width - 1, 0, width - 1);
+		for (BlockPos pos : BlockPos.betweenClosed(top, end)) {
+			if (!level.isEmptyBlock(pos) || !sapling.defaultBlockState().canSurvive(level, pos)) return false;
+		}
+		for (BlockPos pos : BlockPos.betweenClosed(top, end)) level.setBlockAndUpdate(pos, sapling.defaultBlockState());
+		return true;
 	}
 }

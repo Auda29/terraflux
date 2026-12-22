@@ -16,12 +16,12 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.block.state.properties.SlabType;
 
 public final class RoofPhysics {
 	private static final TagKey<Block> WOOD = TagKey.create(Registries.BLOCK,
@@ -34,7 +34,12 @@ public final class RoofPhysics {
 	}
 
 	public static boolean supportsSnow(BlockState state) {
-		return state.getFluidState().isEmpty() && (stairs(state) || state.getBlock() instanceof SlabBlock && state.is(WOOD));
+		return state.getFluidState().isEmpty() && (stairs(state) || state.getBlock() instanceof SlabBlock && flatWood(state));
+	}
+
+	static boolean flatWood(BlockState state) {
+		return state.is(WOOD) && !(state.getBlock() instanceof StairBlock)
+				&& (!(state.getBlock() instanceof SlabBlock) || state.getValue(SlabBlock.TYPE) != SlabType.BOTTOM);
 	}
 
 	static boolean stairs(BlockState state) {
@@ -44,7 +49,7 @@ public final class RoofPhysics {
 
 	static boolean needsCheck(BlockState roof, int layers, TerraFluxConfig config) {
 		return stairs(roof) && layers >= SLIDE_THRESHOLD
-				|| config.roofCollapseEnabled && layers >= config.flatRoofBreakLayers - 2 && roof.is(WOOD);
+				|| config.roofCollapseEnabled && layers >= config.flatRoofBreakLayers - 2 && flatWood(roof);
 	}
 
 	/** Returns true if the column changed and its snapshot must be discarded. */
@@ -54,7 +59,7 @@ public final class RoofPhysics {
 		if (!needsCheck(roof, snow.layers(), config)) return false;
 		if (stairs(roof)) return slide(level, snow, roof, queue);
 		boolean unsupported = unsupported(level, pos, config.roofSupportRadius);
-		switch (RoofLoadRule.classify(config.roofCollapseEnabled, roof.is(WOOD), unsupported, snow.layers(), config.flatRoofBreakLayers)) {
+		switch (RoofLoadRule.classify(config.roofCollapseEnabled, flatWood(roof), unsupported, snow.layers(), config.flatRoofBreakLayers)) {
 			case SAFE -> { return false; }
 			case WARNING -> {
 				if (level.getGameTime() >= nextCreak) {
@@ -67,7 +72,7 @@ public final class RoofPhysics {
 			}
 			case COLLAPSE -> {
 				for (BlockPos p = snow.top(); p.getY() > pos.getY(); p = p.below()) {
-					FallingBlockEntity.fall(level, p, level.getBlockState(p));
+					level.destroyBlock(p, true);
 				}
 				level.destroyBlock(pos, true);
 				level.playSound(null, pos, SoundEvents.WOOD_BREAK, SoundSource.BLOCKS, 1.5F, 0.55F);
@@ -82,13 +87,15 @@ public final class RoofPhysics {
 
 	private static boolean unsupported(ServerLevel level, BlockPos roof, int radius) {
 		BlockPos below = roof.below();
-		if (level.getBlockState(below).isSolid()) return false;
+		boolean northSouth = flatWood(level.getBlockState(roof.north())) || flatWood(level.getBlockState(roof.south()));
+		boolean eastWest = flatWood(level.getBlockState(roof.east())) || flatWood(level.getBlockState(roof.west()));
+		if (!RoofLoadRule.interior(level.isEmptyBlock(below), northSouth, eastWest)) return false;
 		for (Direction direction : Direction.Plane.HORIZONTAL) {
 			for (int i = 1; i <= radius; i++) {
 				BlockPos support = below.relative(direction, i);
 				// A custom radius can extend beyond our original 3x3 neighborhood.
 				if (i % 16 == 0 && i < radius && !LocalClimate.loaded(level, support)) return false;
-				if (level.getBlockState(support).isSolid()) return false;
+				if (level.getBlockState(support).isFaceSturdy(level, support, Direction.UP)) return false;
 			}
 		}
 		return true;

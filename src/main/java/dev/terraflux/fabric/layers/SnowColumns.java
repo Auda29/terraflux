@@ -1,6 +1,9 @@
 package dev.terraflux.fabric.layers;
 
+import dev.terraflux.core.layers.AvalancheRule;
 import dev.terraflux.core.thermal.HeatModel;
+import dev.terraflux.fabric.block.ClimateBlocks;
+import dev.terraflux.fabric.data.SnowpackData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -12,7 +15,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 
 /** Column snapshots are short-lived. Callers must check the loaded neighborhood before reading. */
 public final class SnowColumns {
-	public static final int MAX_SNOW_LAYERS = 24;
+	public static final int MAX_SNOW_LAYERS = AvalancheRule.CAPACITY;
 	private static final int BLOCK_LAYERS = 8;
 
 	private SnowColumns() {
@@ -20,6 +23,24 @@ public final class SnowColumns {
 
 	public static boolean isSnow(BlockState state) {
 		return state.is(Blocks.SNOW) || state.is(Blocks.SNOW_BLOCK);
+	}
+
+	public static boolean seasonal(ServerLevel level, BlockPos pos) {
+		return seasonal(level, pos, level.getBlockState(pos));
+	}
+
+	private static boolean seasonal(ServerLevel level, BlockPos pos, BlockState state) {
+		return state.is(Blocks.SNOW) || state.is(Blocks.SNOW_BLOCK) && SnowpackData.get(level).contains(pos.asLong());
+	}
+
+	/** Remove only seasonal load before its supporting canopy disappears. */
+	public static void clearLoad(ServerLevel level, BlockPos support) {
+		BlockPos top = support;
+		while (seasonal(level, top.above())) top = top.above();
+		while (top.getY() > support.getY()) {
+			level.removeBlock(top, false);
+			top = top.below();
+		}
 	}
 
 	public static boolean heated(ServerLevel level, BlockPos pos) {
@@ -42,7 +63,7 @@ public final class SnowColumns {
 		int layers = 0;
 		for (int i = 0; i < MAX_SNOW_LAYERS / BLOCK_LAYERS; i++) {
 			BlockState state = level.getBlockState(ground);
-			if (!isSnow(state)) break;
+			if (!seasonal(level, ground, state)) break;
 			layers += state.is(Blocks.SNOW_BLOCK) ? BLOCK_LAYERS : state.getValue(SnowLayerBlock.LAYERS);
 			ground = ground.below();
 		}
@@ -60,8 +81,9 @@ public final class SnowColumns {
 
 		boolean canHold(ServerLevel level, int count) {
 			if (count < 0 || count > MAX_SNOW_LAYERS || level.isOutsideBuildHeight(ground)
-					|| isSnow(level.getBlockState(ground))) return false; // deeper natural snowpack
+					|| seasonal(level, ground)) return false; // deeper seasonal snowpack
 			if (count <= layers) return true;
+			if (ClimateBlocks.isSeasonalIce(level.getBlockState(ground))) return false;
 			if (heated(level, ground.above(blocks(count)))) return false;
 			if (layers == 0 && !Blocks.SNOW.defaultBlockState().canSurvive(level, ground.above())) return false;
 			for (int i = blocks(layers) + 1; i <= blocks(count); i++) {
@@ -81,7 +103,8 @@ public final class SnowColumns {
 				BlockPos pos = ground.above(i);
 				BlockState state = i < height ? Blocks.SNOW_BLOCK.defaultBlockState()
 						: Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, count - (i - 1) * BLOCK_LAYERS);
-				if (level.getBlockState(pos) != state) level.setBlockAndUpdate(pos, state);
+				if (level.getBlockState(pos) != state && level.setBlockAndUpdate(pos, state)
+						&& state.is(Blocks.SNOW_BLOCK)) SnowpackData.get(level).track(pos.asLong());
 			}
 		}
 

@@ -1,6 +1,7 @@
 package dev.terraflux.fabric.mixin;
 
 import dev.terraflux.fabric.LocalClimate;
+import dev.terraflux.fabric.block.ClimateBlocks;
 import dev.terraflux.fabric.layers.RoofPhysics;
 import dev.terraflux.fabric.layers.SnowColumns;
 import net.minecraft.core.BlockPos;
@@ -31,11 +32,16 @@ abstract class SnowLayerMixin {
 		SnowColumns.vapor(level, pos);
 	}
 
-	// Upright stairs and bottom slabs lack the full top face vanilla snow normally requires.
+	// Extend vanilla support to upright stairs. Snow above a bottom slab would float half a block.
 	@Inject(method = "canSurvive", at = @At("RETURN"), cancellable = true)
 	private void terraflux$roofSnow(BlockState state, LevelReader view, BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
+		BlockState support = view.getBlockState(pos.below());
+		if (ClimateBlocks.isSeasonalIce(support)) {
+			cir.setReturnValue(false);
+			return;
+		}
 		if (!cir.getReturnValueZ() && state.is(Blocks.SNOW) && view instanceof Level level
-				&& level.dimension() == Level.OVERWORLD && RoofPhysics.supportsSnow(view.getBlockState(pos.below()))) {
+				&& level.dimension() == Level.OVERWORLD && RoofPhysics.supportsSnow(support)) {
 			cir.setReturnValue(true);
 		}
 	}

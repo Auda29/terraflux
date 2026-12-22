@@ -19,7 +19,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing verified GitHub release tag (e.g. v0.1.0-alpha.1)
+        description: Existing verified GitHub release tag (e.g. v0.1.0-alpha.3)
         type: string
         required: true
       publish:
@@ -34,28 +34,75 @@ concurrency:
   group: platform-publication-${{ inputs.tag }}
   cancel-in-progress: false
 
+env:
+  TAG: ${{ inputs.tag }}
+  PUBLISH_ENABLED: ${{ inputs.publish }}
+  MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
+  CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
+
 jobs:
   plan:
     runs-on: ubuntu-latest
     steps:
+      - name: Validate release tag
+        run: |
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "Invalid release tag" >&2
+            exit 1
+          fi
       - uses: actions/checkout@v4
-      - name: Download and SHA-256 verify existing GitHub release assets
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+      - name: Download and verify the exact GitHub release JAR
+        id: meta
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.tag }}
+        shell: bash
         run: |
+          set -euo pipefail
+          VERSION="${TAG#v}"
+          MC_VER=$(sed -n 's/^minecraft_version=//p' gradle.properties)
+          if [[ ! "$MC_VER" =~ ^[0-9]+(\.[0-9]+)+$ ]]; then
+            echo "Invalid minecraft_version in gradle.properties" >&2
+            exit 1
+          fi
+          EXPECTED_JAR="terraflux-${VERSION}+mc${MC_VER}.jar"
           mkdir -p dist/platform-release
-          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.jar' --pattern 'SHA256SUMS.txt' --dir dist/platform-release
-          (cd dist/platform-release && sha256sum -c SHA256SUMS.txt)
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$EXPECTED_JAR" \
+            --pattern 'SHA256SUMS.txt' --dir dist/platform-release
+          (
+            cd dist/platform-release
+            mapfile -t checksums < SHA256SUMS.txt
+            if [[ ${#checksums[@]} -ne 1 || ! ${checksums[0]} =~ ^[0-9a-fA-F]{64}"  ${EXPECTED_JAR}"$ ]]; then
+              echo "Expected exactly one SHA-256 entry for $EXPECTED_JAR" >&2
+              exit 1
+            fi
+            sha256sum -c SHA256SUMS.txt
+          )
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body > dist/platform-notes.md
+          CHANNEL="release"
+          if [[ "$VERSION" == *alpha* ]]; then
+            CHANNEL="alpha"
+          elif [[ "$VERSION" == *beta* ]]; then
+            CHANNEL="beta"
+          fi
+          {
+            echo "version=${VERSION}"
+            echo "channel=${CHANNEL}"
+            echo "jar_file=${EXPECTED_JAR}"
+            echo "mc_version=${MC_VER}"
+          } >> "$GITHUB_OUTPUT"
+      - name: Summarize publication plan
+        env:
+          JAR_FILE: ${{ steps.meta.outputs.jar_file }}
+        run: |
           {
             echo "### Platform publication plan for \`${TAG}\`"
             echo ""
-            echo "- Verified release files:"
-            ls -1 dist/platform-release/*.jar | sed 's|^|  - `|;s|$|`|'
-            echo "- Publish enabled: \`${{ inputs.publish }}\`"
-            echo "- Modrinth project ID configured: \`$([[ -n '${{ vars.MODRINTH_PROJECT_ID }}' ]] && echo yes || echo no)\`"
-            echo "- CurseForge project ID configured: \`$([[ -n '${{ vars.CURSEFORGE_PROJECT_ID }}' ]] && echo yes || echo no)\`"
+            echo "- Verified release file: \`${JAR_FILE}\`"
+            echo "- Publish enabled: \`${PUBLISH_ENABLED}\`"
+            echo "- Modrinth project ID configured: \`$([[ -n "$MODRINTH_PROJECT_ID" ]] && echo yes || echo no)\`"
+            echo "- CurseForge project ID configured: \`$([[ -n "$CURSEFORGE_PROJECT_ID" ]] && echo yes || echo no)\`"
           } >> "$GITHUB_STEP_SUMMARY"
 
   upload:
@@ -64,42 +111,67 @@ jobs:
     if: inputs.publish == true
     runs-on: ubuntu-latest
     steps:
+      - name: Validate release tag
+        run: |
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "Invalid release tag" >&2
+            exit 1
+          fi
       - uses: actions/checkout@v4
-      - name: Download and verify GitHub release assets
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+      - name: Download and verify the exact GitHub release JAR
+        id: meta
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.tag }}
+        shell: bash
         run: |
+          set -euo pipefail
+          VERSION="${TAG#v}"
+          MC_VER=$(sed -n 's/^minecraft_version=//p' gradle.properties)
+          if [[ ! "$MC_VER" =~ ^[0-9]+(\.[0-9]+)+$ ]]; then
+            echo "Invalid minecraft_version in gradle.properties" >&2
+            exit 1
+          fi
+          EXPECTED_JAR="terraflux-${VERSION}+mc${MC_VER}.jar"
           mkdir -p dist/platform-release
-          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.jar' --pattern 'SHA256SUMS.txt' --dir dist/platform-release
-          (cd dist/platform-release && sha256sum -c SHA256SUMS.txt)
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$EXPECTED_JAR" \
+            --pattern 'SHA256SUMS.txt' --dir dist/platform-release
+          (
+            cd dist/platform-release
+            mapfile -t checksums < SHA256SUMS.txt
+            if [[ ${#checksums[@]} -ne 1 || ! ${checksums[0]} =~ ^[0-9a-fA-F]{64}"  ${EXPECTED_JAR}"$ ]]; then
+              echo "Expected exactly one SHA-256 entry for $EXPECTED_JAR" >&2
+              exit 1
+            fi
+            sha256sum -c SHA256SUMS.txt
+          )
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body > dist/platform-notes.md
-      - name: Derive release channel
-        id: meta
-        run: |
-          VERSION="${{ inputs.tag }}"
-          VERSION="${VERSION#v}"
           CHANNEL="release"
           if [[ "$VERSION" == *alpha* ]]; then
             CHANNEL="alpha"
           elif [[ "$VERSION" == *beta* ]]; then
             CHANNEL="beta"
           fi
-          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
-          echo "channel=${CHANNEL}" >> "$GITHUB_OUTPUT"
+          {
+            echo "version=${VERSION}"
+            echo "channel=${CHANNEL}"
+            echo "jar_file=${EXPECTED_JAR}"
+            echo "mc_version=${MC_VER}"
+          } >> "$GITHUB_OUTPUT"
       - name: Publish verified JAR to Modrinth and CurseForge
-        uses: Kir-Antipov/mc-publish@v3.3
+        uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3
         with:
-          files: dist/platform-release/terraflux-*+mc1.21.1.jar
+          files: dist/platform-release/${{ steps.meta.outputs.jar_file }}
           version: ${{ steps.meta.outputs.version }}
           version-type: ${{ steps.meta.outputs.channel }}
-          name: TerraFlux ${{ steps.meta.outputs.version }} (Fabric 1.21.1)
+          name: TerraFlux ${{ steps.meta.outputs.version }} (Fabric ${{ steps.meta.outputs.mc_version }})
           changelog-file: dist/platform-notes.md
           loaders: fabric
-          game-versions: 1.21.1
+          game-versions: ${{ steps.meta.outputs.mc_version }}
           dependencies: |
             fabric-api(required)
-          modrinth-id: ${{ vars.MODRINTH_PROJECT_ID }}
+          modrinth-id: ${{ env.MODRINTH_PROJECT_ID }}
           modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
-          curseforge-id: ${{ vars.CURSEFORGE_PROJECT_ID }}
+          curseforge-id: ${{ env.CURSEFORGE_PROJECT_ID }}
           curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}

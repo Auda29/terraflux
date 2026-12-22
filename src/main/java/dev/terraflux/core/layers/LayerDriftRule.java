@@ -19,6 +19,10 @@ public final class LayerDriftRule {
 		return !blocked && roll < wind.speed();
 	}
 
+	public static boolean driftSnow(WindState wind, int layers, boolean roof, double roll) {
+		return !roof && layers > 5 && wind.speed() >= 0.5 && roll < 0.18 * wind.speed();
+	}
+
 	public static boolean cushionsFall(int columnLayers) {
 		return columnLayers >= 6;
 	}

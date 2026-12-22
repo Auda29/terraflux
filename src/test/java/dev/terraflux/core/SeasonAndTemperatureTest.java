@@ -10,6 +10,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SeasonAndTemperatureTest {
+	@Test
+	void acceptsGermanSeasonNamesAndAsciiSpring() {
+		assertEquals(Season.SPRING, Season.byName("fruehling").orElseThrow());
+		assertEquals(Season.SPRING, Season.byName("Frühling").orElseThrow());
+		assertEquals(Season.SUMMER, Season.byName("sommer").orElseThrow());
+		assertEquals(Season.AUTUMN, Season.byName("herbst").orElseThrow());
+	}
 
 	@Test
 	void calendarCyclesCleanlyThroughAllFourSeasons() {
@@ -51,5 +58,24 @@ class SeasonAndTemperatureTest {
 
 		assertTrue(mountain.total() < valley.total(), "Mountain must be colder than valley");
 		assertTrue(TemperatureModel.isAutumnFoliageZone(mountain.total()), "Mountain peak should enter autumn first");
+	}
+
+	@Test
+	void commandBoundariesMatchNaturalLowlandThawHeatAndFrost() {
+		var config = new TerraFluxConfig();
+		for (double base : new double[]{0.7, 0.8}) {
+			double spring = TemperatureModel.evaluate(base, 0, 63, 63, true, 0, config).total();
+			assertTrue(spring > 0.15);
+			assertTrue(TemperatureModel.evaluate(base, 0, 110, 63, false, 0, config).total() < 0.15);
+			assertTrue(TemperatureModel.evaluate(base, 0.25, 63, 63, false, 0, config).total() > 0.95);
+			assertTrue(TemperatureModel.evaluate(base, 0.75, 63, 63, false, 0, config).total() < 0.15);
+		}
+		double previous = TemperatureModel.seasonalWave(0, 1);
+		for (int i = 1; i <= 1000; i++) {
+			double value = TemperatureModel.seasonalWave(i / 1000.0, 1);
+			assertTrue(i <= 375 || i > 875 ? value > previous : value < previous);
+			assertTrue(Math.abs(value - previous) < 0.04);
+			previous = value;
+		}
 	}
 }

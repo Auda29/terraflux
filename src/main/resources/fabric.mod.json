@@ -8,6 +8,12 @@
 		"TerraFlux Team"
 	],
 	"license": "MIT",
+	"icon": "assets/terraflux/icon.png",
+	"contact": {
+		"homepage": "https://auda29.github.io/terraflux/",
+		"sources": "https://github.com/Auda29/terraflux",
+		"issues": "https://github.com/Auda29/terraflux/issues"
+	},
 	"environment": "*",
 	"entrypoints": {
 		"main": [

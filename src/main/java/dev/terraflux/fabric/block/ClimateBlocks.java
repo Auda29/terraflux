@@ -6,16 +6,22 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.IceBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
 
 public final class ClimateBlocks {
 	public static final ThinIceBlock THIN_ICE = new ThinIceBlock();
-	public static final Block THICK_ICE = new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.PACKED_ICE)
+	public static final Block THICK_ICE = new IceBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.PACKED_ICE)
 			.friction(0.989F).noLootTable());
 	public static final MeltwaterBlock MELTWATER = new MeltwaterBlock();
 	public static final CharredGroundBlock CHARRED_GROUND = new CharredGroundBlock();
 
 	private ClimateBlocks() {}
+
+	public static boolean isSeasonalIce(BlockState state) {
+		return state.is(THIN_ICE) || state.is(THICK_ICE);
+	}
 
 	public static void register() {
 		register("thin_ice", THIN_ICE);

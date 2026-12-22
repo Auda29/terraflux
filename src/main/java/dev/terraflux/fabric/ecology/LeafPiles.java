@@ -24,6 +24,7 @@ final class LeafPiles {
 			BlockPos pos = leaf.below(depth);
 			BlockState state = level.getBlockState(pos);
 			if (state.isAir() || state.is(BlockTags.LEAVES)) continue;
+			if (state.is(Blocks.SNOW) || state.is(Blocks.SNOW_BLOCK)) return;
 			addLayer(level, state.is(INSTANCE) ? pos : pos.above());
 			return;
 		}
@@ -63,6 +64,8 @@ final class LeafPiles {
 				if (layers == LeafPileBlock.MAX_HEIGHT) continue;
 				return level.setBlockAndUpdate(target, state.setValue(LAYERS, layers + 1));
 			}
+			BlockState support = level.getBlockState(target.below());
+			if (support.is(Blocks.SNOW) || support.is(Blocks.SNOW_BLOCK)) return false;
 			BlockState fresh = INSTANCE.defaultBlockState();
 			return state.isAir() && fresh.canSurvive(level, target) && level.setBlockAndUpdate(target, fresh);
 		}

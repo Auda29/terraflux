@@ -1,19 +1,19 @@
 # Installation and dependencies
 
-## Requirements (0.1.0-alpha.1)
+## Requirements (0.1.0-alpha.3)
 
 | Target | Required versions |
 |---|---|
 | Minecraft | Java Edition `1.21.1` |
 | Java | Java `21+` |
-| Mod Loader | Fabric Loader `>= 0.16.0` (tested with `0.20.1`) |
-| Required Dependency | **Fabric API** for `1.21.1` (tested with `0.116.19+1.21.1`) |
+| Mod Loader | Fabric Loader `>= 0.16.0` (build uses `0.20.1`) |
+| Required Dependency | **Fabric API** for `1.21.1` (build uses `0.116.19+1.21.1`) |
 
 ## Singleplayer & Multiplayer
 
 1. Install **Fabric Loader** for Minecraft `1.21.1`.
-2. Download **Fabric API** (`1.21.1`) and `terraflux-0.1.0-alpha.1+mc1.21.1.jar`.
-3. Optionally verify the SHA-256 hash against the release's `SHA256SUMS.txt`:
+2. Download **Fabric API** (`1.21.1`) and [`terraflux-0.1.0-alpha.3+mc1.21.1.jar`](https://github.com/Auda29/terraflux/releases/tag/v0.1.0-alpha.3).
+3. Save `SHA256SUMS.txt` from the same release beside the JAR. Run the following in that directory to verify it.
    ```bash
    sha256sum -c SHA256SUMS.txt
    ```

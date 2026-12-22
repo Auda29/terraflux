@@ -32,7 +32,7 @@ public final class LeafPileBlock extends SnowLayerBlock {
 	private LeafPileBlock() {
 		// No random ticks, so the snow light-melting behavior never runs.
 		super(Properties.of().mapColor(MapColor.COLOR_ORANGE).sound(SoundType.GRASS)
-				.strength(0.1F).noOcclusion().noLootTable().pushReaction(PushReaction.DESTROY));
+				.strength(0.1F).noLootTable().pushReaction(PushReaction.DESTROY));
 	}
 
 	public static void register() {
@@ -42,6 +42,9 @@ public final class LeafPileBlock extends SnowLayerBlock {
 
 	public static boolean decompose(ServerLevel level, BlockPos pos, BlockState state, double temp, double year,
 									boolean catchUp) {
+		// Defer decay until thaw has removed any supported snow or upper pile.
+		BlockState above = level.getBlockState(pos.above());
+		if (above.is(INSTANCE) || above.is(Blocks.SNOW) || above.is(Blocks.SNOW_BLOCK)) return false;
 		double chance = LeafCycleModel.decayChance(temp, year, level.isRaining());
 		if (chance == 0 || !catchUp && level.random.nextDouble() >= chance) return false;
 		int layers = state.getValue(LAYERS);

@@ -39,4 +39,17 @@ class DormantFoliageDataTest {
 		assertEquals(0, restored.count(key));
 		assertEquals(1, restored.count(ChunkPos.asLong(anchor)));
 	}
+
+	@Test
+	void oldestLeafIsEvictedIndependentlyOfRegrowthRotation() {
+		var data = new DormantFoliageData();
+		var oak = ResourceLocation.withDefaultNamespace("oak_leaves");
+		for (int i = 0; i < 262144; i++) data.store(new DormantFoliageData.Leaf(i, oak, 0));
+		assertTrue(data.full());
+		assertEquals(0, data.next(0).pos());
+		data.store(new DormantFoliageData.Leaf(262144, oak, 0));
+		data.remove(0, 0);
+		assertTrue(data.full());
+		assertEquals(1, data.next(0).pos());
+	}
 }

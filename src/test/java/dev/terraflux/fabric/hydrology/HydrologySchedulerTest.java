@@ -3,7 +3,10 @@ package dev.terraflux.fabric.hydrology;
 import net.minecraft.core.BlockPos;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import java.util.HashSet;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 class HydrologySchedulerTest {
 	@Test
@@ -24,5 +27,14 @@ class HydrologySchedulerTest {
 		assertEquals(32768, queue.size());
 		queue.reset();
 		assertEquals(0, queue.size());
+	}
+
+	@Test
+	void aRiverRequiresFourConnectedSurfaceSources() {
+		BlockPos start = BlockPos.ZERO;
+		var sources = new HashSet<>(List.of(start, start.east(), start.below(), start.east(3)));
+		assertFalse(HydrologyScheduler.connectedWater(start, sources::contains));
+		sources.add(start.east(2));
+		assertTrue(HydrologyScheduler.connectedWater(start, sources::contains));
 	}
 }

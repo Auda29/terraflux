@@ -1,7 +1,10 @@
 {
 	"variants": {
-		"": {
-			"model": "terraflux:block/charred_ground"
-		}
+		"": [
+			{"model": "terraflux:block/charred_ground", "y": 0},
+			{"model": "terraflux:block/charred_ground", "y": 90},
+			{"model": "terraflux:block/charred_ground", "y": 180},
+			{"model": "terraflux:block/charred_ground", "y": 270}
+		]
 	}
 }

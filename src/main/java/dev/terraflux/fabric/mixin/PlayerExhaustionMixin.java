@@ -16,7 +16,7 @@ abstract class PlayerExhaustionMixin {
 	private float terraflux$blizzardExhaustion(float amount) {
 		if ((Object) this instanceof ServerPlayer player) {
 			TerraFluxConfig config = TerraFluxConfigManager.get();
-			if (WinterSimulation.exposed(player, config)) return (float) (amount * config.blizzardHungerMultiplier);
+			if (player.canFreeze() && WinterSimulation.exposed(player, config)) return (float) (amount * config.blizzardHungerMultiplier);
 		}
 		return amount;
 	}

@@ -2,11 +2,22 @@ package dev.terraflux.core.hydrology;
 
 import dev.terraflux.core.season.TemperatureModel;
 
+import java.util.function.IntPredicate;
+
 public final class HydrologyRule {
 	private HydrologyRule() {}
 
 	public static boolean collects(int solidSides, boolean riverBank, int meltedLayers) {
-		return solidSides >= 2 || riverBank || meltedLayers >= 8;
+		return meltedLayers > 0 && (solidSides == 4 || riverBank);
+	}
+
+	/** Charge only successful placements. Carry any balance into the next batch. */
+	public static int deposit(int layers, int cost, IntPredicate place) {
+		int remaining = layers;
+		for (int height = 0; height < 2 && remaining >= cost && place.test(height); height++) {
+			remaining -= cost;
+		}
+		return remaining;
 	}
 
 	/** Per sample. A surface with four source neighbors lasts 25 times as long as a puddle. */

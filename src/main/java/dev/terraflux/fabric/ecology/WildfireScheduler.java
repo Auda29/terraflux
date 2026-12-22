@@ -16,6 +16,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 
 import java.util.LinkedHashMap;
 
@@ -34,12 +35,25 @@ public final class WildfireScheduler {
 		if (enabled(level) && pending.size() < 4096) pending.putIfAbsent(pos.immutable(), level.getGameTime() + 8);
 	}
 
-	/** Also protect targets of vanilla flame jumps and direct fuel consumption. */
+	private static boolean rainedOn(ServerLevel level, BlockPos pos) {
+		return level.isRaining() && level.getBiome(pos).value().hasPrecipitation()
+				&& level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ()) <= pos.getY();
+	}
+
 	public static boolean protectedBank(ServerLevel level, BlockPos pos) {
+		return protectedTarget(level, pos, false);
+	}
+
+	public static boolean protectedFromSpread(ServerLevel level, BlockPos pos) {
+		return protectedTarget(level, pos, true);
+	}
+
+	private static boolean protectedTarget(ServerLevel level, BlockPos pos, boolean spread) {
 		if (!enabled(level)) return false;
 		var config = TerraFluxConfigManager.get();
 		if (TerraFluxWorldData.get(level).getSeasonSnapshot(level, config).season() != Season.SUMMER) return false;
-		return !LocalClimate.loaded(level, pos) || Moisture.nearby(level, pos, config.waterMoistureRadius);
+		return !LocalClimate.loaded(level, pos) || spread && rainedOn(level, pos.above())
+				|| Moisture.protectedColumn(level, pos, config.waterMoistureRadius);
 	}
 
 	public void lightning(ServerLevel level, BlockPos pos) {
@@ -64,6 +78,11 @@ public final class WildfireScheduler {
 			BlockPos pos = pending.pollFirstEntry().getKey();
 			if (!LocalClimate.loaded(level, pos) || !level.getBlockState(pos).is(Blocks.FIRE)) continue;
 			BlockPos ground = pos.below();
+			if (rainedOn(level, pos)) {
+				BlockState support = level.getBlockState(ground);
+				if (!support.is(level.dimensionType().infiniburn())) level.removeBlock(pos, false);
+				continue;
+			}
 			if (!dry(level, ground, year, config)) continue;
 			if (soil(level.getBlockState(ground))) level.setBlockAndUpdate(ground, ClimateBlocks.CHARRED_GROUND.defaultBlockState());
 			for (Direction direction : Direction.Plane.HORIZONTAL) {
@@ -80,7 +99,7 @@ public final class WildfireScheduler {
 	private static boolean dry(ServerLevel level, BlockPos ground, double year, TerraFluxConfig config) {
 		// Fire's own light must not create drought where grass is still green.
 		return FireWindRule.canIgnite(year, LocalClimate.ambient(level, ground, year, config),
-				Moisture.nearby(level, ground, config.waterMoistureRadius));
+				Moisture.protectedColumn(level, ground, config.waterMoistureRadius));
 	}
 
 	private static boolean soil(BlockState state) {
@@ -103,7 +122,7 @@ public final class WildfireScheduler {
 			BlockState below = level.getBlockState(pos.below());
 			if (!target.isAir() || !(soil(below) || fuel(below))) return;
 		}
-		if (!dry(level, pos.below(), year, config)) return;
+		if (rainedOn(level, pos) || !dry(level, pos.below(), year, config)) return;
 		BlockState fire = BaseFireBlock.getState(level, pos);
 		if (fire.canSurvive(level, pos)) level.setBlockAndUpdate(pos, fire);
 	}

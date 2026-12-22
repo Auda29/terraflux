@@ -22,12 +22,12 @@ public final class LeafCycleModel {
 	}
 
 	public static boolean shouldShed(double temperature, double yearProgress) {
-		return cooling(yearProgress) && temperature < SHED_BELOW;
+		return Season.normalizeProgress(yearProgress) >= 0.60 && temperature < SHED_BELOW;
 	}
 
 	public static boolean shouldRegrow(double temperature, double yearProgress) {
-		// Temperature orders spring regrowth. Even cold peaks recover by summer.
+		// Temperature orders spring regrowth. Even cold peaks recover in the final days of spring.
 		return !cooling(yearProgress) && (temperature > REGROW_ABOVE
-				|| Season.normalizeProgress(yearProgress) >= Season.SUMMER.startProgress());
+				|| Season.normalizeProgress(yearProgress) >= 0.22);
 	}
 }

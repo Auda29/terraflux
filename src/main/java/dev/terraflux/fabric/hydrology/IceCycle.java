@@ -49,9 +49,10 @@ public final class IceCycle {
 		pool.add(start);
 		for (int i = 0; i < pool.size(); i++) {
 			BlockPos pos = pool.get(i);
+			BlockPos below = pos.below();
 			if (!LocalClimate.loaded(level, pos) || MeltwaterData.get(level).contains(pos.asLong())
 					|| !level.isEmptyBlock(pos.above()) || !level.canSeeSky(pos.above())
-					|| !level.getFluidState(pos.below()).isEmpty() || !level.getBlockState(pos.below()).isSolid()) return;
+					|| !level.getFluidState(below).isEmpty() || !level.getBlockState(below).isFaceSturdy(level, below, Direction.UP)) return;
 			for (Direction direction : Direction.Plane.HORIZONTAL) {
 				BlockPos next = pos.relative(direction);
 				if (pool.contains(next)) continue;

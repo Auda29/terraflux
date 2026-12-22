@@ -1,10 +1,12 @@
 package dev.terraflux.fabric.block;
 
+import dev.terraflux.core.layers.IceLoadRule;
 import dev.terraflux.core.season.TemperatureModel;
 import dev.terraflux.fabric.LocalClimate;
 import dev.terraflux.fabric.config.TerraFluxConfigManager;
 import dev.terraflux.fabric.data.TerraFluxWorldData;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -12,10 +14,11 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.HalfTransparentBlock;
+import net.minecraft.world.level.block.IceBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -24,7 +27,7 @@ import net.minecraft.world.level.material.MapColor;
 
 import java.util.LinkedHashMap;
 
-public final class ThinIceBlock extends HalfTransparentBlock {
+public final class ThinIceBlock extends IceBlock {
 	public static final IntegerProperty CRACKS = IntegerProperty.create("cracks", 0, 2);
 
 	private final LinkedHashMap<BlockPos, Long> footfalls = new LinkedHashMap<>();
@@ -34,12 +37,27 @@ public final class ThinIceBlock extends HalfTransparentBlock {
 	}
 
 	@Override
+	protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState previous, boolean moving) {
+		super.onPlace(state, level, pos, previous, moving);
+		if (level instanceof ServerLevel server && level.dimension() == Level.OVERWORLD && !previous.is(this)) {
+			footfalls.remove(pos);
+			server.scheduleTick(pos, this, 1200);
+		}
+	}
+
+	@Override
 	protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-		if (level.dimension() != Level.OVERWORLD || !LocalClimate.loaded(level, pos)) return;
+		if (level.dimension() != Level.OVERWORLD) return;
+		if (!LocalClimate.loaded(level, pos)) {
+			level.scheduleTick(pos, this, 200);
+			return;
+		}
 		var config = TerraFluxConfigManager.get();
 		double year = TerraFluxWorldData.get(level).getSeasonSnapshot(level, config).yearProgress();
 		if (TemperatureModel.isFreezing(LocalClimate.temperature(level, pos.above(), year, config))) {
 			level.setBlockAndUpdate(pos, ClimateBlocks.THICK_ICE.defaultBlockState());
+		} else {
+			level.setBlockAndUpdate(pos, Blocks.WATER.defaultBlockState());
 		}
 	}
 
@@ -50,29 +68,37 @@ public final class ThinIceBlock extends HalfTransparentBlock {
 	}
 
 	@Override
+	protected boolean skipRendering(BlockState state, BlockState neighbor, Direction side) {
+		return neighbor.is(Blocks.ICE) || neighbor.is(ClimateBlocks.THICK_ICE) || super.skipRendering(state, neighbor, side);
+	}
+
+	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 		builder.add(CRACKS);
 	}
 
 	@Override
 	public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
-		if (entity.isSprinting() && !entity.isSteppingCarefully()) crack(level, pos, state);
+		crack(level, pos, state, entity, 0);
 	}
 
 	@Override
 	public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, float distance) {
 		super.fallOn(level, state, pos, entity, distance);
-		if (distance > 1.5F) crack(level, pos, state);
+		crack(level, pos, state, entity, distance);
 	}
 
-	private void crack(Level level, BlockPos pos, BlockState state) {
+	private void crack(Level level, BlockPos pos, BlockState state, Entity entity, float fall) {
 		if (!(level instanceof ServerLevel server) || !LocalClimate.loaded(server, pos)
-				|| level.getBlockState(pos) != state || server.getGameTime() < footfalls.getOrDefault(pos, 0L)) return;
+				|| !(entity instanceof LivingEntity) || level.getBlockState(pos) != state) return;
+		int cracks = state.getValue(CRACKS);
+		int next = IceLoadRule.cracks(cracks, entity.isSteppingCarefully(), entity.isSprinting(), fall,
+				server.getGameTime() < footfalls.getOrDefault(pos, 0L));
+		if (next == cracks) return;
 		// stepOn fires every movement tick. Debounce one footfall, including a sprint landing.
 		footfalls.putLast(pos.immutable(), server.getGameTime() + 6);
 		if (footfalls.size() > 1024) footfalls.pollFirstEntry();
-		int cracks = state.getValue(CRACKS);
-		server.setBlockAndUpdate(pos, cracks == 2 ? Blocks.WATER.defaultBlockState() : state.cycle(CRACKS));
+		server.setBlockAndUpdate(pos, next >= 3 ? Blocks.WATER.defaultBlockState() : state.setValue(CRACKS, next));
 		server.playSound(null, pos, SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 0.6F, 1.4F - cracks * 0.2F);
 		server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), pos.getX() + 0.5,
 				pos.getY() + 1, pos.getZ() + 0.5, 10, 0.3, 0.1, 0.3, 0.08);

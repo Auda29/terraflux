@@ -3,6 +3,7 @@ package dev.terraflux.fabric.data;
 import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
+import it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -14,7 +15,7 @@ import net.minecraft.world.level.saveddata.SavedData;
 import java.util.HashMap;
 import java.util.Map;
 
-/** One overworld index. At capacity, leave new foliage intact. */
+/** One overworld index. Keep insertion order independent of the per-chunk regrowth cursors. */
 public final class DormantFoliageData extends SavedData {
 	private static final int MAX_LEAVES = 262_144;
 	private static final Factory<DormantFoliageData> FACTORY =
@@ -24,14 +25,14 @@ public final class DormantFoliageData extends SavedData {
 	}
 
 	private final Long2ObjectOpenHashMap<Long2ObjectLinkedOpenHashMap<Leaf>> chunks = new Long2ObjectOpenHashMap<>();
-	private int size;
+	private final LongLinkedOpenHashSet order = new LongLinkedOpenHashSet();
 
 	public static DormantFoliageData get(ServerLevel overworld) {
 		return overworld.getDataStorage().computeIfAbsent(FACTORY, "terraflux_dormant_foliage");
 	}
 
 	public boolean full() {
-		return size >= MAX_LEAVES;
+		return order.size() >= MAX_LEAVES;
 	}
 
 	public int count(long chunk) {
@@ -40,10 +41,14 @@ public final class DormantFoliageData extends SavedData {
 	}
 
 	public void store(Leaf leaf) {
-		if (full()) return;
 		long chunk = ChunkPos.asLong(BlockPos.of(leaf.pos()));
 		var leaves = chunks.computeIfAbsent(chunk, key -> new Long2ObjectLinkedOpenHashMap<>(4));
-		if (leaves.put(leaf.pos(), leaf) == null) size++;
+		leaves.put(leaf.pos(), leaf);
+		order.add(leaf.pos());
+		if (order.size() > MAX_LEAVES) {
+			long oldest = order.firstLong();
+			remove(ChunkPos.asLong(BlockPos.of(oldest)), oldest);
+		}
 		setDirty();
 	}
 
@@ -57,7 +62,7 @@ public final class DormantFoliageData extends SavedData {
 		var leaves = chunks.get(chunk);
 		if (leaves == null || leaves.remove(pos) == null) return;
 		if (leaves.isEmpty()) chunks.remove(chunk);
-		size--;
+		order.remove(pos);
 		setDirty();
 	}
 
@@ -75,6 +80,7 @@ public final class DormantFoliageData extends SavedData {
 		CompoundTag species = new CompoundTag();
 		groups.forEach((id, pairs) -> species.putLongArray(id.toString(), pairs.toLongArray()));
 		tag.put("species", species);
+		tag.putLongArray("order", order.toLongArray());
 		return tag;
 	}
 
@@ -85,9 +91,12 @@ public final class DormantFoliageData extends SavedData {
 			ResourceLocation id = ResourceLocation.tryParse(key);
 			if (id == null) continue;
 			long[] pairs = species.getLongArray(key);
-			for (int i = 0; i + 1 < pairs.length && !data.full(); i += 2) {
+			for (int i = 0; i + 1 < pairs.length; i += 2) {
 				data.store(new Leaf(pairs[i], id, pairs[i + 1]));
 			}
+		}
+		for (long pos : tag.getLongArray("order")) {
+			if (data.order.contains(pos)) data.order.addAndMoveToLast(pos);
 		}
 		data.setDirty(false);
 		return data;

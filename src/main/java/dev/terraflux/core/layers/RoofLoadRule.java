@@ -6,6 +6,11 @@ public final class RoofLoadRule {
 	private RoofLoadRule() {
 	}
 
+	/** A hole can open beside a roof tile without turning it into a one-wide walkway. */
+	public static boolean interior(boolean airBelow, boolean northSouth, boolean eastWest) {
+		return airBelow && northSouth && eastWest;
+	}
+
 	public static State classify(boolean roofCollapseEnabled, boolean isCollapsibleWood,
 								 boolean isUnsupportedInterior, int snowLayers, int flatRoofBreakLayers) {
 		if (!roofCollapseEnabled || !isCollapsibleWood || !isUnsupportedInterior || snowLayers <= 0) {

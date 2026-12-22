@@ -2,6 +2,26 @@
 
 All notable changes to TerraFlux are documented in this file.
 
+## [0.1.0-alpha.3] - Unreleased
+
+- Calibrated seasons and improved snow accumulation, wooden roof checks,
+  downhill slab avalanches, player snow protection and thin ice breakage.
+  Refined tracked vanilla water pooling, river flooding and wildfire safeguards.
+- Smoothed foliage colors and blizzard fog, varied ground models and improved
+  moisture tinting, canopy thaw and snow placement.
+- Added strict, non-destructive config validation and bounded moisture checks.
+  Switched precipitation hooks to MixinExtras wrappers. Platform publishing
+  reads the requested tag and verifies the exact release JAR and checksum.
+- Localized commands in English and German. Added bare `/terraflux` status,
+  `/terraflux reload`, dimension notices and tracked snow and water counts.
+  Packaged the MIT license, icon and project links. Updated both website
+  languages, mobile navigation, installation instructions and player guide.
+
+### Verification
+
+The local build, remapping and 63 unit tests passed. Live gameplay, multiplayer
+and Sodium/Iris checks remain unrun. See the [release notes](docs/releases/0.1.0-alpha.3.md).
+
 ## [0.1.0-alpha.2] - 2026-12-21
 
 Visual & simulation polish pass based on the first in-game playtest screenshots.

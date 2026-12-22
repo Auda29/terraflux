@@ -8,9 +8,16 @@
   <meta name="theme-color" content="#111816"/>
   <meta property="og:title" content="TerraFlux · Every season leaves a mark"/>
   <meta property="og:description" content="Six coupled natural simulation systems for Minecraft Java 1.21.1 (Fabric): every season and every player choice leaves a mark on the Overworld."/>
+  <meta property="og:image" content="https://auda29.github.io/terraflux/assets/og-card.png"/>
+  <meta property="og:image:width" content="1200"/>
+  <meta property="og:image:height" content="630"/>
+  <meta name="twitter:card" content="summary_large_image"/>
+  <meta name="twitter:image" content="https://auda29.github.io/terraflux/assets/og-card.png"/>
   <meta property="og:type" content="website"/>
   <meta property="og:url" content="https://auda29.github.io/terraflux/en.html"/>
   <link rel="canonical" href="https://auda29.github.io/terraflux/en.html"/>
+  <link rel="icon" type="image/png" sizes="180x180" href="assets/favicon.png"/>
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/favicon.png"/>
   <link rel="icon" type="image/svg+xml" href="site-assets/favicon.svg"/>
   <link rel="stylesheet" href="site.css"/>
   <link rel="alternate" hreflang="de" href="https://auda29.github.io/terraflux/"/>
@@ -28,13 +35,13 @@
     </a>
     <div class="nav-links">
       <div class="language-switch" role="group" aria-label="Language">
-        <a href="index.html" hreflang="de" lang="de" data-language-link>DE</a>
+        <a href="./" hreflang="de" lang="de" data-language-link>DE</a>
         <a href="en.html" hreflang="en" lang="en" aria-current="page" data-language-link>EN</a>
       </div>
       <a href="#seasons">Seasons</a>
       <a class="optional" href="#cycle">The Cycle</a>
       <a class="optional" href="https://github.com/Auda29/terraflux">GitHub ↗</a>
-      <a class="nav-download" href="#download">Download ↓</a>
+      <a class="nav-download" href="https://github.com/Auda29/terraflux/releases/tag/v0.1.0-alpha.3">Download ↓</a>
     </div>
   </nav>
 </header>
@@ -46,21 +53,21 @@
       <h1 id="hero-title">Every season<br/>leaves a <em>mark</em>.</h1>
       <p>TerraFlux couples temperature, wind, layer physics, sunlight shadows, hydrology, and wildfires into one living Overworld with a strict Vanilla+ aesthetic.</p>
       <div class="actions">
-        <a class="button primary" href="#download">Download Alpha <span aria-hidden="true">↓</span></a>
+        <a class="button primary" href="https://github.com/Auda29/terraflux/releases/tag/v0.1.0-alpha.3">Download Alpha <span aria-hidden="true">↓</span></a>
         <a class="button" href="#seasons">Explore the 4 Seasons <span aria-hidden="true">↗</span></a>
       </div>
     </div>
     <div class="hero-foot">
       <div class="wrap">
         <span>EVERY SEASON LEAVES A MARK</span>
-        <span>0.1.0-alpha.2 · Minecraft 1.21.1 · Fabric</span>
+        <span>0.1.0-alpha.3 · Minecraft 1.21.1 · Fabric</span>
       </div>
     </div>
   </section>
 
   <div class="edition">
     <div class="wrap">
-      <span><strong>0.1.0-alpha.2</strong> · Initial Playable Alpha</span>
+      <span><strong>0.1.0-alpha.3</strong> · Test build</span>
       <span>Minecraft 1.21.1 / Fabric · Java 21+ · NeoForge &amp; newer versions planned</span>
     </div>
   </div>
@@ -85,7 +92,7 @@
           <li>Deciduous trees shift from green through gold to russet; evergreens stay green.</li>
           <li>Deciduous crowns shed into bare winter trunks while anchored logs remember their leaves.</li>
           <li>Wind blows fallen leaves into deep <code>leaf_pile</code> drifts behind walls.</li>
-          <li>Leaf piles of 6+ layers safely cushion roof jumps.</li>
+          <li>Leaf piles of six or more layers cushion falls.</li>
         </ul>
       </article>
 
@@ -94,12 +101,12 @@
           <h3>Winter &amp; Avalanches</h3>
           <span>02 / SNOW LOAD</span>
         </div>
-        <p>Nothing grows below freezing. Snow stacks up to 24 layers — turning steep mountainsides into a ticking hazard.</p>
+        <p>Frost pauses natural crop and sapling growth. Snow can build up to 24 layers on steep slopes.</p>
         <ul>
           <li>Unsupported wooden flat roofs creak at 6–7 layers and collapse at 8; steep stair roofs dump snow below.</li>
           <li>Blizzards bring dense fog, frost (leather armor protects), and 2× hunger drain when exposed.</li>
-          <li>Lakes freeze from the shore in: <code>thin_ice</code> cracks when sprinting, <code>thick_ice</code> creates boat highways.</li>
-          <li>Piles 2+ layers taller than a downhill neighbor cascade on a snowball throw — unless tree trunks stop them.</li>
+          <li>Sprinting breaks thin ice immediately. Both thin and thick ice stay clear of snow.</li>
+          <li>Snow can slide downhill on its own at 16 layers, or after a snowball hit at 4. Nearby trunks can stop a slide.</li>
         </ul>
       </article>
 
@@ -111,8 +118,8 @@
         <p>As the sun climbs, sunlit snow melts first — preserving crisp shadows behind every building and pillar.</p>
         <ul>
           <li>Angled 3D sunlight raycasting leaves snow intact inside shadows.</li>
-          <li>Melted layers turn into volumetric <code>meltwater</code> flowing downhill into basins.</li>
-          <li>Rivers swell over low banks and wash away un-diked crops; avalanche piles become ponds.</li>
+          <li>In enclosed basins, every four melted layers can form a real vanilla water source (<code>minecraft:water</code>).</li>
+          <li>Runoff can flood low riverbanks and wash away crops. TerraFlux tracks new sources and gradually removes legacy <code>terraflux:meltwater</code> blocks.</li>
           <li>Bare deciduous trees regrow their leaves from valleys up to peaks whenever their trunks remain.</li>
         </ul>
       </article>
@@ -124,10 +131,10 @@
         </div>
         <p>Heat evaporates shallow puddles and parches grass yellow — only watered margins stay green.</p>
         <ul>
-          <li>Shallow ponds dry up completely while deep avalanche ponds survive the summer.</li>
-          <li>Summer lightning sparks wind-driven wildfires that stop cleanly at water and moist banks.</li>
-          <li>Burned <code>charred_ground</code> sprouts native saplings and grows forests 3.5× faster.</li>
-          <li>By autumn a new forest stands — and the scorched earth recovers back to grass.</li>
+          <li>Shallow meltwater ponds evaporate faster than deep, broad ones.</li>
+          <li>Lightning can ignite dry grass. Wind drives the flames, while rain and moist banks limit their spread.</li>
+          <li>Saplings on <code>charred_ground</code> get 3.5× the normal chance to grow.</li>
+          <li>Grass can reclaim scorched ground. Rain helps it recover faster.</li>
         </ul>
       </article>
     </div>
@@ -157,7 +164,7 @@
         <article class="cycle-step">
           <span class="number">03</span>
           <h3>Meltwater forms a pond</h3>
-          <p>In spring, the deep avalanche pile melts last and pools into a protective moat around your home.</p>
+          <p>In spring, runoff from the deep avalanche pile can collect in an enclosed hollow near your home.</p>
         </article>
         <article class="cycle-step">
           <span class="number">04</span>
@@ -167,12 +174,12 @@
         <article class="cycle-step">
           <span class="number">05</span>
           <h3>Ash fuels regrowth</h3>
-          <p>On the dark burned ground, native saplings sprout automatically and grow 3.5× faster.</p>
+          <p>Native saplings can sprout on scorched soil if the biome and spacing allow.</p>
         </article>
         <article class="cycle-step">
           <span class="number">06</span>
-          <h3>Protected before winter</h3>
-          <p>Before the next snowstorm arrives, a fresh forest guards the mountainside once again.</p>
+          <h3>Trees shelter the slope</h3>
+          <p>Once trees mature, their trunks can slow the next slide.</p>
         </article>
       </div>
 
@@ -193,28 +200,28 @@
       <div class="section-head">
         <div>
           <span class="index">III / Download &amp; Start</span>
-          <h2 id="download-title">Try Alpha 0.1.0-alpha.2<br/>in Minecraft 1.21.1.</h2>
+          <h2 id="download-title">Try 0.1.0-alpha.3<br/>in Minecraft 1.21.1.</h2>
         </div>
-        <p>Built for Minecraft Java 1.21.1 (Fabric) with a strict Vanilla+ style and a Sodium-/Iris-friendly rendering pipeline.</p>
+        <p>For Minecraft Java 1.21.1 with Fabric. Follow the three installation steps below.</p>
       </div>
 
       <div class="download-layout">
         <div class="download-info">
-          <p>Download the verified player JAR from GitHub Releases and optionally verify it against the release's <code>SHA256SUMS.txt</code>.</p>
+          <p>Download the player JAR from GitHub Releases and optionally verify it against the release's <code>SHA256SUMS.txt</code>.</p>
           <div class="platform-links">
-            <a class="platform-link" href="https://github.com/Auda29/terraflux/releases/latest">GitHub Releases (latest Alpha) <span>↗</span></a>
+            <a class="platform-link" href="https://github.com/Auda29/terraflux/releases/tag/v0.1.0-alpha.3">GitHub Release v0.1.0-alpha.3 <span>↗</span></a>
             <a class="platform-link" href="https://github.com/Auda29/terraflux/blob/main/docs/players/PLAYER_GUIDE.md">Player Guide &amp; Commands <span>↗</span></a>
             <a class="platform-link" href="https://github.com/Auda29/terraflux/blob/main/docs/PLAN.md">Master Architecture Plan <span>↗</span></a>
             <a class="platform-link" href="https://github.com/Auda29/terraflux/issues/new/choose">Report a Bug (Issue Tracker) <span>↗</span></a>
           </div>
           <p class="alpha-note">
-            <strong>Alpha notice:</strong> Back up existing saves before testing. All 37 automated tests and remapped builds pass; shader and long-session playtesting continue in Phase 5. Modrinth and CurseForge releases follow after initial playtests.
+            <strong>Alpha notice:</strong> Back up existing saves before testing. Live gameplay and Sodium/Iris checks are still pending for this build.
           </p>
         </div>
 
         <div class="download-box">
           <h3>Fabric 1.21.1</h3>
-          <div class="version">v0.1.0-alpha.2 · Prerelease</div>
+          <div class="version">v0.1.0-alpha.3 · Prerelease</div>
           <dl class="requirement">
             <dt>Minecraft &amp; Java</dt>
             <dd>Minecraft Java 1.21.1 · Java 21+</dd>
@@ -223,8 +230,8 @@
             <dt>Multiplayer</dt>
             <dd>Install on both server and every client</dd>
           </dl>
-          <p class="file-name">terraflux-0.1.0-alpha.2+mc1.21.1.jar<br/>+ SHA256SUMS.txt</p>
-          <a class="button primary" href="https://github.com/Auda29/terraflux/releases/latest">Open GitHub Release <span aria-hidden="true">↗</span></a>
+          <p class="file-name">terraflux-0.1.0-alpha.3+mc1.21.1.jar<br/>+ SHA256SUMS.txt</p>
+          <a class="button primary" href="https://github.com/Auda29/terraflux/releases/tag/v0.1.0-alpha.3">Open GitHub Release <span aria-hidden="true">↗</span></a>
           <p class="small">Configuration generated on first launch at <code>config/terraflux.json</code>.</p>
         </div>
       </div>
@@ -243,7 +250,7 @@
         <article>
           <span>03</span>
           <h3>Explore &amp; test</h3>
-          <p>Use <code>/terraflux status</code>, <code>/terraflux inspect</code>, and <code>/terraflux season set winter</code> to explore every system.</p>
+          <p>Check conditions with <code>/terraflux</code> and nearby activity with <code>/terraflux inspect</code>. Operators with permission level 2 can run <code>/terraflux reload</code> after editing the config.</p>
         </article>
       </div>
     </div>
@@ -261,7 +268,7 @@
     <div class="faq">
       <details>
         <summary>Which roofs can collapse under winter snow?</summary>
-        <p>Only unsupported <strong>wooden</strong> flat roofs (planks and wooden slabs in <code>#terraflux:collapsible_roofs</code>) collapse in their unsupported center at 8 layers — creaking with warning particles at 6–7 layers. Steep stair roofs, stone/brick roofs, and supporting walls remain intact. Roof collapse can also be toggled in <code>config/terraflux.json</code>.</p>
+        <p>Unsupported flat wooden roofs (planks, top slabs and double slabs in <code>#terraflux:collapsible_roofs</code>) creak at 6–7 layers and can collapse at 8. Supports protect up to 3 blocks in the four cardinal directions. Set <code>roofCollapseEnabled</code> to <code>false</code> to disable collapse.</p>
       </details>
       <details>
         <summary>Will TerraFlux support NeoForge and newer Minecraft versions?</summary>
@@ -269,7 +276,7 @@
       </details>
       <details>
         <summary>Is TerraFlux compatible with Sodium, Lithium, and Iris?</summary>
-        <p>All client tinting uses a registered <code>ColorResolver</code> and thread-safe snapshots, and all simulation blocks rely on standard vanilla block models. Formal runtime playtesting with shader packs is part of Phase 5.</p>
+        <p>TerraFlux uses vanilla block models and Fabric color providers. In-game compatibility with Sodium, Lithium and Iris remains untested for this build.</p>
       </details>
       <details>
         <summary>Can I include TerraFlux in a modpack?</summary>
@@ -287,7 +294,7 @@
       <a href="https://github.com/Auda29/terraflux/releases">Releases</a>
       <a href="https://github.com/Auda29/terraflux/blob/main/CREDITS.md">Credits</a>
       <a href="https://github.com/Auda29/terraflux/blob/main/LICENSE">MIT License</a>
-      <a href="index.html" data-language-link>Deutsche Version</a>
+      <a href="./" hreflang="de" data-language-link>Deutsche Version</a>
     </div>
     <p class="footer-note">Inspired by the seasonal concept animation "I added seasons to Minecraft" (@mynekraft01). Independent open-source project, not affiliated with Mojang or Microsoft.</p>
   </div>

@@ -44,6 +44,7 @@ public final class TerraFluxClient implements ClientModInitializer {
 			registerGrass(Blocks.SHORT_GRASS);
 			registerGrass(Blocks.TALL_GRASS);
 			registerGrass(Blocks.FERN);
+			registerGrass(Blocks.LARGE_FERN);
 			for (Block block : BuiltInRegistries.BLOCK) {
 				if (block instanceof LeavesBlock) registerLeaves(block);
 			}
@@ -55,17 +56,19 @@ public final class TerraFluxClient implements ClientModInitializer {
 		ColorProviderRegistry.BLOCK.register((state, view, pos, tint) -> {
 			int base = original == null ? -1 : original.getColor(state, view, pos, tint);
 			if (view == null || pos == null || tint != 0) return base;
-			int height = block == Blocks.GRASS_BLOCK ? 0 : block == Blocks.TALL_GRASS
+			int height = block == Blocks.GRASS_BLOCK ? 0 : block instanceof DoublePlantBlock
 					&& state.getValue(DoublePlantBlock.HALF) == DoubleBlockHalf.UPPER ? 2 : 1;
 			return ClientClimateState.grassColor(base, view, pos.below(height));
 		}, block);
 	}
 
 	private static void registerLeaves(Block block) {
+		if (block == Blocks.AZALEA_LEAVES || block == Blocks.FLOWERING_AZALEA_LEAVES || block == Blocks.CHERRY_LEAVES) return;
 		BlockColor original = ColorProviderRegistry.BLOCK.get(block);
 		ColorProviderRegistry.BLOCK.register((state, view, pos, tint) -> {
 			int base = original == null ? -1 : original.getColor(state, view, pos, tint);
-			if (view == null || pos == null || tint != 0 || !FoliageTags.deciduous(state)) return base;
+			if (tint != 0 || !FoliageTags.deciduous(state)) return base;
+			if (view == null || pos == null) return ClientClimateState.fallbackFoliageColor(base);
 			return ClientClimateState.foliageColor(base, view, pos);
 		}, block);
 	}

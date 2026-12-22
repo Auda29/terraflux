@@ -25,4 +25,14 @@ class LayerDriftRuleTest {
 		assertTrue(LayerDriftRule.cushionsFall(6));
 		assertTrue(LayerDriftRule.cushionsFall(8 + 1));
 	}
+
+	@Test
+	void stormsCannotStripRoofsOrThinSlopeSnow() {
+		var gale = WindState.fromAngleAndSpeed(90, 1, false);
+		for (int depth = 1; depth <= 8; depth++) assertFalse(LayerDriftRule.driftSnow(gale, depth, true, 0));
+		assertFalse(LayerDriftRule.driftSnow(gale, 5, false, 0));
+		assertFalse(LayerDriftRule.driftSnow(gale, 6, false, 0.2));
+		assertTrue(LayerDriftRule.driftSnow(gale, 6, false, 0.1));
+		assertFalse(LayerDriftRule.driftSnow(WindState.fromAngleAndSpeed(90, 0.4, false), 8, false, 0));
+	}
 }

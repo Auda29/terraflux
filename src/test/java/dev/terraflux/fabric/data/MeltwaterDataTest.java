@@ -25,12 +25,13 @@ class MeltwaterDataTest {
 	}
 
 	@Test
-	void capacityRefusesNewSourcesWithoutOrphaningOldOnes() {
+	void capacityEvictsOldestEvenAfterSampling() {
 		var data = new MeltwaterData();
 		for (int i = 0; i < 16384; i++) assertTrue(data.track(i));
-		assertFalse(data.track(16384));
-		assertTrue(data.contains(0));
-		data.remove(0);
+		data.next();
 		assertTrue(data.track(16384));
+		assertFalse(data.contains(0));
+		assertTrue(data.contains(1));
+		assertEquals(16384, data.size());
 	}
 }

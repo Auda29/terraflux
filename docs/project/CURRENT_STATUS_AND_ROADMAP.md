@@ -1,15 +1,20 @@
-# Current Status and Roadmap
+# Current status and roadmap
 
-**Current milestone:** `0.1.0-alpha.2` (Visual & Simulation Polish Alpha for **Minecraft 1.21.1 Fabric**)
+**0.1.0-alpha.3** is implemented for Minecraft Java 1.21.1 on Fabric.
+[Release notes and verification](../releases/0.1.0-alpha.3.md) · [Player guide](../players/PLAYER_GUIDE.md)
 
-## Milestone Progress
+## Implemented milestones
 
-| Phase | Scope | Status |
-|---|---|---|
-| **Phase 0** | Fabric `1.21.1` scaffold (Mojang Mappings), loader-agnostic `core/`, config, S2C sync, commands | Completed |
-| **Phase 1** | Autumn foliage tinting, deciduous shedding & spring regrowth, `leaf_pile`, wind drift, fall cushioning | Completed & reviewed |
-| **Phase 2** | Winter growth halt, snow stacking (>8), wood flat-roof collapse, stair slides, blizzards, budgeted avalanches | Completed & reviewed |
-| **Phase 3** | Heat sources, angled 3D sunlight shadow melting, `thin_ice`→`thick_ice`, volumetric `meltwater` & river flooding | Completed & reviewed |
-| **Phase 4** | Summer evaporation, water moisture zone, dry grass, wind wildfires, `charred_ground` forest regen, chunk catch-up | Completed & reviewed |
-| **Phase 5** | In-game survival playtesting (`0.1.0-alpha.2` visual polish done), Sodium/Iris verification, TPS profiling | In Progress |
-| **Phase 6** | MultiLoader split (`common/` + `fabric/` + `neoforge/`) and ports to newer Minecraft versions | Planned |
+| Milestone | Scope |
+|---|---|
+| Alpha 1 | Phases 0–4 introduced the calendar, wind, foliage, layered snow, roofs, avalanches, ice, seasonal water, drought, wildfire and regrowth. |
+| Alpha 2 | Seasonal precipitation and circular sampling improved. Runoff switched to tracked vanilla `minecraft:water` sources. Old `terraflux:meltwater` blocks remain registered for gradual cleanup. |
+| Alpha 3 | Calibrated seasons, protected full snow blocks, slab avalanches, roof support checks, snow-free ice, enclosed ponds, river flooding and wildfire safeguards. Updated foliage and fog, configuration validation, release checks, bilingual commands, packaging and website. |
+
+## Next steps
+
+- **Phase 5** — Live survival and multiplayer checks remain open. Test season
+  transitions, loaded slopes, farms near rivers and upgrades from older saves.
+  Verify Sodium and Iris with shaders and profile tick times under heavy loads.
+- **Phase 6** — Plan a shared module, NeoForge support and newer Minecraft
+  targets after the Fabric baseline has been playtested.

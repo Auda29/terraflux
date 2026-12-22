@@ -4,7 +4,7 @@ import dev.terraflux.core.layers.RoofLoadRule;
 import org.junit.jupiter.api.Test;
 
 import static dev.terraflux.core.layers.RoofLoadRule.State.*;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
 class RoofLoadRuleTest {
 	@Test
@@ -25,5 +25,14 @@ class RoofLoadRuleTest {
 			assertEquals(COLLAPSE, RoofLoadRule.classify(true, true, true, threshold, threshold));
 			assertEquals(COLLAPSE, RoofLoadRule.classify(true, true, true, 24, threshold));
 		}
+	}
+
+	@Test
+	void roofBesideAHoleStillQualifiesButOneWideBridgesDoNot() {
+		assertTrue(RoofLoadRule.interior(true, true, true));
+		assertFalse(RoofLoadRule.interior(false, true, true));
+		assertFalse(RoofLoadRule.interior(true, true, false));
+		assertFalse(RoofLoadRule.interior(true, false, true));
+		assertFalse(RoofLoadRule.interior(true, false, false));
 	}
 }

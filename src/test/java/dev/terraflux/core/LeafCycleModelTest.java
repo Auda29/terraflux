@@ -51,4 +51,12 @@ class LeafCycleModelTest {
 		assertTrue(LeafCycleModel.decayChance(0.8, 0.3, false) > spring);
 		assertEquals(1, LeafCycleModel.decayChance(0.8, 0.3, true));
 	}
+
+	@Test
+	void highCrownsRegrowBeforeSummerAndKeepTheirEarlyAutumnColors() {
+		double peak = TemperatureModel.evaluate(0.2, 0.23, 110, 63, false, 0, new TerraFluxConfig()).total();
+		assertTrue(LeafCycleModel.shouldRegrow(peak, 0.23));
+		assertFalse(LeafCycleModel.shouldShed(-0.2, 0.52));
+		assertTrue(LeafCycleModel.shouldShed(-0.2, 0.62));
+	}
 }

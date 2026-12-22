@@ -33,7 +33,7 @@ public final class SeasonClock {
 		double seasonProgress = (double) tickInSeason / (double) ticksPerSeason;
 		int dayInSeason = (int) (tickInSeason / TerraFluxConfig.TICKS_PER_DAY) + 1;
 
-		return new Snapshot(season, yearProgress, seasonProgress, dayInSeason, config.seasonLengthDays, yearNumber);
+		return new Snapshot(season, yearProgress, seasonProgress, dayInSeason, Math.max(1, config.seasonLengthDays), yearNumber);
 	}
 
 	/**

@@ -57,7 +57,7 @@ public final class LocalClimate {
 	}
 
 	public static double blizzard(ServerLevel level, BlockPos pos, TerraFluxConfig config) {
-		if (!level.isRaining() || !loaded(level, pos)) return 0;
+		if (!level.isRaining() || !loaded(level, pos) || !level.getBiome(pos).value().hasPrecipitation()) return 0;
 		TerraFluxWorldData climate = TerraFluxWorldData.get(level);
 		double year = climate.getSeasonSnapshot(level, config).yearProgress();
 		return BlizzardModel.intensity(true, temperature(level, pos, year, config), climate.getWindState(level).speed(),

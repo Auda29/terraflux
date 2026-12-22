@@ -22,17 +22,20 @@ public final class TemperatureModel {
 	) {
 	}
 
-	/**
-	 * Seasonal wave centered so that:
-	 * - Spring start (0.00): 0.0 (warming)
-	 * - Mid-Summer   (0.375): peak warm (+amplitude)
-	 * - Mid-Autumn   (0.625): cooling through 0.0
-	 * - Mid-Winter   (0.875): peak cold (-amplitude)
-	 */
+	/** Continuous calendar anchors. Winter holds near peak cold until the final thaw. */
 	public static double seasonalWave(double yearProgress, double amplitude) {
-		double normalized = Season.normalizeProgress(yearProgress);
-		double radians = (normalized - 0.125) * 2.0 * Math.PI;
-		return Math.sin(radians) * amplitude;
+		double year = Season.normalizeProgress(yearProgress);
+		if (year < 0.25) return amplitude * ramp(year / 0.25, -0.5, 0.8);
+		if (year < 0.375) return amplitude * ramp((year - 0.25) / 0.125, 0.8, 1);
+		if (year < 0.5) return amplitude * ramp((year - 0.375) / 0.125, 1, 0);
+		if (year < 0.75) return amplitude * ramp((year - 0.5) / 0.25, 0, -0.92);
+		if (year < 0.875) return amplitude * ramp((year - 0.75) / 0.125, -0.92, -1);
+		if (year < 0.98) return amplitude * ramp((year - 0.875) / 0.105, -1, -0.92);
+		return amplitude * ramp((year - 0.98) / 0.02, -0.92, -0.5);
+	}
+
+	private static double ramp(double t, double start, double end) {
+		return start + (end - start) * t * t * (3 - 2 * t);
 	}
 
 	public static Breakdown evaluate(

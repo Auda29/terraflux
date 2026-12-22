@@ -1,43 +1,33 @@
 # TerraFlux
 
-[Website (DE)](https://auda29.github.io/terraflux/) · [Website (EN)](https://auda29.github.io/terraflux/en.html) · [Downloads](https://github.com/Auda29/terraflux/releases/latest) · [Documentation](docs/README.md) · [Changelog](CHANGELOG.md)
+[Website (DE)](https://auda29.github.io/terraflux/) · [Website (EN)](https://auda29.github.io/terraflux/en.html) · [Download Alpha 3](https://github.com/Auda29/terraflux/releases/tag/v0.1.0-alpha.3) · [All releases](https://github.com/Auda29/terraflux/releases) · [Documentation](docs/README.md) · [Changelog](CHANGELOG.md)
 
 *Every season leaves a mark.*
 
-TerraFlux brings a dynamic, interconnected four-season physics simulation to Minecraft's
-Overworld using a strict Vanilla+ aesthetic. Instead of isolated seasonal effects, six
-coupled systems — temperature, wind, layer physics, thermal shadows, hydrology, and
-ecology — drive a living yearly cycle where every action has consequences:
+TerraFlux links the seasons in Minecraft’s Overworld. A drift that slides down a
+mountainside in winter can feed a pond in spring and slow a wildfire in summer.
 
-- **Autumn:** Higher elevations cool first, rolling autumn colors down mountainsides.
-  Deciduous trees shed into bare winter trunks while evergreens stay green. Wind piles
-  fallen leaves behind walls deep enough to cushion a roof jump.
-- **Winter:** Crops stop growing. Snow stacks past 8 layers (up to 24), drifts with the
-  wind, collapses unsupported wooden flat roofs at 8 layers, and slides off steep stair
-  roofs. Lakes freeze from the shore in (`thin_ice` cracks when sprinting, `thick_ice`
-  turns rivers into boat highways). Mountain slopes trigger budgeted avalanches when a
-  snow pile exceeds its downhill neighbor by 2 layers — unless standing tree trunks stop them.
-- **Spring:** Angled sunlight melts exposed snow first, preserving crisp building and
-  pillar shadows. Melted snow becomes volumetric meltwater that pools into avalanche ponds
-  and floods low-lying river farms. Deciduous forests regrow their leaves from the valley up.
-- **Summer:** Shallow ponds dry up while deep avalanche ponds survive. Dry grass turns
-  yellow outside watered margins, lightning sparks wind-driven wildfires stopped by water,
-  and burned `charred_ground` rapidly regenerates a new forest by autumn.
+- **Autumn** cools the mountains first. Deciduous trees shed leaves and wind piles
+  them against walls. Deep piles cushion falls.
+- **Winter** slows farming as frost pauses crop growth and lakes freeze.
+  Sprinting breaks thin ice immediately.
+  Unsupported flat wooden roofs can collapse under eight snow layers. On slopes,
+  16 layers can slide spontaneously. A snowball can trigger a slide from four
+  layers. Trunks can block the path. Player-built full snow blocks are protected.
+- **Spring** thaws sunny slopes first. Runoff collects as tracked vanilla
+  `minecraft:water` sources in enclosed basins or floods low riverbanks, where
+  crops can wash away. Old `terraflux:meltwater` blocks gradually disappear.
+- **Summer** dries shallow pools faster than deep ones. Wind can spread fire
+  across dry ground and wood. Rain and damp banks limit spread, and scorched
+  soil can support new saplings.
 
 ## Downloads and release status
 
-The current release is **0.1.0-alpha.2** (Visual & Simulation Polish Alpha), built by the
-[GitHub release workflow](.github/workflows/release.yml). Verify downloads against the
-release's `SHA256SUMS.txt`.
-
-| Minecraft | Loader | Filename | Java | Status |
-|---|---|---|---|---|
-| 1.21.1 | Fabric | `terraflux-0.1.0-alpha.2+mc1.21.1.jar` | 21+ | Alpha |
-| 1.21.1 | NeoForge | *(planned — Phase 6)* | 21+ | Planned |
-| 1.21.x / 26.x | Fabric & NeoForge | *(planned — Phase 6)* | 21+ / 25+ | Planned |
-
-See the [0.1.0-alpha.2 release notes](docs/releases/0.1.0-alpha.2.md) for current scope,
-verification status, and playtest instructions.
+**0.1.0-alpha.3** targets Minecraft Java 1.21.1 on Fabric with Java 21+.
+[Get the release](https://github.com/Auda29/terraflux/releases/tag/v0.1.0-alpha.3)
+and check `terraflux-0.1.0-alpha.3+mc1.21.1.jar` against `SHA256SUMS.txt`.
+This is an experimental build. Live gameplay, multiplayer and Sodium/Iris tests
+are still pending. See the [release notes](docs/releases/0.1.0-alpha.3.md).
 
 ## Start playing
 
@@ -46,15 +36,13 @@ verification status, and playtest instructions.
    both the server and every client in multiplayer.
 2. Back up existing saves before testing an Alpha build.
 3. Read the [short player guide](docs/players/PLAYER_GUIDE.md) for survival tips,
-   commands (`/terraflux status`, `/terraflux temp`, `/terraflux inspect`, `/terraflux season set`),
-   and configuration options in `config/terraflux.json`.
+   commands and configuration. Run `/terraflux` or `/terraflux status` for the
+   calendar and wind. Use `/terraflux temp` and `/terraflux inspect` in the
+   Overworld. Operators (level 2) can apply edits to `config/terraflux.json`
+   with `/terraflux reload` and change seasons with `/terraflux season set winter`.
 
 ## Compatibility and feedback
 
-- **Target:** Minecraft `1.21.1` on **Fabric** (Java `21+`).
-- **Rendering:** Built on standard `BlockColor` + registered `ColorResolver` and vanilla
-  tinted block models for **Sodium / Lithium / Iris** compatibility (in-game runtime
-  playtesting with shaders is still open for `0.1.0-alpha.1`).
 - See [Mod compatibility and known limits](docs/technical/MOD_COMPATIBILITY.md).
 - Report bugs through the [issue tracker](https://github.com/Auda29/terraflux/issues/new/choose)
   with exact versions, reproduction steps, and `logs/latest.log`.

@@ -1,16 +1,17 @@
 package dev.terraflux.fabric.ecology;
 
 import dev.terraflux.core.config.TerraFluxConfig;
+import dev.terraflux.core.ecology.FoliageColorModel;
 import dev.terraflux.core.ecology.LeafCycleModel;
 import dev.terraflux.core.weather.WindState;
 import dev.terraflux.fabric.LocalClimate;
 import dev.terraflux.fabric.block.LeafPileBlock;
 import dev.terraflux.fabric.data.DormantFoliageData;
 import dev.terraflux.fabric.data.TerraFluxWorldData;
+import dev.terraflux.fabric.layers.SnowColumns;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
@@ -20,6 +21,7 @@ import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.LinkedHashMap;
 
@@ -80,7 +82,7 @@ public final class FoliageSimulation {
 		int temperatures = 0;
 		int sheds = 0;
 		int drifts = 0;
-		boolean cooling = LeafCycleModel.cooling(year) && !data.full();
+		boolean cooling = LeafCycleModel.cooling(year);
 		scan: while (cursor >= 0 && scans < SCAN_LIMIT) {
 			int index = cursor >> 12;
 			LevelChunkSection section = chunk.getSection(index);
@@ -102,12 +104,12 @@ public final class FoliageSimulation {
 						LeafPiles.drift(level, pos, state, wind);
 					}
 					if (++drifts == DRIFT_LIMIT) break scan;
-				} else if (cooling && natural(state) && !data.full()
+				} else if (cooling && natural(state)
 						&& state.getValue(LeavesBlock.DISTANCE) < LeavesBlock.DECAY_DISTANCE) {
 					BlockPos pos = chunk.getPos().getBlockAt(x, level.getMinBuildHeight() + y, z);
-					if (LeafCycleModel.shouldShed(LocalClimate.temperature(level, pos, year, config), year)
-							&& !supportsLeaves(level, pos, state)) {
-						shed(level, pos, state, data);
+					double temp = LocalClimate.temperature(level, pos, year, config);
+					if (LeafCycleModel.shouldShed(temp, year) && !supportsLeaves(level, pos, state)) {
+						shed(level, pos, state, data, temp, year);
 						if (++sheds == SHED_LIMIT) break scan;
 					}
 					if (++temperatures == TEMPERATURE_LIMIT) break scan;
@@ -135,13 +137,24 @@ public final class FoliageSimulation {
 		return false;
 	}
 
-	private static void shed(ServerLevel level, BlockPos pos, BlockState state, DormantFoliageData data) {
+	private static void shed(ServerLevel level, BlockPos pos, BlockState state, DormantFoliageData data,
+							 double temp, double year) {
 		BlockPos anchor = nearestLog(level, pos);
+		SnowColumns.clearLoad(level, pos);
 		if (!level.removeBlock(pos, false)) return;
 		if (anchor != null) {
 			data.store(new DormantFoliageData.Leaf(pos.asLong(), BuiltInRegistries.BLOCK.getKey(state.getBlock()), anchor.asLong()));
 		}
-		level.sendParticles(new BlockParticleOption(ParticleTypes.FALLING_DUST, state),
+		int color;
+		if (state.is(Blocks.CHERRY_LEAVES)) {
+			color = 0xF2B2CC;
+		} else if (state.is(Blocks.AZALEA_LEAVES) || state.is(Blocks.FLOWERING_AZALEA_LEAVES)) {
+			color = 0x638236;
+		} else {
+			double variation = FoliageColorModel.crownVariation(pos.getX(), pos.getZ());
+			color = FoliageColorModel.foliage(0x68A032, temp, year, variation);
+		}
+		level.sendParticles(new DustParticleOptions(Vec3.fromRGB24(color).toVector3f(), 1.0F),
 				pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 5, 0.35, 0.12, 0.35, 0.02);
 		if (level.random.nextBoolean()) LeafPiles.drop(level, pos);
 	}

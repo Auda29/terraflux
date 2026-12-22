@@ -11,6 +11,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.MangrovePropaguleBlock;
+import net.minecraft.world.level.block.PitcherCropBlock;
 import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.StemBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -19,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin({CropBlock.class, SaplingBlock.class, StemBlock.class})
+@Mixin({CropBlock.class, SaplingBlock.class, StemBlock.class, MangrovePropaguleBlock.class, PitcherCropBlock.class})
 abstract class WinterGrowthMixin {
 	@Inject(method = "randomTick", at = @At("HEAD"), cancellable = true)
 	private void terraflux$pauseGrowth(BlockState state, ServerLevel level, BlockPos pos, RandomSource random, CallbackInfo ci) {
@@ -29,6 +31,7 @@ abstract class WinterGrowthMixin {
 		if (TemperatureModel.isFreezing(LocalClimate.temperature(level, pos, year, config))) {
 			ci.cancel();
 		} else if (state.getBlock() instanceof SaplingBlock sapling
+				&& !(sapling instanceof MangrovePropaguleBlock && state.getValue(MangrovePropaguleBlock.HANGING))
 				&& level.getBlockState(pos.below()).is(ClimateBlocks.CHARRED_GROUND)) {
 			// Scale vanilla's one-in-seven advance without recursively invoking randomTick.
 			ci.cancel();

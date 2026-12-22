@@ -9,6 +9,7 @@ import dev.terraflux.fabric.command.TerraFluxCommands;
 import dev.terraflux.fabric.config.TerraFluxConfigManager;
 import dev.terraflux.fabric.data.TerraFluxWorldData;
 import dev.terraflux.fabric.ecology.FoliageSimulation;
+import dev.terraflux.fabric.ecology.Moisture;
 import dev.terraflux.fabric.ecology.WildfireScheduler;
 import dev.terraflux.fabric.hydrology.HydrologyScheduler;
 import dev.terraflux.fabric.layers.WinterSimulation;
@@ -58,6 +59,7 @@ public final class TerraFluxMod implements ModInitializer {
 			WINTER.reset();
 			WATER.reset();
 			FIRE.reset();
+			Moisture.reset();
 			ClimateBlocks.THIN_ICE.reset();
 			syncTickCounter = 0;
 		});
