@@ -15,8 +15,15 @@
 
 ## Next steps
 
-- **Phase 5** — Live survival and multiplayer checks remain open. Test season
-  transitions, loaded slopes, farms near rivers and upgrades from older saves.
-  Verify Sodium and Iris with shaders and profile tick times under heavy loads.
-- **Phase 6** — Plan a shared module, NeoForge support and newer Minecraft
+- **Phase 5 (`0.1.0-beta.1`)** — Live survival and multiplayer checks remain
+  open. Test season transitions, loaded slopes, farms near rivers and upgrades
+  from older saves. Verify Sodium and Iris with shaders and profile tick times
+  under heavy loads.
+- **Phase 6 (`0.2.0` — Optional Volcano & Geothermal Module)** — Planned
+  natural-disaster module building on TerraFlux's existing snowmelt, drought,
+  layered-pile, wildfire and calendar systems: dormant mountain peaks, early
+  geothermal snowmelt, steaming streams, tremors, gray ashfall evacuation
+  warnings, budgeted lava flows with river quenching, basalt cooling and a
+  100-day eruption cycle. See [Volcano & geothermal module plan](VOLCANO_MODULE_PLAN.md).
+- **Phase 7** — Plan a shared module, NeoForge support and newer Minecraft
   targets after the Fabric baseline has been playtested.
