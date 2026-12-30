@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TerraFlux · Technical Wiki</title>
+  <meta name="description" content="Installation, commands, configuration, game mechanics, mod compatibility and checksums for TerraFlux on Minecraft Java 1.21.1 with Fabric.">
+  <meta name="theme-color" content="#112923">
+  <link rel="canonical" href="https://auda29.github.io/terraflux/wiki-en.html">
+  <link rel="alternate" hreflang="de" href="https://auda29.github.io/terraflux/wiki.html">
+  <link rel="alternate" hreflang="en" href="https://auda29.github.io/terraflux/wiki-en.html">
+  <link rel="alternate" hreflang="x-default" href="https://auda29.github.io/terraflux/wiki.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="TerraFlux">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="de_DE">
+  <meta property="og:url" content="https://auda29.github.io/terraflux/wiki-en.html">
+  <meta property="og:title" content="TerraFlux · Technical Wiki">
+  <meta property="og:description" content="Installation, commands, configuration, game mechanics, mod compatibility and checksums for TerraFlux on Minecraft Java 1.21.1 with Fabric.">
+  <meta property="og:image" content="https://auda29.github.io/terraflux/images/screenshots/01-hero-autumn-valley.jpg">
+  <meta property="og:image:alt" content="A wooden cabin overlooking a river in a Minecraft valley in autumn">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="720">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="TerraFlux · Technical Wiki">
+  <meta name="twitter:description" content="Installation, commands, configuration, game mechanics, mod compatibility and checksums for TerraFlux on Minecraft Java 1.21.1 with Fabric.">
+  <meta name="twitter:image" content="https://auda29.github.io/terraflux/images/screenshots/01-hero-autumn-valley.jpg">
+  <meta name="twitter:image:alt" content="A wooden cabin overlooking a river in a Minecraft valley in autumn">
+  <link rel="icon" href="site-assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/favicon.png">
+  <link rel="stylesheet" href="site.css">
+  <script defer src="language.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <nav class="wrap masthead" aria-label="Main navigation">
+    <a class="brand" href="en.html"><img src="site-assets/favicon.svg" width="36" height="36" alt="">TerraFlux</a>
+    <div class="nav-links">
+      <a href="en.html#start">Start</a>
+      <a href="en.html#gallery">Gallery</a>
+      <a href="en.html#seasons">Seasons</a>
+      <a href="wiki-en.html" aria-current="page">Wiki</a>
+      <a class="download-link" href="https://github.com/Auda29/terraflux/releases/tag/v0.1.0-beta.1">Download</a>
+    </div>
+    <div class="language" role="group" aria-label="Language">
+      <a href="wiki.html" lang="de" hreflang="de" aria-label="DE · Deutsch" data-language-link>DE</a>
+      <a href="wiki-en.html" lang="en" hreflang="en" aria-label="EN · English" data-language-link aria-current="page">EN</a>
+    </div>
+  </nav>
+</header>
+<main id="main" tabindex="-1">
+  <section class="hero guide-hero" aria-labelledby="wiki-title">
+    <div class="wrap hero-copy">
+      <a class="release-badge" href="https://github.com/Auda29/terraflux/releases/tag/v0.1.0-beta.1">Public Beta · 0.1.0-beta.1</a>
+      <h1 id="wiki-title">Technical Wiki</h1>
+      <p>Set up TerraFlux for your world or server, tune the seasons and check which mods were tested together.</p>
+    </div>
+  </section>
+  <div class="paper guide-main section">
+    <div class="wrap">
+      <nav class="guide-nav" aria-label="Wiki sections">
+        <h2 class="guide-nav-title">Contents</h2>
+        <ul>
+          <li><a href="#installation">Installation</a></li>
+          <li><a href="#commands">Commands</a></li>
+          <li><a href="#config">Configuration</a></li>
+          <li><a href="#mechanics">Game mechanics</a></li>
+          <li><a href="#compatibility">Compatibility</a></li>
+          <li><a href="#checksums">Checksums</a></li>
+        </ul>
+      </nav>
+      <div class="guide-content">
+        <section id="installation" aria-labelledby="installation-title">
+          <h2 id="installation-title">Installation</h2>
+          <p>Before testing or upgrading, back up your worlds and <code>config/terraflux.json</code>. Remove older TerraFlux JARs from the mods folder.</p>
+          <table>
+            <thead>
+              <tr><th scope="col">Component</th><th scope="col">Version</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Minecraft</th><td>Java Edition <code>1.21.1</code></td></tr>
+              <tr><th scope="row">Java</th><td><code>21+</code></td></tr>
+              <tr><th scope="row">Fabric Loader</th><td><code>&gt;= 0.16.0</code> · tested with <code>0.20.1</code></td></tr>
+              <tr><th scope="row">Fabric API</th><td>For 1.21.1 · tested with <code>0.116.19+1.21.1</code></td></tr>
+            </tbody>
+          </table>
+          <ol>
+            <li>Install Fabric Loader for Minecraft Java 1.21.1. Download Fabric API and TerraFlux using the links below.</li>
+            <li>Verify the TerraFlux file as described under “Checksums”. For singleplayer, place both JARs in your profile’s <code>.minecraft/mods</code> folder.</li>
+            <li>For multiplayer, the same TerraFlux build and matching Fabric API are required on the Fabric server and every client. TerraFlux registers custom blocks and synchronizes climate and wind.</li>
+            <li>Launch the Fabric profile and try <code>/terraflux help</code> in the Overworld.</li>
+          </ol>
+          <div class="guide-links">
+            <a href="https://fabricmc.net/use/">Fabric Loader</a>
+            <a href="https://modrinth.com/mod/fabric-api/versions?g=1.21.1">Fabric API</a>
+            <a href="https://github.com/Auda29/terraflux/releases/tag/v0.1.0-beta.1">TerraFlux v0.1.0-beta.1</a>
+            <a href="#checksums">Checksums</a>
+          </div>
+          <details class="encounter">
+            <summary>Upgrading older worlds</summary>
+            <p>Existing settings carry over. Set <code>altitudeLapseRate</code> to <code>0.010</code> for the cooling rate introduced in Alpha 4. Legacy <code>terraflux:meltwater</code> remains registered to load old worlds and gradually drains on random block ticks. New meltwater uses <code>minecraft:water</code>.</p>
+          </details>
+        </section>
+
+        <section id="commands" aria-labelledby="commands-title">
+          <h2 id="commands-title">Commands</h2>
+          <p>Start commands with <code>/</code> in chat. Omit the slash in the server console. Changes require permission level 2 or higher.</p>
+          <table>
+            <thead>
+              <tr><th scope="col">Command</th><th scope="col">Access</th><th scope="col">Result</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row"><code>/terraflux</code><br><code>/terraflux status</code></th><td data-label="Access">Everyone</td><td>Overworld year, season, day, progress and wind. Players also see the local temperature and climate band.</td></tr>
+              <tr><th scope="row"><code>/terraflux temp</code></th><td data-label="Access">Everyone</td><td>Temperature and climate band at the command source in the loaded Overworld. Breaks down biome, season, altitude, weather and heat sources.</td></tr>
+              <tr><th scope="row"><code>/terraflux inspect</code></th><td data-label="Access">Everyone</td><td>Local readings include chunk, temperature, climate band, leaf phase, dormant leaves, moisture and sunlight. Under cover during a blizzard, intensity is marked <code>(sheltered)</code>. Global readings list avalanche and water queues, record counts and limits.</td></tr>
+              <tr><th scope="row"><code>/terraflux help</code></th><td data-label="Access">Everyone</td><td>Four survival tips with player commands, one per season.</td></tr>
+              <tr><th scope="row"><code>/terraflux season set &lt;season&gt;</code></th><td data-label="Access">Level 2</td><td>Jump to the first day of a season. <code>spring</code> / <code>frühling</code> / <code>fruehling</code>, <code>summer</code> / <code>sommer</code>, <code>autumn</code> / <code>fall</code> / <code>herbst</code>, <code>winter</code>.</td></tr>
+              <tr><th scope="row"><code>/terraflux wind set &lt;angle&gt; &lt;speed&gt;</code></th><td data-label="Access">Level 2</td><td>Set direction (0–360°, 0° east) and speed (0–1) manually.</td></tr>
+              <tr><th scope="row"><code>/terraflux wind auto</code></th><td data-label="Access">Level 2</td><td>Restore automatic wind.</td></tr>
+              <tr><th scope="row"><code>/terraflux reload</code></th><td data-label="Access">Level 2</td><td>Validate the configuration. On success, send updated climate data to all connected clients.</td></tr>
+            </tbody>
+          </table>
+          <p>Local readings from <code>status</code> and <code>inspect</code> require a player in loaded Overworld chunks. The console gets global readings and a dash for local storm intensity in <code>inspect</code>. <code>temp</code> uses the command source position and requires loaded Overworld chunks there.</p>
+        </section>
+
+        <section id="config" aria-labelledby="config-title">
+          <h2 id="config-title">Configuration</h2>
+          <p>Edit <code>config/terraflux.json</code> in the game or server directory and run <code>/terraflux reload</code>. If the file is missing, TerraFlux creates it with the defaults.</p>
+          <table>
+            <thead>
+              <tr><th scope="col">Parameter</th><th scope="col">Default</th><th scope="col">Effect and range</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row"><code>seasonLengthDays</code></th><td data-label="Default"><code>12</code></td><td>Days per season (1–365)</td></tr>
+              <tr><th scope="row"><code>seasonAnnouncementEnabled</code></th><td data-label="Default"><code>true</code></td><td>Show season changes in the action bar</td></tr>
+              <tr><th scope="row"><code>seasonalAmplitude</code></th><td data-label="Default"><code>0.75</code></td><td>Seasonal temperature amplitude (0.1–2.0)</td></tr>
+              <tr><th scope="row"><code>altitudeLapseRate</code></th><td data-label="Default"><code>0.010</code></td><td>Cooling per block above sea level (0–0.1)</td></tr>
+              <tr><th scope="row"><code>blizzardTempThreshold</code></th><td data-label="Default"><code>0.05</code></td><td>Blizzards require a lower temperature (−2.0–1.0)</td></tr>
+              <tr><th scope="row"><code>blizzardWindThreshold</code></th><td data-label="Default"><code>0.65</code></td><td>Wind must exceed this speed (0.1–1.0)</td></tr>
+              <tr><th scope="row"><code>blizzardHungerMultiplier</code></th><td data-label="Default"><code>2.0</code></td><td>Exhaustion multiplier in blizzards (1.0–5.0)</td></tr>
+              <tr><th scope="row"><code>roofCollapseEnabled</code></th><td data-label="Default"><code>true</code></td><td>Allow roof collapse</td></tr>
+              <tr><th scope="row"><code>flatRoofBreakLayers</code></th><td data-label="Default"><code>8</code></td><td>Layers needed for collapse (2–24)</td></tr>
+              <tr><th scope="row"><code>roofSupportRadius</code></th><td data-label="Default"><code>3</code></td><td>Support radius in blocks (1–8)</td></tr>
+              <tr><th scope="row"><code>avalancheDiffThreshold</code></th><td data-label="Default"><code>2</code></td><td>Surface height difference in layers (1–16)</td></tr>
+              <tr><th scope="row"><code>avalancheBudgetPerTick</code></th><td data-label="Default"><code>16</code></td><td>Maximum avalanche checks per tick (1–128)</td></tr>
+              <tr><th scope="row"><code>snowToMeltwaterRatio</code></th><td data-label="Default"><code>4</code></td><td>Melted layers per source (1–16)</td></tr>
+              <tr><th scope="row"><code>waterMoistureRadius</code></th><td data-label="Default"><code>4</code></td><td>Moisture radius in blocks (0–8). Set to 0 to disable protection.</td></tr>
+              <tr><th scope="row"><code>charredGrowthMultiplier</code></th><td data-label="Default"><code>3.5</code></td><td>Sapling growth multiplier on charred ground (0–7)</td></tr>
+              <tr><th scope="row"><code>syncIntervalTicks</code></th><td data-label="Default"><code>100</code></td><td>Ticks between climate updates (20–24,000)</td></tr>
+            </tbody>
+          </table>
+          <h3>How reloading works</h3>
+          <p>Use a single JSON object, exact key names, unquoted numbers and lowercase <code>true</code> or <code>false</code>. Unknown or duplicate keys, type errors and invalid JSON cancel the reload. The file stays untouched and the last valid settings remain active, or defaults on first startup. Check the path and error in the log, fix the file and reload.</p>
+          <p>TerraFlux fills missing values and clamps numbers to their ranges. It writes back only when the normalized contents differ and the file is writable. Valid read-only settings take effect without rewriting the file. If creating a missing file fails, the current settings stay active.</p>
+        </section>
+
+        <section id="mechanics" aria-labelledby="mechanics-title">
+          <h2 id="mechanics-title">Game mechanics</h2>
+          <p>Simulation runs in <code>minecraft:overworld</code>. By default each of the four seasons lasts 12 days, making a 48-day Minecraft year. The thresholds below assume default settings.</p>
+          <details class="encounter">
+            <summary>Temperature, frost and blizzards</summary>
+            <p>Temperatures use Minecraft units. Natural crop, stem and sapling growth pauses below 0.15. Precipitation below 0.05 with wind above 0.65 triggers a blizzard. Exposure causes freezing and doubles exhaustion. Leather armor protects against both.</p>
+          </details>
+          <details class="encounter">
+            <summary>Leaf fall and regrowth</summary>
+            <p>The data pack tag <code>#terraflux:deciduous_leaves</code> includes oak and birch. From 54% of the year onward they shed leaves below 0.32. Wind piles them behind obstacles. At 6 or more layers, <code>terraflux:leaf_pile</code> cushions falls. Spruce and jungle trees stay green through <code>#terraflux:evergreen_leaves</code>.</p>
+            <p>If the trunk survives, leaves can regrow above 0.50 in spring and summer. From 22% of the year until autumn, even cold peaks can regrow.</p>
+          </details>
+          <details class="encounter">
+            <summary>Snow load and roof supports</summary>
+            <p>By default, <code>#terraflux:collapsible_roofs</code> covers planks and upper or double wooden slabs. Unsupported flat roofs creak at 6 or 7 layers and can collapse at 8. A sturdy support protects up to 3 blocks in each cardinal direction. Walls and fences can also provide support.</p>
+            <p>Bottom slabs are excluded. Upright stairs stay snow-free. Set <code>roofCollapseEnabled</code> to <code>false</code> to disable collapse.</p>
+          </details>
+          <details class="encounter">
+            <summary>Snowpack and avalanches</summary>
+            <p>Drifts reach 24 layers. Slopes can slide spontaneously at 16 layers. A snowball or a nearby slide can trigger 4 or more layers. Snowballs add no snow. Each slide moves 4–8 layers downhill and can spread onto level ground.</p>
+            <p>The default surface difference is 2 layers, with a budget of 16 checks per tick. <code>#terraflux:avalanche_stoppers</code> includes <code>#minecraft:logs</code>. Player-placed full <code>minecraft:snow_block</code> blocks are protected from movement and melting. Ordinary <code>minecraft:snow</code> layers remain seasonal.</p>
+          </details>
+          <details class="encounter">
+            <summary>Thin ice and surfacing</summary>
+            <p>Water freezes from the shore inward. Thin and thick ice stay snow-free. Sneak across pale, veined thin ice. Repeated steps cause cracks. Sprinting or falling at least one block breaks it immediately.</p>
+            <p>After a breakthrough or mining, the hole stays open for at least 160 ticks (8 seconds). Refreezing remains blocked while a non-spectator living entity or boat is in or immediately beneath the hole.</p>
+          </details>
+          <details class="encounter">
+            <summary>Meltwater and flooding</summary>
+            <p>As the sun moves, trees and walls cast shifting shadows that slow thawing. Block heat can vaporize snow without runoff. Natural melt accumulates per column until the snow clears. The ratio is 4:1. Four layers can form one real <code>minecraft:water</code> source in a hollow. Open, flat ground drains away.</p>
+            <p>Runoff can wash away crops on low banks. A connected body of untracked surface sources qualifies at 8 sources or a span of 4 blocks along either axis, including artificial ponds. An isolated 2×2 pool is too small.</p>
+            <p>Sources stay tracked through freezing and thawing and do not count toward infinite water formation. Bucketing or replacing a source removes its record.</p>
+          </details>
+          <details class="encounter">
+            <summary>Drought, wildfire and regrowth</summary>
+            <p>Ambient temperatures above 0.95 count as drought only in summer. Other seasons show “Hot”. Shallow meltwater evaporates faster than a deep pond. Natural puddles of 1–2 blocks can dry out. Open 2×2 wells and 1×3 trenches stay protected.</p>
+            <p>Lightning in dry thunderstorms can ignite dry grass. With <code>doFireTick</code> enabled, wind can carry flames to wooden builds. Rain and a 4-block moisture zone around water slow the spread. Saplings on <code>terraflux:charred_ground</code> have 3.5 times the usual growth chance. Rain helps grass return.</p>
+          </details>
+          <details class="encounter">
+            <summary>Sounds and subtitles</summary>
+            <p>Three custom sound events reuse vanilla sounds with German and English subtitles. <code>terraflux:block.roof.creak</code> warns of snow load, <code>terraflux:block.thin_ice.crack</code> signals cracking ice and <code>terraflux:block.leaf_pile.cushion</code> plays on a cushioned landing.</p>
+          </details>
+        </section>
+
+        <section id="compatibility" aria-labelledby="compatibility-title">
+          <h2 id="compatibility-title">Compatibility</h2>
+          <h3>Tested combinations</h3>
+          <p>Three live playtest cycles paired a dedicated Fabric server running <strong>Lithium 0.15.4</strong> with a multiplayer client using <strong>Sodium 0.8.13</strong> and <strong>Iris 1.8.14-beta.1</strong>. These runs used Mesa <code>llvmpipe</code> without a shader pack. Checks included all seasons, roof collapse, surfacing through ice and reloading the world.</p>
+          <p>The gallery screenshots came from a separate test of <strong>Complementary Reimagined r5.3 HIGH</strong> in Iris on an <strong>NVIDIA Tesla T4</strong>. Other shader packs, sustained high player counts and full 48-day survival runs remain untested.</p>
+          <h3>Rendering and mod conflicts</h3>
+          <p>TerraFlux uses standard block models and Fabric color providers. Server and client precipitation hooks use MixinExtras <code>@WrapOperation</code> with 0 <code>@Redirect</code> and 0 <code>@Overwrite</code>. Mods that change weather, growth, fluids, fire or fog can affect the same logic.</p>
+          <h3>Overworld tracking limits</h3>
+          <p>All three stores fail closed. Existing records remain intact. Work requiring a new record stops until space is available. Use <code>/terraflux inspect</code> to check usage.</p>
+          <table>
+            <thead>
+              <tr><th scope="col">Store</th><th scope="col">Limit</th><th scope="col">At capacity</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row"><code>DormantFoliageData</code></th><td data-label="Limit">262,144</td><td>Leaves stay on the tree if regrowth cannot be recorded.</td></tr>
+              <tr><th scope="row"><code>SnowpackData</code></th><td data-label="Limit">262,144</td><td>Snow columns cannot add new tracked full blocks.</td></tr>
+              <tr><th scope="row"><code>MeltwaterData</code></th><td data-label="Limit">16,384</td><td>Runoff cannot place a new tracked source.</td></tr>
+            </tbody>
+          </table>
+          <details class="encounter">
+            <summary>What should a bug report include?</summary>
+            <p>Include the JAR filename, game, Java and mod versions, steps to reproduce and the output of <code>status</code>, <code>temp</code> and <code>inspect</code>. Remove private paths, IPs and tokens from <code>logs/latest.log</code> and crash reports before attaching them.</p>
+          </details>
+        </section>
+
+        <section id="checksums" aria-labelledby="checksums-title">
+          <h2 id="checksums-title">Checksums</h2>
+          <p>Save the JAR and checksum file from the same release in one folder. Open a terminal there and run the following command.</p>
+          <div class="checksum">
+            <strong>TerraFlux v0.1.0-beta.1</strong>
+            <code>terraflux-0.1.0-beta.1+mc1.21.1.jar</code>
+            <code>SHA256SUMS.txt</code>
+          </div>
+          <div class="checksum">
+            <strong>Verify SHA-256</strong>
+            <code>sha256sum -c SHA256SUMS.txt</code>
+          </div>
+          <div class="guide-links">
+            <a href="https://github.com/Auda29/terraflux/releases/tag/v0.1.0-beta.1">Release v0.1.0-beta.1</a>
+            <a href="https://github.com/Auda29/terraflux/releases/download/v0.1.0-beta.1/SHA256SUMS.txt">SHA256SUMS.txt</a>
+          </div>
+          <p>An <code>OK</code> result means the file matches the published checksum. If it differs, skip installation and download both files again.</p>
+          <h3>Architecture and roadmap</h3>
+          <p>The <code>dev.terraflux.core.*</code> package is pure Java without loader dependencies or mappings. The <code>dev.terraflux.fabric.*</code> integration uses Mojang Official Mappings. Phase 6 plans an optional volcano and geothermal module. Phase 7 aims to share code across loaders and add NeoForge and newer Minecraft versions.</p>
+          <div class="guide-links">
+            <a href="https://github.com/Auda29/terraflux/blob/main/docs/PLAN.md">Architecture</a>
+            <a href="https://github.com/Auda29/terraflux/blob/main/docs/project/VOLCANO_MODULE_PLAN.md">Phase 6 · Volcanoes (0.2.0)</a>
+            <a href="https://github.com/Auda29/terraflux/blob/main/docs/project/CURRENT_STATUS_AND_ROADMAP.md#next-steps">Phase 7 · NeoForge / MultiLoader</a>
+          </div>
+          <h3>MIT License and modpacks</h3>
+          <p>You can include and redistribute TerraFlux in modpacks. Keep the copyright and permission notices from the MIT License with your copy.</p>
+          <div class="guide-links"><a href="https://github.com/Auda29/terraflux/blob/main/LICENSE">Read the MIT License</a></div>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <a class="brand" href="en.html">TerraFlux</a>
+      <p>Inspired by “I added seasons to Minecraft” by @mynekraft01. An independent open source project unaffiliated with Mojang or Microsoft.</p>
+    </div>
+    <div class="footer-links">
+      <a href="wiki-en.html">Wiki</a>
+      <a href="https://github.com/Auda29/terraflux/releases">Releases</a>
+      <a href="https://github.com/Auda29/terraflux/issues/new/choose">Report a bug</a>
+      <a href="https://github.com/Auda29/terraflux/blob/main/CREDITS.md">Credits</a>
+      <a href="https://github.com/Auda29/terraflux/blob/main/LICENSE">MIT License</a>
+      <a href="https://github.com/Auda29/terraflux">GitHub</a>
+      <a href="wiki.html" lang="de" hreflang="de" data-language-link>Deutsch</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

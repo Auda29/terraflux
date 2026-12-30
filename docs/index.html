@@ -1,304 +1,274 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="de">
 <head>
-  <meta charset="utf-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>TerraFlux · Jede Jahreszeit hinterlässt Spuren</title>
-  <meta name="description" content="Dynamische, ineinandergreifende Jahreszeiten-Physik für Minecraft Java 1.21.1 (Fabric): Laubverwehungen, Lawinen, Holz-Dachlast, Sonnenschatten-Schmelze, Überschwemmungen und Waldbrände."/>
-  <meta name="theme-color" content="#111816"/>
-  <meta property="og:title" content="TerraFlux · Jede Jahreszeit hinterlässt Spuren"/>
-  <meta property="og:description" content="Sechs gekoppelte Natursysteme für Minecraft Java 1.21.1 (Fabric): Jede Jahreszeit und jede Entscheidung hinterlässt Spuren in deiner Welt."/>
-  <meta property="og:image" content="https://auda29.github.io/terraflux/assets/og-card.png"/>
-  <meta property="og:image:alt" content="TerraFlux mit vierfarbigem Jahreszeitensymbol für Minecraft Java 1.21.1 auf Fabric"/>
-  <meta property="og:locale" content="de_DE"/>
-  <meta property="og:image:width" content="1200"/>
-  <meta property="og:image:height" content="630"/>
-  <meta name="twitter:card" content="summary_large_image"/>
-  <meta name="twitter:image" content="https://auda29.github.io/terraflux/assets/og-card.png"/>
-  <meta property="og:type" content="website"/>
-  <meta property="og:url" content="https://auda29.github.io/terraflux/"/>
-  <link rel="canonical" href="https://auda29.github.io/terraflux/"/>
-  <link rel="icon" type="image/png" sizes="180x180" href="assets/favicon.png"/>
-  <link rel="apple-touch-icon" sizes="180x180" href="assets/favicon.png"/>
-  <link rel="icon" type="image/svg+xml" href="site-assets/favicon.svg"/>
-  <link rel="stylesheet" href="site.css"/>
-  <link rel="alternate" hreflang="de" href="https://auda29.github.io/terraflux/"/>
-  <link rel="alternate" hreflang="en" href="https://auda29.github.io/terraflux/en.html"/>
-  <link rel="alternate" hreflang="x-default" href="https://auda29.github.io/terraflux/"/>
+  <meta name="description" content="Erlebe vier Jahreszeiten in Minecraft Java. Wind häuft Laub an, Lawinen donnern ins Tal und Schmelzwasser bremst im Sommer das Feuer.">
+  <meta name="theme-color" content="#112923">
+  <link rel="canonical" href="https://auda29.github.io/terraflux/">
+  <link rel="alternate" hreflang="de" href="https://auda29.github.io/terraflux/">
+  <link rel="alternate" hreflang="en" href="https://auda29.github.io/terraflux/en.html">
+  <link rel="alternate" hreflang="x-default" href="https://auda29.github.io/terraflux/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="TerraFlux">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:url" content="https://auda29.github.io/terraflux/">
+  <meta property="og:title" content="TerraFlux · Jede Jahreszeit hinterlässt Spuren">
+  <meta property="og:description" content="Erlebe vier Jahreszeiten in Minecraft Java. Wind häuft Laub an, Lawinen donnern ins Tal und Schmelzwasser bremst im Sommer das Feuer.">
+  <meta property="og:image" content="https://auda29.github.io/terraflux/images/screenshots/01-hero-autumn-valley.jpg">
+  <meta property="og:image:alt" content="Eine Holzhütte über dem Fluss in einem herbstlichen Minecraft-Tal">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="720">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="TerraFlux · Jede Jahreszeit hinterlässt Spuren">
+  <meta name="twitter:description" content="Erlebe vier Jahreszeiten in Minecraft Java. Wind häuft Laub an, Lawinen donnern ins Tal und Schmelzwasser bremst im Sommer das Feuer.">
+  <meta name="twitter:image" content="https://auda29.github.io/terraflux/images/screenshots/01-hero-autumn-valley.jpg">
+  <meta name="twitter:image:alt" content="Eine Holzhütte über dem Fluss in einem herbstlichen Minecraft-Tal">
+  <link rel="icon" href="site-assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/favicon.png">
+  <link rel="stylesheet" href="site.css">
   <script defer src="language.js"></script>
+  <script defer src="site.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Zum Inhalt</a>
-<header>
-  <nav class="wrap nav" aria-label="Hauptnavigation">
-    <a class="brand" href="./" aria-label="TerraFlux Startseite">
-      <img src="site-assets/favicon.svg" alt="" width="36" height="36"/>
-      TerraFlux
-    </a>
+<header class="site-header">
+  <nav class="wrap masthead" aria-label="Hauptnavigation">
+    <a class="brand" href="index.html"><img src="site-assets/favicon.svg" width="36" height="36" alt="">TerraFlux</a>
     <div class="nav-links">
-      <div class="language-switch" role="group" aria-label="Sprache">
-        <a href="./" hreflang="de" lang="de" aria-current="page" data-language-link>DE</a>
-        <a href="en.html" hreflang="en" lang="en" data-language-link>EN</a>
-      </div>
+      <a href="#start">Start</a>
+      <a href="#galerie">Galerie</a>
       <a href="#jahreszeiten">Jahreszeiten</a>
-      <a class="optional" href="#kreislauf">Der Kreislauf</a>
-      <a class="optional" href="https://github.com/Auda29/terraflux">GitHub <span aria-hidden="true">↗</span></a>
-      <a class="nav-download" href="https://github.com/Auda29/terraflux/releases/tag/v0.1.0-beta.1">Download <span aria-hidden="true">↓</span></a>
+      <a href="wiki.html">Wiki</a>
+      <a class="download-link" href="https://github.com/Auda29/terraflux/releases/tag/v0.1.0-beta.1">Download</a>
+    </div>
+    <div class="language" role="group" aria-label="Sprache">
+      <a href="index.html" lang="de" hreflang="de" aria-label="DE · Deutsch" data-language-link aria-current="page">DE</a>
+      <a href="en.html" lang="en" hreflang="en" aria-label="EN · English" data-language-link>EN</a>
     </div>
   </nav>
 </header>
-
-<main id="main">
+<main id="main" tabindex="-1">
   <section class="hero" aria-labelledby="hero-title">
-    <div class="wrap hero-content">
-      <div class="eyebrow">Physikalische Jahreszeiten für Minecraft Java</div>
-      <h1 id="hero-title">Jede Jahreszeit<br/>hinterlässt <em>Spuren</em>.</h1>
-      <p>TerraFlux verbindet Temperatur, Wind, Schichtenphysik, Sonnenschatten, Wasserhaushalt und Waldbrände zu einer lebendigen Oberwelt im klaren Vanilla+-Stil.</p>
-      <div class="actions">
-        <a class="button primary" href="https://github.com/Auda29/terraflux/releases/tag/v0.1.0-beta.1">Beta herunterladen <span aria-hidden="true">↓</span></a>
-        <a class="button" href="#jahreszeiten">Die 4 Jahreszeiten <span aria-hidden="true">↗</span></a>
+    <div class="wrap hero-grid home-intro">
+      <div class="hero-heading">
+        <a class="release-badge" href="https://github.com/Auda29/terraflux/releases/tag/v0.1.0-beta.1">Public Beta · 0.1.0-beta.1</a>
+        <h1 id="hero-title">Jede Jahreszeit hinterlässt Spuren.</h1>
       </div>
-    </div>
-    <div class="hero-foot">
-      <div class="wrap">
-        <span>JEDE JAHRESZEIT HINTERLÄSST SPUREN</span>
-        <span>0.1.0-beta.1 · Minecraft 1.21.1 · Fabric</span>
+      <figure class="hero-photo">
+        <a class="gallery-photo" href="images/screenshots/01-hero-autumn-valley.jpg" data-gallery>
+          <img src="images/screenshots/01-hero-autumn-valley.jpg" alt="Morgensonne über einer Hütte am Fluss und einem Hang voller bunter Laubbäume." width="1280" height="720" fetchpriority="high">
+        </a>
+        <figcaption>
+          <strong>Herbst am Fluss</strong>
+          <a href="#galerie">Alle 8 Spielszenen <span aria-hidden="true">↓</span></a>
+        </figcaption>
+      </figure>
+      <div class="hero-copy">
+        <p>Im Winter begräbt eine Lawine den Weg zu deiner Hütte. Bis zum Sommer kann sich das Schmelzwasser zu einem Teich sammeln, der einen Waldbrand bremst.</p>
+        <div class="actions">
+          <a class="button" href="https://github.com/Auda29/terraflux/releases/tag/v0.1.0-beta.1">Beta herunterladen <span aria-hidden="true">↓</span></a>
+          <a href="#galerie">Galerie</a>
+          <a href="wiki.html">Wiki</a>
+        </div>
+        <p class="requirements">Minecraft Java 1.21.1 · Fabric · Einzel- &amp; Mehrspieler</p>
       </div>
     </div>
   </section>
-
-  <div class="edition">
-    <div class="wrap">
-      <span><strong>0.1.0-beta.1</strong> · Beta-Release</span>
-      <span>Minecraft 1.21.1 / Fabric · Java 21+ · NeoForge &amp; neuere Versionen geplant</span>
-    </div>
+  <div class="specs">
+    <ul class="wrap">
+      <li>4 Jahreszeiten</li>
+      <li>6 Natursysteme</li>
+      <li>Einzel- &amp; Mehrspieler</li>
+      <li>Vanilla+-Stil</li>
+      <li>Deutsch &amp; Englisch</li>
+      <li>MIT-Lizenz</li>
+    </ul>
   </div>
 
-  <section class="section wrap" id="jahreszeiten" aria-labelledby="seasons-title">
-    <div class="section-head">
-      <div>
-        <span class="index">I / Vier Jahreszeiten, sechs Systeme</span>
-        <h2 id="seasons-title">Die Welt reagiert<br/>auf jede Handlung.</h2>
-      </div>
-      <p>Statt einzelner Deko-Effekte greifen sechs gekoppelte Simulationen ineinander – vom ersten Herbstblatt am Berggipfel bis zum neuen Wald nach dem Sommerbrand.</p>
+  <section id="start" class="section paper" aria-labelledby="start-title">
+    <div class="wrap">
+      <h2 id="start-title">In 3 Schritten ins Spiel</h2>
+      <ol class="steps">
+        <li>
+          <h3>1. Fabric einrichten</h3>
+          <p>Installiere Fabric und die passende Fabric API für Minecraft Java 1.21.1.</p>
+        </li>
+        <li>
+          <h3>2. TerraFlux hinzufügen</h3>
+          <p>Lade die Beta herunter und kopiere sie in den Mods-Ordner deines Fabric-Profils.</p>
+        </li>
+        <li>
+          <h3>3. Welt sichern und losspielen</h3>
+          <p>Lege eine Sicherungskopie deiner Welt an. Starte Minecraft mit Fabric und erkunde die Oberwelt.</p>
+        </li>
+      </ol>
+      <p>Befehle, Konfiguration, Mod-Kompatibilität und Prüfsummen findest du im <a href="wiki.html">Technik-Wiki</a>.</p>
     </div>
+  </section>
 
-    <div class="seasons-grid">
-      <article class="season-card autumn">
-        <div class="season-meta">
+  <section id="galerie" class="section wrap" aria-labelledby="gallery-title">
+    <div class="section-head">
+      <h2 id="gallery-title">Bilder aus dem Spiel</h2>
+      <p>Alle acht Szenen wurden mit dem Shaderpack Complementary Reimagined aufgenommen.</p>
+    </div>
+    <div class="gallery">
+        <figure class="gallery-lead">
+          <a class="gallery-photo" href="images/screenshots/01-hero-autumn-valley.jpg" data-gallery>
+            <img src="images/screenshots/01-hero-autumn-valley.jpg" alt="Über dem Fluss stehen eine Holzhütte und ein Weizenfeld vor einem herbstlichen Berghang." width="1280" height="720" loading="lazy" decoding="async">
+          </a>
+          <figcaption><strong>Herbst im Tal.</strong> Am Fluss leuchten die ersten Baumkronen in Gold und Rostrot.</figcaption>
+        </figure>
+        <figure class="gallery-lead">
+          <a class="gallery-photo" href="images/screenshots/02-autumn-leaf-piles.jpg" data-gallery>
+            <img src="images/screenshots/02-autumn-leaf-piles.jpg" alt="Goldene Blätter fallen auf Laubhaufen neben einem mit Laternen beleuchteten Waldweg." width="1280" height="720" loading="lazy" decoding="async">
+          </a>
+          <figcaption><strong>Laub im Wind.</strong> Hinter der Mauer sammelt sich das Laub auf dem Weg.</figcaption>
+        </figure>
+        <figure>
+          <a class="gallery-photo" href="images/screenshots/03-winter-blizzard-cabin.jpg" data-gallery>
+            <img src="images/screenshots/03-winter-blizzard-cabin.jpg" alt="Dichter Schneefall hüllt die Hütte und den Wald in grauen Nebel." width="1280" height="720" loading="lazy" decoding="async">
+          </a>
+          <figcaption><strong>Mitten im Schneesturm.</strong> Das Licht der Hütte weist dir den Weg nach Hause.</figcaption>
+        </figure>
+        <figure>
+          <a class="gallery-photo" href="images/screenshots/04-winter-snowload-slope.jpg" data-gallery>
+            <img src="images/screenshots/04-winter-snowload-slope.jpg" alt="Eine Hütte mit steilem Holzdach und verschneitem Vordach am Berghang." width="1280" height="720" loading="lazy" decoding="async">
+          </a>
+          <figcaption><strong>Schnee auf dem Dach.</strong> Das Steildach bleibt frei. Auf dem flachen Vordach wächst die Schneedecke.</figcaption>
+        </figure>
+        <figure>
+          <a class="gallery-photo" href="images/screenshots/05-winter-thin-ice.jpg" data-gallery>
+            <img src="images/screenshots/05-winter-thin-ice.jpg" alt="Helle Adern durchziehen die durchscheinende Eisfläche am verschneiten Flussufer." width="1280" height="720" loading="lazy" decoding="async">
+          </a>
+          <figcaption><strong>Dünnes Eis.</strong> Vom Ufer aus friert der Fluss langsam zu.</figcaption>
+        </figure>
+        <figure>
+          <a class="gallery-photo" href="images/screenshots/06-spring-shadow-melt.jpg" data-gallery>
+            <img src="images/screenshots/06-spring-shadow-melt.jpg" alt="Frühlingssonne fällt auf Blumen und einen Schmelzwasserteich vor der Hütte." width="1280" height="720" loading="lazy" decoding="async">
+          </a>
+          <figcaption><strong>Tauwetter.</strong> Neben dem neuen Teich hält sich im Schatten der Hütte noch Schnee.</figcaption>
+        </figure>
+        <figure>
+          <a class="gallery-photo" href="images/screenshots/07-summer-drought-river.jpg" data-gallery>
+            <img src="images/screenshots/07-summer-drought-river.jpg" alt="Gelbes Gras am trockenen Hang und sattgrüne Ufer entlang des Flusses." width="1280" height="720" loading="lazy" decoding="async">
+          </a>
+          <figcaption><strong>Ein grüner Streifen.</strong> Die Dürre erfasst den Hang, doch am Fluss bleibt das Gras grün.</figcaption>
+        </figure>
+        <figure>
+          <a class="gallery-photo" href="images/screenshots/08-summer-wildfire.jpg" data-gallery>
+            <img src="images/screenshots/08-summer-wildfire.jpg" alt="Brennende Baumkronen leuchten über kleinen Setzlingen auf dunklem Boden." width="1280" height="720" loading="lazy" decoding="async">
+          </a>
+          <figcaption><strong>Nach dem Trockengewitter.</strong> Am Rand des Waldbrands wachsen schon neue Setzlinge.</figcaption>
+        </figure>
+    </div>
+  </section>
+
+  <section id="jahreszeiten" class="section season-section" aria-labelledby="seasons-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="seasons-title">Vier Jahreszeiten</h2>
+        <a href="#kreislauf">Der Kreislauf <span aria-hidden="true">↓</span></a>
+      </div>
+      <ul class="seasons">
+        <li>
           <h3>Herbst</h3>
-          <span>01 / ABKÜHLUNG</span>
-        </div>
-        <p>Höhere Blöcke sind kälter: Der Herbst beginnt oben auf dem Berg und rollt langsam ins Tal hinab.</p>
-        <ul>
-          <li>Laubbäume färben sich von Grün über Gold zu Rostrot; Fichten bleiben immergrün.</li>
-          <li>Eigene Blattpartikel zeigen, wie der Wind fallendes Laub durch die Baumkronen trägt.</li>
-          <li>Wind weht fallendes Laub zu tiefen Haufen (<code>leaf_pile</code>) hinter Wänden.</li>
-          <li>Laubhaufen ab 6 Schichten dämpfen Stürze.</li>
-        </ul>
-      </article>
-
-      <article class="season-card winter">
-        <div class="season-meta">
-          <h3>Winter &amp; Lawinen</h3>
-          <span>02 / SCHNEELAST</span>
-        </div>
-        <p>Bei Frost pausiert das natürliche Wachstum von Feldfrüchten und Setzlingen. Schnee kann sich bis zu 24 Schichten hoch auftürmen.</p>
-        <ul>
-          <li>Ungestützte Holz-Flachdächer knarzen ab 6 Schichten und können bei 8 einbrechen. Steile Dächer aus aufrechten Treppen bleiben schneefrei.</li>
-          <li>Bei Schneestürmen schützt Lederrüstung vor Frost und doppelter Erschöpfung.</li>
-          <li>Dünnes Eis bricht beim Sprinten sofort. Dünnes und dickes Eis bleiben schneefrei.</li>
-          <li>Ab 16 Schichten kann Schnee von selbst abrutschen, nach einem Schneeballtreffer schon ab 4. Baumstämme bremsen Lawinen.</li>
-        </ul>
-      </article>
-
-      <article class="season-card spring">
-        <div class="season-meta">
+          <p>Oben am Berg färben sich die ersten Birken. Der Wind trägt Blätter bis an deine Gartenmauer. Wenn sich dort genug Laub sammelt, landest du weich.</p>
+        </li>
+        <li>
+          <h3>Winter</h3>
+          <p>Beim ersten Frost wachsen deine Felder nicht mehr. Zieh im Schneesturm Leder an und schleich über dünnes Eis. Hörst du das Dach knarren, wird es Zeit, den Schnee zu räumen.</p>
+        </li>
+        <li>
           <h3>Frühling</h3>
-          <span>03 / SCHMELZWASSER</span>
-        </div>
-        <p>An sonnigen Hängen schmilzt der Schnee zuerst. Im Schatten taut er deutlich langsamer.</p>
-        <ul>
-          <li>Mit dem Sonnenstand ändert sich, wo Mauern und Pfeiler Schatten werfen.</li>
-          <li>In geschlossenen Senken können aus je vier geschmolzenen Schichten echte Wasserquellen (<code>minecraft:water</code>) entstehen.</li>
-          <li>An Flüssen und anderen zusammenhängenden Gewässern kann das Wasser über niedrige Ufer treten und Feldfrüchte wegspülen. TerraFlux erfasst die neuen Quellen und baut alte <code>terraflux:meltwater</code>-Blöcke nach und nach ab.</li>
-          <li>Kahle Laubbäume treiben vom Tal bis zum Gipfel wieder aus, solange ihr Stamm steht.</li>
-        </ul>
-      </article>
-
-      <article class="season-card summer">
-        <div class="season-meta">
+          <p>In der Sonne taut der Hang, im Schatten liegt noch Schnee. Pflanze dein Getreide etwas höher am Ufer, damit das Schmelzwasser die junge Saat verschont.</p>
+        </li>
+        <li>
           <h3>Sommer</h3>
-          <span>04 / DÜRRE &amp; FEUER</span>
-        </div>
-        <p>Hitze trocknet flache Pfützen aus und färbt Gras gelb – nur rund um Wasser bleibt die Landschaft grün.</p>
-        <ul>
-          <li>Flache Schmelzwasserteiche verdunsten schneller als tiefe, breite Teiche.</li>
-          <li>Bei trockenen Sommergewittern können Blitze auf dürrem Gras Waldbrände auslösen. Wind treibt die Flammen an, Regen und feuchte Ufer hemmen die Ausbreitung.</li>
-          <li>Auf verkohltem Boden (<code>charred_ground</code>) ist die Wachstumschance von Setzlingen 3,5-mal so hoch.</li>
-          <li>Auf verkohlten Flächen kann wieder Gras wachsen. Regen beschleunigt die Erholung.</li>
-        </ul>
-      </article>
+          <p>Auf der Wiese wird das Gras gelb. Ein Blitz kann es entzünden, und der Wind trägt die Flammen bis zu deinem Haus. Am feuchten Flussufer bist du besser geschützt.</p>
+        </li>
+      </ul>
     </div>
   </section>
 
-  <section class="section paper" id="kreislauf" aria-labelledby="cycle-title">
+  <section id="kreislauf" class="section paper" aria-labelledby="cycle-title">
+    <div class="wrap split">
+      <div class="section-copy">
+        <h2 id="cycle-title">Was aus einem gefällten Wald wird</h2>
+        <p>Eine Entscheidung im Herbst verändert den Hang hinter deiner Hütte für ein ganzes Jahr.</p>
+      </div>
+      <ol class="route">
+        <li>
+          <strong>Brennholz für den Winter</strong>
+          <p>Du fällst die Bäume oberhalb der Hütte. Jetzt fehlen die Stämme, die den Schnee am Hang aufhalten.</p>
+        </li>
+        <li>
+          <strong>Eine Lawine löst sich</strong>
+          <p>Nach dem Sturm reicht ein Schneeball. Der Schnee rutscht durch die Schneise bis in die Mulde vor deiner Tür.</p>
+        </li>
+        <li>
+          <strong>Ein Teich entsteht</strong>
+          <p>Die Frühlingssonne taut den Schnee auf. In der Senke sammelt sich das Schmelzwasser.</p>
+        </li>
+        <li>
+          <strong>Das Feuer wird langsamer</strong>
+          <p>Im Sommer schlägt ein Blitz ein. Am feuchten Teichufer breiten sich die Flammen langsamer aus.</p>
+        </li>
+        <li>
+          <strong>Der Wald kehrt zurück</strong>
+          <p>Auf dem verkohlten Boden sprießen neue Setzlinge. Sind sie groß genug, bremsen ihre Stämme die nächste Lawine.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="stadium" id="download" aria-labelledby="download-title">
     <div class="wrap">
-      <div class="section-head">
-        <div>
-          <span class="index">II / Emergent Survival</span>
-          <h2 id="cycle-title">Eine Kette aus<br/>Ursache und Wirkung.</h2>
-        </div>
-        <p>Holzt du den Wald hinter deinem Haus für Brennholz ab, spürst du die Konsequenzen über das ganze Jahr hinweg.</p>
+      <h2 id="download-title">Wo baust du deine Hütte?</h2>
+      <div class="actions">
+        <a class="button" href="https://github.com/Auda29/terraflux/releases/tag/v0.1.0-beta.1">Beta herunterladen <span aria-hidden="true">↓</span></a>
+        <a href="wiki.html">Technik-Wiki</a>
       </div>
-
-      <div class="cycle-grid">
-        <article class="cycle-step">
-          <span class="number">01</span>
-          <h3>Wald abgeholzt</h3>
-          <p>Du schlägst Holz vor dem Winter – und entfernst damit den natürlichen Lawinenschutz am Berghang.</p>
-        </article>
-        <article class="cycle-step">
-          <span class="number">02</span>
-          <h3>Lawine begräbt das Haus</h3>
-          <p>Nach Tagen im Schneesturm genügt ein einzelner Schneeball: Die ungeschützte Schneise rutscht ins Tal.</p>
-        </article>
-        <article class="cycle-step">
-          <span class="number">03</span>
-          <h3>Schmelzwasser wird zum Teich</h3>
-          <p>In einer geschlossenen Senke kann sich im Frühling das Schmelzwasser der Lawine sammeln.</p>
-        </article>
-        <article class="cycle-step">
-          <span class="number">04</span>
-          <h3>Teich stoppt den Waldbrand</h3>
-          <p>Bei einem trockenen Sommergewitter entzündet ein Blitz das Gras. Am feuchten Teichufer kann das Feuer erlöschen.</p>
-        </article>
-        <article class="cycle-step">
-          <span class="number">05</span>
-          <h3>Asche nährt neue Bäume</h3>
-          <p>Je nach Biom und Platz können auf verkohltem Boden neue Setzlinge sprießen.</p>
-        </article>
-        <article class="cycle-step">
-          <span class="number">06</span>
-          <h3>Neue Bäume am Hang</h3>
-          <p>Neue Baumstämme können die nächste Lawine bremsen.</p>
-        </article>
-      </div>
-
-      <div class="systems-strip">
-        <strong>Die 6 Basissysteme:</strong>
-        <span>1. Temperatur &amp; Jahreszeiten</span> ·
-        <span>2. Wind &amp; Wetter</span> ·
-        <span>3. Schichtenphysik &amp; Lawinen</span> ·
-        <span>4. Wärme &amp; Sonnenschatten</span> ·
-        <span>5. Hydrologie &amp; Eis</span> ·
-        <span>6. Vegetation &amp; Feuer</span>
-      </div>
-    </div>
-  </section>
-
-  <section class="section download-section" id="download" aria-labelledby="download-title">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <span class="index">III / Download &amp; Start</span>
-          <h2 id="download-title">0.1.0-beta.1<br/>ausprobieren.</h2>
-        </div>
-        <p>Für Minecraft Java 1.21.1 mit Fabric. Die Installation dauert nur wenige Schritte.</p>
-      </div>
-
-      <div class="download-layout">
-        <div class="download-info">
-          <p>Lade die JAR-Datei aus dem GitHub Release herunter und prüfe sie optional gegen die mitgelieferte <code>SHA256SUMS.txt</code>.</p>
-          <div class="platform-links">
-            <a class="platform-link" href="https://github.com/Auda29/terraflux/releases/tag/v0.1.0-beta.1">GitHub Release v0.1.0-beta.1 <span aria-hidden="true">↗</span></a>
-            <a class="platform-link" href="https://github.com/Auda29/terraflux/blob/main/docs/players/PLAYER_GUIDE.md">Spieler-Guide &amp; Commands <span aria-hidden="true">↗</span></a>
-            <a class="platform-link" href="https://github.com/Auda29/terraflux/blob/main/docs/PLAN.md">Architektur- &amp; Master-Plan <span aria-hidden="true">↗</span></a>
-            <a class="platform-link" href="https://github.com/Auda29/terraflux/issues/new/choose">Fehler melden (Issue Tracker) <span aria-hidden="true">↗</span></a>
-          </div>
-          <p class="alpha-note">
-            <strong>Beta-Hinweis:</strong> Sichere deine Spielstände vor dem Upgrade. Live-Spieltests mit Dedicated Server, Client, Lithium, Sodium und Iris (ohne Shaderpacks) sind bestanden; Hardware-GPU-Treiber, Shaderpacks und große Mehrspieler-Dauerlast sind noch offen.
-          </p>
-        </div>
-
-        <div class="download-box">
-          <h3>Fabric 1.21.1</h3>
-          <div class="version">v0.1.0-beta.1 · Beta</div>
-          <dl class="requirement">
-            <dt>Minecraft &amp; Java</dt>
-            <dd>Minecraft Java 1.21.1 · Java 21+</dd>
-            <dt>Benötigte Abhängigkeiten</dt>
-            <dd>Fabric Loader &gt;= 0.16.0 · Fabric API (1.21.1)</dd>
-            <dt>Multiplayer</dt>
-            <dd>Auf Server und allen Clients installieren</dd>
-          </dl>
-          <p class="file-name">terraflux-0.1.0-beta.1+mc1.21.1.jar<br/>+ SHA256SUMS.txt</p>
-          <a class="button primary" href="https://github.com/Auda29/terraflux/releases/tag/v0.1.0-beta.1">Zum GitHub Release <span aria-hidden="true">↗</span></a>
-          <p class="small">Konfiguration nach dem ersten Start unter <code>config/terraflux.json</code>.</p>
-        </div>
-      </div>
-
-      <div class="install">
-        <article>
-          <span>01</span>
-          <h3>Fabric installieren</h3>
-          <p>Installiere Fabric Loader für Minecraft 1.21.1 und lade die passende Fabric API herunter.</p>
-        </article>
-        <article>
-          <span>02</span>
-          <h3>In mods/ kopieren</h3>
-          <p>Lege TerraFlux und Fabric API gemeinsam in deinen <code>.minecraft/mods</code>-Ordner.</p>
-        </article>
-        <article>
-          <span>03</span>
-          <h3>Direkt testen</h3>
-          <p>Hol dir Überlebenstipps mit <code>/terraflux help</code>. Prüfe mit <code>/terraflux</code> Jahreszeit und Wind und mit <code>/terraflux inspect</code> die Umgebung. Mit Berechtigungsstufe 2 lädt <code>/terraflux reload</code> die Konfiguration neu.</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <section class="section wrap" id="faq" aria-labelledby="faq-title">
-    <div class="section-head">
-      <div>
-        <span class="index">IV / Häufige Fragen</span>
-        <h2 id="faq-title">Gut zu wissen.</h2>
-      </div>
-      <p>Antworten zu Dacheinstürzen, Performance, Modpacks und geplanten Versionen.</p>
-    </div>
-
-    <div class="faq">
-      <details>
-        <summary>Welche Dächer können im Winter einbrechen?</summary>
-        <p>Ungestützte Bereiche flacher Holzdächer (Bretter, obere und doppelte Holzstufen in <code>#terraflux:collapsible_roofs</code>) knarzen ab 6 Schichten und können ab 8 einbrechen. Stützen schützen bis zu 3 Blöcke weit in den vier Himmelsrichtungen. Setze <code>roofCollapseEnabled</code> auf <code>false</code>, um Einstürze abzuschalten.</p>
-      </details>
-      <details>
-        <summary>Kommt TerraFlux auch für NeoForge und neuere Minecraft-Versionen?</summary>
-        <p>Der Kern unter <code>dev.terraflux.core.*</code> besteht aus reinem Java und kommt ohne Mappings aus. Die Fabric-Anbindung unter <code>dev.terraflux.fabric.*</code> nutzt Mojang Official Mappings. NeoForge und neuere Minecraft-Versionen sind für Phase 7 geplant.</p>
-      </details>
-      <details>
-        <summary>Funktioniert TerraFlux mit Sodium, Lithium und Iris?</summary>
-        <p>Ja — die Mod nutzt Standard-Blockmodelle, MixinExtras-Wrapper und Fabric-Farbprovider und wurde im Live-Spieltest gemeinsam mit <strong>Lithium 0.15.4</strong>, <strong>Sodium 0.8.13</strong> und <strong>Iris 1.8.14-beta.1</strong> (ohne Shaderpacks) erfolgreich geprüft. Tests mit externen Shaderpacks stehen noch aus.</p>
-      </details>
-      <details>
-        <summary>Darf ich TerraFlux in Modpacks nutzen?</summary>
-        <p>Ja, TerraFlux steht unter der <strong>MIT-Lizenz</strong> – inklusive Nutzung und Weitergabe in Modpacks unter Beibehaltung des Lizenzhinweises.</p>
-      </details>
     </div>
   </section>
 </main>
 
-<footer class="footer">
-  <div class="wrap">
-    <div class="footer-brand">TerraFlux</div>
-    <div class="footer-links">
-      <a href="https://github.com/Auda29/terraflux">GitHub</a>
-      <a href="https://github.com/Auda29/terraflux/releases">Releases</a>
-      <a href="https://github.com/Auda29/terraflux/blob/main/CREDITS.md">Credits</a>
-      <a href="https://github.com/Auda29/terraflux/blob/main/LICENSE">MIT License</a>
-      <a href="en.html" hreflang="en" lang="en" data-language-link>English Version</a>
+<dialog class="lightbox" data-lightbox aria-label="Spielszenen" aria-describedby="lightbox-keys">
+  <div class="lightbox-controls">
+    <div>
+      <button type="button" data-previous aria-label="Vorheriges Bild">←</button>
+      <button type="button" data-next aria-label="Nächstes Bild">→</button>
     </div>
-    <p class="footer-note">Inspiriert vom Jahreszeiten-Konzeptvideo „I added seasons to Minecraft“ (@mynekraft01). Unabhängiges Open-Source-Projekt, nicht offiziell mit Mojang oder Microsoft verbunden.</p>
+    <span class="lightbox-count" aria-hidden="true" data-count></span>
+    <button type="button" data-zoom aria-pressed="false" aria-controls="lightbox-view">Zoom</button>
+    <button type="button" data-close autofocus>Schließen</button>
+  </div>
+  <figure>
+    <div id="lightbox-view" role="region" aria-label="Bildausschnitt" tabindex="0">
+      <img width="1280" height="720" alt="">
+    </div>
+    <figcaption aria-live="polite" aria-atomic="true"><span class="sr-only" data-position></span><span data-caption></span></figcaption>
+  </figure>
+  <p id="lightbox-keys">Mit ← und → blättern, mit Pos1 und Ende zum ersten und letzten Bild springen, mit Esc schließen. Im Zoom verschieben die Pfeiltasten den Ausschnitt.</p>
+</dialog>
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <a class="brand" href="index.html">TerraFlux</a>
+      <p>Inspiriert von „I added seasons to Minecraft“ von @mynekraft01. Unabhängiges Open-Source-Projekt ohne Verbindung zu Mojang oder Microsoft.</p>
+    </div>
+    <div class="footer-links">
+      <a href="wiki.html">Wiki</a>
+      <a href="https://github.com/Auda29/terraflux/releases">Releases</a>
+      <a href="https://github.com/Auda29/terraflux/issues/new/choose">Fehler melden</a>
+      <a href="https://github.com/Auda29/terraflux/blob/main/CREDITS.md">Credits</a>
+      <a href="https://github.com/Auda29/terraflux/blob/main/LICENSE">MIT-Lizenz</a>
+      <a href="https://github.com/Auda29/terraflux">GitHub</a>
+      <a href="en.html" lang="en" hreflang="en" data-language-link>English</a>
+    </div>
   </div>
 </footer>
 </body>

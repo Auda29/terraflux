@@ -1,7 +1,9 @@
-// Keep links usable for keyboard navigation and opening sections in a new tab.
+'use strict';
+
+// Wiki anchors and shared IDs stay identical across translations.
 const sections = {
-  de: { '#seasons': '#jahreszeiten', '#cycle': '#kreislauf' },
-  en: { '#jahreszeiten': '#seasons', '#kreislauf': '#cycle' }
+  de: { '#gallery': '#galerie', '#seasons': '#jahreszeiten', '#cycle': '#kreislauf' },
+  en: { '#galerie': '#gallery', '#jahreszeiten': '#seasons', '#kreislauf': '#cycle' }
 };
 
 function updateLanguageLinks() {

@@ -1,7 +1,7 @@
 # TerraFlux Documentation
 
 - **Website**
-  - [Website (DE)](https://auda29.github.io/terraflux/) · [Website (EN)](https://auda29.github.io/terraflux/en.html)
+  - [Website (DE)](https://auda29.github.io/terraflux/) · [Website (EN)](https://auda29.github.io/terraflux/en.html) · [Technik-Wiki (DE)](https://auda29.github.io/terraflux/wiki.html) · [Technical Wiki (EN)](https://auda29.github.io/terraflux/wiki-en.html)
 - **Players**
   - [Installation and dependencies](players/INSTALLATION.md)
   - [Player guide & commands](players/PLAYER_GUIDE.md)

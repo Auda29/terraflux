@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TerraFlux · Technik-Wiki</title>
+  <meta name="description" content="Installation, Befehle, Konfiguration, Spielmechaniken, Mod-Kompatibilität und Prüfsummen für TerraFlux auf Minecraft Java 1.21.1 mit Fabric.">
+  <meta name="theme-color" content="#112923">
+  <link rel="canonical" href="https://auda29.github.io/terraflux/wiki.html">
+  <link rel="alternate" hreflang="de" href="https://auda29.github.io/terraflux/wiki.html">
+  <link rel="alternate" hreflang="en" href="https://auda29.github.io/terraflux/wiki-en.html">
+  <link rel="alternate" hreflang="x-default" href="https://auda29.github.io/terraflux/wiki.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="TerraFlux">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:url" content="https://auda29.github.io/terraflux/wiki.html">
+  <meta property="og:title" content="TerraFlux · Technik-Wiki">
+  <meta property="og:description" content="Installation, Befehle, Konfiguration, Spielmechaniken, Mod-Kompatibilität und Prüfsummen für TerraFlux auf Minecraft Java 1.21.1 mit Fabric.">
+  <meta property="og:image" content="https://auda29.github.io/terraflux/images/screenshots/01-hero-autumn-valley.jpg">
+  <meta property="og:image:alt" content="Eine Holzhütte über dem Fluss in einem herbstlichen Minecraft-Tal">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="720">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="TerraFlux · Technik-Wiki">
+  <meta name="twitter:description" content="Installation, Befehle, Konfiguration, Spielmechaniken, Mod-Kompatibilität und Prüfsummen für TerraFlux auf Minecraft Java 1.21.1 mit Fabric.">
+  <meta name="twitter:image" content="https://auda29.github.io/terraflux/images/screenshots/01-hero-autumn-valley.jpg">
+  <meta name="twitter:image:alt" content="Eine Holzhütte über dem Fluss in einem herbstlichen Minecraft-Tal">
+  <link rel="icon" href="site-assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/favicon.png">
+  <link rel="stylesheet" href="site.css">
+  <script defer src="language.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt</a>
+<header class="site-header">
+  <nav class="wrap masthead" aria-label="Hauptnavigation">
+    <a class="brand" href="index.html"><img src="site-assets/favicon.svg" width="36" height="36" alt="">TerraFlux</a>
+    <div class="nav-links">
+      <a href="index.html#start">Start</a>
+      <a href="index.html#galerie">Galerie</a>
+      <a href="index.html#jahreszeiten">Jahreszeiten</a>
+      <a href="wiki.html" aria-current="page">Wiki</a>
+      <a class="download-link" href="https://github.com/Auda29/terraflux/releases/tag/v0.1.0-beta.1">Download</a>
+    </div>
+    <div class="language" role="group" aria-label="Sprache">
+      <a href="wiki.html" lang="de" hreflang="de" aria-label="DE · Deutsch" data-language-link aria-current="page">DE</a>
+      <a href="wiki-en.html" lang="en" hreflang="en" aria-label="EN · English" data-language-link>EN</a>
+    </div>
+  </nav>
+</header>
+<main id="main" tabindex="-1">
+  <section class="hero guide-hero" aria-labelledby="wiki-title">
+    <div class="wrap hero-copy">
+      <a class="release-badge" href="https://github.com/Auda29/terraflux/releases/tag/v0.1.0-beta.1">Public Beta · 0.1.0-beta.1</a>
+      <h1 id="wiki-title">Technik-Wiki</h1>
+      <p>Richte TerraFlux für deine Welt oder deinen Server ein, passe die Jahreszeiten an und prüfe, welche Mods zusammen getestet wurden.</p>
+    </div>
+  </section>
+  <div class="paper guide-main section">
+    <div class="wrap">
+      <nav class="guide-nav" aria-label="Wiki-Abschnitte">
+        <h2 class="guide-nav-title">Inhalt</h2>
+        <ul>
+          <li><a href="#installation">Installation</a></li>
+          <li><a href="#commands">Befehle</a></li>
+          <li><a href="#config">Konfiguration</a></li>
+          <li><a href="#mechanics">Spielmechaniken</a></li>
+          <li><a href="#compatibility">Kompatibilität</a></li>
+          <li><a href="#checksums">Prüfsummen</a></li>
+        </ul>
+      </nav>
+      <div class="guide-content">
+        <section id="installation" aria-labelledby="installation-title">
+          <h2 id="installation-title">Installation</h2>
+          <p>Sichere vor dem ersten Test und vor jedem Upgrade deine Welten und <code>config/terraflux.json</code>. Entferne ältere TerraFlux-JARs aus dem Mods-Ordner.</p>
+          <table>
+            <thead>
+              <tr><th scope="col">Komponente</th><th scope="col">Version</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Minecraft</th><td>Java Edition <code>1.21.1</code></td></tr>
+              <tr><th scope="row">Java</th><td><code>21+</code></td></tr>
+              <tr><th scope="row">Fabric Loader</th><td><code>&gt;= 0.16.0</code> · getestet mit <code>0.20.1</code></td></tr>
+              <tr><th scope="row">Fabric API</th><td>Für 1.21.1 · getestet mit <code>0.116.19+1.21.1</code></td></tr>
+            </tbody>
+          </table>
+          <ol>
+            <li>Installiere Fabric Loader für Minecraft Java 1.21.1. Lade Fabric API und TerraFlux aus den unten verlinkten Quellen herunter.</li>
+            <li>Prüfe die TerraFlux-Datei wie unter „Prüfsummen“ beschrieben. Im Einzelspieler gehören beide JARs in <code>.minecraft/mods</code> deines Spielprofils.</li>
+            <li>Im Mehrspieler sind dieselbe TerraFlux-Version und die passende Fabric API auf dem Fabric-Server und auf jedem Client Pflicht. TerraFlux registriert eigene Blöcke und synchronisiert Klima und Wind.</li>
+            <li>Starte das Fabric-Profil und probiere in der Oberwelt <code>/terraflux help</code> aus.</li>
+          </ol>
+          <div class="guide-links">
+            <a href="https://fabricmc.net/use/">Fabric Loader</a>
+            <a href="https://modrinth.com/mod/fabric-api/versions?g=1.21.1">Fabric API</a>
+            <a href="https://github.com/Auda29/terraflux/releases/tag/v0.1.0-beta.1">TerraFlux v0.1.0-beta.1</a>
+            <a href="#checksums">Prüfsummen</a>
+          </div>
+          <details class="encounter">
+            <summary>Upgrade älterer Welten</summary>
+            <p>Vorhandene Werte bleiben erhalten. Für die Höhenabkühlung ab Alpha 4 setze <code>altitudeLapseRate</code> auf <code>0.010</code>. Der alte Block <code>terraflux:meltwater</code> bleibt zum Laden alter Welten registriert und verschwindet nach und nach durch zufällige Blockticks. Neues Schmelzwasser nutzt <code>minecraft:water</code>.</p>
+          </details>
+        </section>
+
+        <section id="commands" aria-labelledby="commands-title">
+          <h2 id="commands-title">Befehle</h2>
+          <p>Im Chat beginnt jeder Befehl mit <code>/</code>. In der Serverkonsole lässt du den Schrägstrich weg. Für Änderungen brauchst du Berechtigungsstufe 2 oder höher.</p>
+          <table>
+            <thead>
+              <tr><th scope="col">Befehl</th><th scope="col">Rechte</th><th scope="col">Ergebnis</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row"><code>/terraflux</code><br><code>/terraflux status</code></th><td data-label="Rechte">Alle</td><td>Jahr, Jahreszeit, Tag, Fortschritt und Wind der Oberwelt. Spieler sehen zusätzlich die lokale Temperatur und Klimazone.</td></tr>
+              <tr><th scope="row"><code>/terraflux temp</code></th><td data-label="Rechte">Alle</td><td>Temperatur und Klimazone an der Befehlsposition in der geladenen Oberwelt. Zeigt die Beiträge von Biom, Jahreszeit, Höhe, Wetter und Wärmequellen.</td></tr>
+              <tr><th scope="row"><code>/terraflux inspect</code></th><td data-label="Rechte">Alle</td><td>Lokal werden Chunk, Temperatur, Klimazone, Laubphase, ruhende Blätter, Feuchte und Sonne angezeigt. Bei einem Schneesturm steht unter Deckung hinter der Intensität <code>(geschützt)</code>. Global siehst du die Lawinen- und Wasserwarteschlangen sowie Belegung und Limits der Speicher.</td></tr>
+              <tr><th scope="row"><code>/terraflux help</code></th><td data-label="Rechte">Alle</td><td>Vier Überlebenstipps mit Spielerbefehlen, einer pro Jahreszeit.</td></tr>
+              <tr><th scope="row"><code>/terraflux season set &lt;season&gt;</code></th><td data-label="Rechte">Stufe 2</td><td>Springt zum ersten Tag der gewählten Jahreszeit. <code>spring</code> / <code>frühling</code> / <code>fruehling</code>, <code>summer</code> / <code>sommer</code>, <code>autumn</code> / <code>fall</code> / <code>herbst</code>, <code>winter</code>.</td></tr>
+              <tr><th scope="row"><code>/terraflux wind set &lt;angle&gt; &lt;speed&gt;</code></th><td data-label="Rechte">Stufe 2</td><td>Windrichtung (0–360°, 0° nach Osten) und Stärke (0–1) manuell festlegen.</td></tr>
+              <tr><th scope="row"><code>/terraflux wind auto</code></th><td data-label="Rechte">Stufe 2</td><td>Schaltet wieder auf automatischen Wind.</td></tr>
+              <tr><th scope="row"><code>/terraflux reload</code></th><td data-label="Rechte">Stufe 2</td><td>Prüft die Konfiguration. Bei Erfolg erhalten alle verbundenen Clients aktuelle Klimadaten.</td></tr>
+            </tbody>
+          </table>
+          <p>Lokale Werte bei <code>status</code> und <code>inspect</code> erfordern einen Spieler in geladenen Chunks der Oberwelt. Die Konsole erhält globale Werte und bei <code>inspect</code> einen Strich für die lokale Sturmstärke. <code>temp</code> prüft die Position der Befehlsquelle und benötigt dort geladene Chunks der Oberwelt.</p>
+        </section>
+
+        <section id="config" aria-labelledby="config-title">
+          <h2 id="config-title">Konfiguration</h2>
+          <p>Bearbeite <code>config/terraflux.json</code> im Spiel- oder Serververzeichnis und führe <code>/terraflux reload</code> aus. Fehlt die Datei, legt TerraFlux sie mit den Standardwerten an.</p>
+          <table>
+            <thead>
+              <tr><th scope="col">Parameter</th><th scope="col">Standard</th><th scope="col">Wirkung und Bereich</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row"><code>seasonLengthDays</code></th><td data-label="Standard"><code>12</code></td><td>Tage pro Jahreszeit (1–365)</td></tr>
+              <tr><th scope="row"><code>seasonAnnouncementEnabled</code></th><td data-label="Standard"><code>true</code></td><td>Jahreszeitenwechsel in der Aktionsleiste anzeigen</td></tr>
+              <tr><th scope="row"><code>seasonalAmplitude</code></th><td data-label="Standard"><code>0.75</code></td><td>Stärke der jährlichen Temperaturschwankung (0.1–2.0)</td></tr>
+              <tr><th scope="row"><code>altitudeLapseRate</code></th><td data-label="Standard"><code>0.010</code></td><td>Abkühlung je Block über dem Meeresspiegel (0–0.1)</td></tr>
+              <tr><th scope="row"><code>blizzardTempThreshold</code></th><td data-label="Standard"><code>0.05</code></td><td>Unter dieser Temperatur sind Schneestürme möglich (−2.0–1.0)</td></tr>
+              <tr><th scope="row"><code>blizzardWindThreshold</code></th><td data-label="Standard"><code>0.65</code></td><td>Wind muss diesen Wert übersteigen (0.1–1.0)</td></tr>
+              <tr><th scope="row"><code>blizzardHungerMultiplier</code></th><td data-label="Standard"><code>2.0</code></td><td>Erschöpfungsfaktor im Schneesturm (1.0–5.0)</td></tr>
+              <tr><th scope="row"><code>roofCollapseEnabled</code></th><td data-label="Standard"><code>true</code></td><td>Dacheinstürze zulassen</td></tr>
+              <tr><th scope="row"><code>flatRoofBreakLayers</code></th><td data-label="Standard"><code>8</code></td><td>Schneeschichten bis zum Einsturz (2–24)</td></tr>
+              <tr><th scope="row"><code>roofSupportRadius</code></th><td data-label="Standard"><code>3</code></td><td>Stützradius in Blöcken (1–8)</td></tr>
+              <tr><th scope="row"><code>avalancheDiffThreshold</code></th><td data-label="Standard"><code>2</code></td><td>Höhenunterschied der Oberflächen in Schichten (1–16)</td></tr>
+              <tr><th scope="row"><code>avalancheBudgetPerTick</code></th><td data-label="Standard"><code>16</code></td><td>Maximale Lawinenprüfungen pro Tick (1–128)</td></tr>
+              <tr><th scope="row"><code>snowToMeltwaterRatio</code></th><td data-label="Standard"><code>4</code></td><td>Geschmolzene Schichten je Quelle (1–16)</td></tr>
+              <tr><th scope="row"><code>waterMoistureRadius</code></th><td data-label="Standard"><code>4</code></td><td>Feuchteradius in Blöcken (0–8). 0 deaktiviert den Schutz.</td></tr>
+              <tr><th scope="row"><code>charredGrowthMultiplier</code></th><td data-label="Standard"><code>3.5</code></td><td>Wachstumsfaktor für Setzlinge auf verkohltem Boden (0–7)</td></tr>
+              <tr><th scope="row"><code>syncIntervalTicks</code></th><td data-label="Standard"><code>100</code></td><td>Ticks zwischen Klima-Updates (20–24 000)</td></tr>
+            </tbody>
+          </table>
+          <h3>Was beim Neuladen passiert</h3>
+          <p>Verwende genau ein JSON-Objekt, die Schreibweise aus der Tabelle, Zahlen ohne Anführungszeichen und nur <code>true</code> oder <code>false</code> in Kleinbuchstaben. Unbekannte oder doppelte Schlüssel, falsche Typen und ungültiges JSON brechen den Vorgang ab. Die Datei bleibt unverändert. Es gelten die letzten gültigen Werte, beim ersten Start die Standardwerte. Prüfe Pfad und Fehlermeldung im Log, korrigiere die Datei und lade sie erneut.</p>
+          <p>TerraFlux ergänzt fehlende Werte und begrenzt Zahlen auf den erlaubten Bereich. Es schreibt nur geänderte, gültige Daten in eine beschreibbare Datei zurück. Eine gültige schreibgeschützte Datei wird ohne Überschreiben geladen. Scheitert das Anlegen einer fehlenden Datei, bleiben die bisherigen Werte aktiv.</p>
+        </section>
+
+        <section id="mechanics" aria-labelledby="mechanics-title">
+          <h2 id="mechanics-title">Spielmechaniken</h2>
+          <p>Die Simulation läuft in <code>minecraft:overworld</code>. Mit den Standardwerten dauern die vier Jahreszeiten je 12 Tage, ein Jahr also 48 Minecraft-Tage. Die folgenden Schwellen gelten für diese Einstellungen.</p>
+          <details class="encounter">
+            <summary>Temperatur, Frost und Schneestürme</summary>
+            <p>Die Temperaturen sind Minecraft-Werte. Unter 0,15 pausiert das natürliche Wachstum von Feldfrüchten, Kürbis- und Melonenpflanzen sowie Setzlingen. Niederschlag bei weniger als 0,05 und einer Windstärke über 0,65 löst einen Schneesturm aus. Unter freiem Himmel drohen Frost und doppelte Erschöpfung. Lederrüstung schützt vor beidem.</p>
+          </details>
+          <details class="encounter">
+            <summary>Laubfall und Austrieb</summary>
+            <p>Das Datapack-Tag <code>#terraflux:deciduous_leaves</code> umfasst unter anderem Eiche und Birke. Ab 54 % des Jahres fällt ihr Laub unter 0,32. Der Wind häuft es hinter Hindernissen an. Ab 6 Schichten dämpft <code>terraflux:leaf_pile</code> Stürze. Fichte und Tropenbaum bleiben über <code>#terraflux:evergreen_leaves</code> grün.</p>
+            <p>Bleibt der Stamm stehen, kann das Laub im Frühling und Sommer über 0,50 nachwachsen. Ab 22 % des Jahres ist das bis zum Herbst auch auf kalten Gipfeln möglich.</p>
+          </details>
+          <details class="encounter">
+            <summary>Dachlast und Stützen</summary>
+            <p>Unter <code>#terraflux:collapsible_roofs</code> fallen standardmäßig Bretter sowie obere und doppelte Holzstufen. Ungestützte Flachdächer knarren bei 6 oder 7 Schichten und können ab 8 einstürzen. Eine tragfähige Stütze in einer der vier Himmelsrichtungen schützt bis zu 3 Blöcke weit. Auch Mauern und Zäune können tragen.</p>
+            <p>Untere Stufen sind ausgenommen. Aufrechte Treppen bleiben schneefrei. Mit <code>roofCollapseEnabled</code> auf <code>false</code> schaltest du Einstürze ab.</p>
+          </details>
+          <details class="encounter">
+            <summary>Schneedecke und Lawinen</summary>
+            <p>Verwehungen erreichen 24 Schichten. Am Hang reichen 16 für einen spontanen Abgang, ab 4 können Schneebälle oder benachbarte Lawinen ihn auslösen. Ein Schneeball fügt keinen Schnee hinzu. Pro Rutsch bewegen sich 4–8 Schichten talwärts und können ins Flache auslaufen.</p>
+            <p>Der Höhenunterschied beträgt standardmäßig 2 Schichten, das Budget 16 Prüfungen pro Tick. <code>#terraflux:avalanche_stoppers</code> enthält <code>#minecraft:logs</code>. Selbst gesetzte volle <code>minecraft:snow_block</code>-Blöcke sind vor Bewegung und Schmelze geschützt. Gewöhnliche <code>minecraft:snow</code>-Schichten bleiben saisonal.</p>
+          </details>
+          <details class="encounter">
+            <summary>Dünnes Eis und sicheres Auftauchen</summary>
+            <p>Gewässer frieren vom Rand her zu. Dünnes und dickes Eis bleiben schneefrei. Schleiche über die hellen Adern im dünnen Eis. Wiederholte Schritte erzeugen Risse, Sprinten und ein Sturz aus mindestens einem Block Höhe brechen es sofort.</p>
+            <p>Nach Einbruch oder Abbau bleibt das Loch mindestens 160 Ticks (8 Sekunden) offen. Solange sich ein Lebewesen außerhalb des Zuschauermodus oder ein Boot im Loch oder direkt darunter befindet, friert es auch danach nicht zu.</p>
+          </details>
+          <details class="encounter">
+            <summary>Schmelzwasser und Überschwemmungen</summary>
+            <p>Der Sonnenstand verschiebt den Schatten von Bäumen und Mauern. Im Schatten taut Schnee langsamer. Blockwärme kann ihn ohne Abfluss verdampfen. Natürliches Tauwasser sammelt sich je Säule, bis der Schnee weg ist. Das Verhältnis ist 4:1. Vier Schichten können in einer Senke eine echte Quelle <code>minecraft:water</code> bilden. Auf offenem, ebenem Boden versickert das Wasser.</p>
+            <p>An niedrigen Ufern kann Wasser Feldfrüchte wegspülen. 8 zusammenhängende, nicht erfasste Oberflächenquellen oder eine Ausdehnung von 4 Blöcken entlang einer Achse genügen. Das gilt auch für künstliche Teiche. Ein isoliertes 2×2-Becken reicht nicht aus.</p>
+            <p>Die Quellen bleiben beim Gefrieren und Tauen erfasst und zählen nicht für unendliche Wasserquellen. Schöpfst du sie mit einem Eimer ab oder ersetzt sie, entfällt der Eintrag.</p>
+          </details>
+          <details class="encounter">
+            <summary>Dürre, Waldbrand und neuer Wald</summary>
+            <p>Nur im Sommer zählt eine Umgebungstemperatur über 0,95 als Dürre. Sonst zeigt die Anzeige „Heiß“. Flaches Schmelzwasser verdunstet schneller als ein tiefer Teich. Natürliche Pfützen mit 1–2 Blöcken können austrocknen. Offene 2×2-Brunnen und 1×3-Gräben bleiben geschützt.</p>
+            <p>Blitze bei Trockengewittern können dürres Gras entzünden. Bei aktivem <code>doFireTick</code> treibt Wind das Feuer bis zu Holzbauten. Regen und eine Feuchtezone von 4 Blöcken um Wasser hemmen die Ausbreitung. Auf <code>terraflux:charred_ground</code> haben Setzlinge die 3,5-fache Wachstumschance. Regen hilft dem Gras, zurückzukehren.</p>
+          </details>
+          <details class="encounter">
+            <summary>Geräusche und Untertitel</summary>
+            <p>Drei eigene Sound-Events nutzen Vanilla-Sounds und deutsche sowie englische Untertitel. <code>terraflux:block.roof.creak</code> warnt vor Dachlast, <code>terraflux:block.thin_ice.crack</code> vor Rissen im Eis und <code>terraflux:block.leaf_pile.cushion</code> erklingt beim abgefederten Sturz.</p>
+          </details>
+        </section>
+
+        <section id="compatibility" aria-labelledby="compatibility-title">
+          <h2 id="compatibility-title">Kompatibilität</h2>
+          <h3>Getestete Kombinationen</h3>
+          <p>In drei Live-Spieltestzyklen liefen ein dedizierter Fabric-Server mit <strong>Lithium 0.15.4</strong> und ein Mehrspieler-Client mit <strong>Sodium 0.8.13</strong> und <strong>Iris 1.8.14-beta.1</strong>. Diese Durchläufe nutzten Mesa <code>llvmpipe</code> ohne Shaderpack. Getestet wurden unter anderem alle Jahreszeiten, Dacheinstürze, das Auftauchen im Eis und das erneute Laden der Welt.</p>
+          <p>Für die Galerie wurde zusätzlich <strong>Complementary Reimagined r5.3 HIGH</strong> mit Iris auf einer <strong>NVIDIA Tesla T4</strong> getestet. Weitere Shaderpacks, große Mehrspieler-Dauerlast und durchgehende 48-Tage-Partien im Überlebensmodus sind noch offen.</p>
+          <h3>Darstellung und Mod-Konflikte</h3>
+          <p>TerraFlux nutzt Standard-Blockmodelle und Fabric-Farbprovider. Für Niederschlag verwendet die Mod auf Server und Client MixinExtras <code>@WrapOperation</code> mit 0 <code>@Redirect</code> und 0 <code>@Overwrite</code>. Mods, die Wetter, Wachstum, Flüssigkeiten, Feuer oder Nebel verändern, können dieselben Stellen beeinflussen.</p>
+          <h3>Speicherlimits der Oberwelt</h3>
+          <p>Alle drei Speicher arbeiten nach dem Fail-Closed-Prinzip. Bestehende Einträge bleiben erhalten. Vorgänge, die einen neuen Eintrag brauchen, pausieren, bis wieder Platz frei ist. <code>/terraflux inspect</code> zeigt die Belegung.</p>
+          <table>
+            <thead>
+              <tr><th scope="col">Speicher</th><th scope="col">Limit</th><th scope="col">Bei voller Belegung</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row"><code>DormantFoliageData</code></th><td data-label="Limit">262.144</td><td>Blätter bleiben am Baum, wenn ihr Austrieb nicht erfasst werden kann.</td></tr>
+              <tr><th scope="row"><code>SnowpackData</code></th><td data-label="Limit">262.144</td><td>Schneesäulen wachsen nicht um weitere volle Blöcke.</td></tr>
+              <tr><th scope="row"><code>MeltwaterData</code></th><td data-label="Limit">16.384</td><td>Abfluss erzeugt keine weiteren erfassten Quellen.</td></tr>
+            </tbody>
+          </table>
+          <details class="encounter">
+            <summary>Was gehört in einen Fehlerbericht?</summary>
+            <p>Nenne JAR-Dateinamen, Spiel-, Java- und Mod-Versionen, Schritte zum Nachstellen und die Ausgaben von <code>status</code>, <code>temp</code> und <code>inspect</code>. Entferne private Pfade, IP-Adressen und Tokens aus <code>logs/latest.log</code> und Absturzberichten, bevor du sie anhängst.</p>
+          </details>
+        </section>
+
+        <section id="checksums" aria-labelledby="checksums-title">
+          <h2 id="checksums-title">Prüfsummen</h2>
+          <p>Speichere die JAR und die Prüfsummendatei aus demselben Release in einem Ordner. Öffne dort ein Terminal und führe den folgenden Befehl aus.</p>
+          <div class="checksum">
+            <strong>TerraFlux v0.1.0-beta.1</strong>
+            <code>terraflux-0.1.0-beta.1+mc1.21.1.jar</code>
+            <code>SHA256SUMS.txt</code>
+          </div>
+          <div class="checksum">
+            <strong>SHA-256 prüfen</strong>
+            <code>sha256sum -c SHA256SUMS.txt</code>
+          </div>
+          <div class="guide-links">
+            <a href="https://github.com/Auda29/terraflux/releases/tag/v0.1.0-beta.1">Release v0.1.0-beta.1</a>
+            <a href="https://github.com/Auda29/terraflux/releases/download/v0.1.0-beta.1/SHA256SUMS.txt">SHA256SUMS.txt</a>
+          </div>
+          <p>Bei <code>OK</code> stimmt die Datei mit der veröffentlichten Prüfsumme überein. Weicht die Prüfsumme ab, brich die Installation ab und lade beide Dateien erneut herunter.</p>
+          <h3>Architektur und Roadmap</h3>
+          <p>Der Kern <code>dev.terraflux.core.*</code> besteht aus reinem Java ohne Loader-Abhängigkeiten oder Mappings. Die Fabric-Anbindung <code>dev.terraflux.fabric.*</code> nutzt Mojang Official Mappings. Für Phase 6 ist ein optionales Vulkan- und Geothermiemodul geplant. Phase 7 soll einen gemeinsamen Kern für mehrere Loader, NeoForge und neuere Minecraft-Versionen bringen.</p>
+          <div class="guide-links">
+            <a href="https://github.com/Auda29/terraflux/blob/main/docs/PLAN.md">Architektur</a>
+            <a href="https://github.com/Auda29/terraflux/blob/main/docs/project/VOLCANO_MODULE_PLAN.md">Phase 6 · Vulkane (0.2.0)</a>
+            <a href="https://github.com/Auda29/terraflux/blob/main/docs/project/CURRENT_STATUS_AND_ROADMAP.md#next-steps">Phase 7 · NeoForge / MultiLoader</a>
+          </div>
+          <h3>MIT-Lizenz und Modpacks</h3>
+          <p>Du darfst TerraFlux in Modpacks verwenden und weitergeben. Lege den Copyright- und Lizenzhinweis der MIT-Lizenz bei.</p>
+          <div class="guide-links"><a href="https://github.com/Auda29/terraflux/blob/main/LICENSE">MIT-Lizenz lesen</a></div>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <a class="brand" href="index.html">TerraFlux</a>
+      <p>Inspiriert von „I added seasons to Minecraft“ von @mynekraft01. Unabhängiges Open-Source-Projekt ohne Verbindung zu Mojang oder Microsoft.</p>
+    </div>
+    <div class="footer-links">
+      <a href="wiki.html">Wiki</a>
+      <a href="https://github.com/Auda29/terraflux/releases">Releases</a>
+      <a href="https://github.com/Auda29/terraflux/issues/new/choose">Fehler melden</a>
+      <a href="https://github.com/Auda29/terraflux/blob/main/CREDITS.md">Credits</a>
+      <a href="https://github.com/Auda29/terraflux/blob/main/LICENSE">MIT-Lizenz</a>
+      <a href="https://github.com/Auda29/terraflux">GitHub</a>
+      <a href="wiki-en.html" lang="en" hreflang="en" data-language-link>English</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

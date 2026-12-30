@@ -1,6 +1,6 @@
 # TerraFlux
 
-[Website (DE)](https://auda29.github.io/terraflux/) · [Website (EN)](https://auda29.github.io/terraflux/en.html) · [Download Beta 1](https://github.com/Auda29/terraflux/releases/tag/v0.1.0-beta.1) · [All releases](https://github.com/Auda29/terraflux/releases) · [Documentation](docs/README.md) · [Changelog](CHANGELOG.md)
+[Website (DE)](https://auda29.github.io/terraflux/) · [Website (EN)](https://auda29.github.io/terraflux/en.html) · [Technik-Wiki (DE)](https://auda29.github.io/terraflux/wiki.html) · [Technical Wiki (EN)](https://auda29.github.io/terraflux/wiki-en.html) · [Download Beta 1](https://github.com/Auda29/terraflux/releases/tag/v0.1.0-beta.1) · [All releases](https://github.com/Auda29/terraflux/releases) · [Documentation](docs/README.md) · [Changelog](CHANGELOG.md)
 
 *Every season leaves a mark.*
 
@@ -29,9 +29,10 @@ mountainside in winter can feed a pond in spring and slow a wildfire in summer.
 [Get the release](https://github.com/Auda29/terraflux/releases/tag/v0.1.0-beta.1)
 and check `terraflux-0.1.0-beta.1+mc1.21.1.jar` against `SHA256SUMS.txt`.
 Verified across three live Dedicated Server and Multiplayer Client playtest
-cycles (including Lithium, Sodium, and Iris without shaderpacks); hardware GPU
-drivers, shaderpacks, and high-concurrency multiplayer load remain open. See
-the [release notes](docs/releases/0.1.0-beta.1.md).
+cycles (Lithium, Sodium, and Iris without shaderpacks), plus a gallery capture
+run with **Complementary Reimagined r5.3 HIGH** on an NVIDIA Tesla T4;
+additional shaderpacks, long-term 48-day sessions, and high-concurrency
+multiplayer load remain open. See the [release notes](docs/releases/0.1.0-beta.1.md).
 
 ## Start playing
 
