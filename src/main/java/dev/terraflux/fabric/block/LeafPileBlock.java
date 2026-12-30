@@ -3,6 +3,7 @@ package dev.terraflux.fabric.block;
 import dev.terraflux.core.ecology.LeafCycleModel;
 import dev.terraflux.core.layers.LayerDriftRule;
 import dev.terraflux.core.season.Season;
+import dev.terraflux.fabric.ClimateSounds;
 import dev.terraflux.fabric.TerraFluxMod;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
@@ -11,7 +12,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -75,7 +75,7 @@ public final class LeafPileBlock extends SnowLayerBlock {
 		if (level instanceof ServerLevel server && distance > 1) {
 			server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state),
 					entity.getX(), entity.getY() + 0.15, entity.getZ(), 22, 0.4, 0.15, 0.4, 0.12);
-			server.playSound(null, entity.blockPosition(), SoundEvents.AZALEA_LEAVES_BREAK, SoundSource.BLOCKS, 1, 0.85F);
+			server.playSound(null, entity.blockPosition(), ClimateSounds.LEAF_PILE_CUSHION, SoundSource.BLOCKS, 1, 0.85F);
 		}
 	}
 }

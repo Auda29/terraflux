@@ -2,6 +2,7 @@ package dev.terraflux.fabric.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import dev.terraflux.core.ecology.FireWindRule;
 import dev.terraflux.core.season.TemperatureModel;
 import dev.terraflux.fabric.LocalClimate;
 import dev.terraflux.fabric.config.TerraFluxConfigManager;
@@ -54,6 +55,8 @@ abstract class PrecipitationMixin {
 		}
 		var config = TerraFluxConfigManager.get();
 		double year = TerraFluxWorldData.get(level).getSeasonSnapshot(level, config).yearProgress();
+		double ambient = LocalClimate.ambient(level, pos, year, config);
+		if (FireWindRule.dryStorm(level.isThundering(), year, ambient, false)) return Biome.Precipitation.NONE;
 		double temp = LocalClimate.temperature(level, pos, year, config);
 		return TemperatureModel.isFreezing(temp) ? Biome.Precipitation.SNOW : Biome.Precipitation.RAIN;
 	}

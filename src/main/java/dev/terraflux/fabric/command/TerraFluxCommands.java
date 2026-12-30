@@ -25,6 +25,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.levelgen.Heightmap;
 
 import java.util.Locale;
 import java.util.Optional;
@@ -135,7 +136,12 @@ public final class TerraFluxCommands {
 			source.sendSuccess(() -> Component.translatableWithFallback("command.terraflux.inspect.unavailable",
 					"[TerraFlux] Local readings require a player in loaded Overworld chunks."), false);
 		}
-		String intensity = local ? decimal(LocalClimate.blizzard(level, pos, config)) : "—";
+		double blizzard = local ? LocalClimate.blizzard(level, pos, config) : 0;
+		boolean sheltered = blizzard > 0 && source.getEntity() != null
+				&& level.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ()) > source.getEntity().getEyeY();
+		Component intensity = sheltered
+				? Component.translatableWithFallback("command.terraflux.inspect.sheltered", "%s (sheltered)", decimal(blizzard))
+				: Component.literal(local ? decimal(blizzard) : "—");
 		source.sendSuccess(() -> Component.translatableWithFallback("command.terraflux.inspect.global",
 				"[TerraFlux] Overworld | Local blizzard %s | Queues: avalanches %s, water %s | "
 						+ "Meltwater sources %s/%s | Seasonal snow blocks %s/%s | Dormant leaves %s/%s",

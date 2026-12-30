@@ -1,7 +1,7 @@
 # Current status and roadmap
 
-**0.1.0-alpha.5** is implemented for Minecraft Java 1.21.1 on Fabric.
-[Release notes and verification](../releases/0.1.0-alpha.5.md) · [Player guide](../players/PLAYER_GUIDE.md)
+**0.1.0-beta.1** is implemented for Minecraft Java 1.21.1 on Fabric.
+[Release notes and verification](../releases/0.1.0-beta.1.md) · [Player guide](../players/PLAYER_GUIDE.md)
 
 ## Implemented milestones
 
@@ -12,13 +12,14 @@
 | Alpha 3 | Calibrated seasons, protected full snow blocks, slab avalanches, roof support checks, snow-free ice, enclosed ponds, river flooding and wildfire safeguards. Updated foliage and fog, configuration validation, release checks, bilingual commands, packaging and website. |
 | Alpha 4 | Adjusted altitude cooling, foliage, avalanches, basins and dry storms. Added tracking limits, strict reloads, freeze support, survival help, safer release workflows and larger mobile controls. |
 | Alpha 5 | Added localized Overworld actionbar season notices, staggered section dirtying, 11 permanent Fabric GameTests and fixes for leaf-pile grass survival, 2×2/1×3 water wells, multi-tier basins, Frost Walker/piston ice preservation, canopy shade and entity lifting on snow. |
+| Beta 1 | Completed three live Dedicated Server & Multiplayer Client playtest cycles (with Lithium, Sodium & Iris). Fixed dry summer thunderstorm rain/cauldron/leaf-drip suppression, added dual thin-ice refreeze protection & translucent `thin_ice.png`, added custom sound events & EN/DE subtitles, tuned blizzard fog (`3.3–22` blocks), added sheltered `/terraflux inspect`, solid overhang/bridge thaw, narrow-river runoff and 15 permanent GameTests. |
 
 ## Next steps
 
-- **Phase 5 (`0.1.0-beta.1`)** — Live survival and multiplayer checks remain
-  open. Test season transitions, loaded slopes, farms near rivers and upgrades
-  from older saves. Verify Sodium and Iris with shaders and profile tick times
-  under heavy loads.
+- **Phase 5 (Beta validation)** — Live single-client playtesting, MSPT profiling
+  and Lithium/Sodium/Iris startup & rendering passed on Colab (Mesa `llvmpipe`).
+  Hardware GPU OpenGL, external shaderpacks, long-term 48-day survival sessions
+  and multi-player server load remain open.
 - **Phase 6 (`0.2.0` — Optional Volcano & Geothermal Module)** — Planned
   natural-disaster module building on TerraFlux's existing snowmelt, drought,
   layered-pile, wildfire and calendar systems: dormant mountain peaks, early

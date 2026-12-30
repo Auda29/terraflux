@@ -248,10 +248,12 @@ public final class HydrologyScheduler {
 		MeltwaterData data = MeltwaterData.get(level);
 		for (int step = 0; step < MAX_STEPS; step++) {
 			if (level.isOutsideBuildHeight(pos) || !LocalClimate.loaded(level, pos)) return List.of();
-			if (downhill(level, pos.below(), level.getBlockState(pos.below()), data)) {
+			BlockState floor = level.getBlockState(pos.below());
+			if (downhill(level, pos.below(), floor, data)) {
 				pos = pos.below();
 				continue;
 			}
+			if (source(floor) && river(level, pos.below(), data)) return bank(level, pos.below(), pos);
 			BlockPos river = null;
 			BlockPos downhill = null;
 			for (Direction direction : Direction.Plane.HORIZONTAL) {
@@ -266,10 +268,7 @@ public final class HydrologyScheduler {
 				if (source(below) && river(level, side.below(), data)) river = side.below();
 				if (downhill(level, side.below(), below, data)) downhill = side.below();
 			}
-			if (river != null) {
-				BlockPos bank = bank(level, river, pos);
-				return bank == null ? List.of() : List.of(bank);
-			}
+			if (river != null) return bank(level, river, pos);
 			if (downhill == null) {
 				// Check higher tiers directly so we don't descend into the same full basin again.
 				while (step < MAX_STEPS && !level.isOutsideBuildHeight(pos)) {
@@ -317,8 +316,8 @@ public final class HydrologyScheduler {
 		return false;
 	}
 
-	private static BlockPos bank(ServerLevel level, BlockPos water, BlockPos origin) {
-		if (!LocalClimate.loaded(level, water)) return null;
+	private static List<BlockPos> bank(ServerLevel level, BlockPos water, BlockPos origin) {
+		if (!LocalClimate.loaded(level, water)) return List.of();
 		BlockPos bank = null;
 		for (Direction direction : Direction.Plane.HORIZONTAL) {
 			BlockPos side = water.relative(direction);
@@ -326,10 +325,10 @@ public final class HydrologyScheduler {
 			BlockPos pos = soil(level.getBlockState(side)) ? side.above() : side;
 			BlockState state = level.getBlockState(pos);
 			if (!soil(level.getBlockState(pos.below())) || !permeable(level, pos, state)) continue;
-			if (state.getBlock() instanceof CropBlock) return pos;
+			if (state.getBlock() instanceof CropBlock) return List.of(pos);
 			if (bank == null || pos.equals(origin)) bank = pos;
 		}
-		return bank;
+		return bank == null ? List.of() : List.of(bank);
 	}
 
 	private static boolean soil(BlockState state) {

@@ -1,0 +1,27 @@
+{
+	"block.roof.creak": {
+		"subtitle": "subtitles.terraflux.block.roof.creak",
+		"sounds": [
+			{ "name": "minecraft:block/wooden_door/open1", "volume": 0.9 },
+			{ "name": "minecraft:block/wooden_door/open2", "volume": 0.9 }
+		]
+	},
+	"block.thin_ice.crack": {
+		"subtitle": "subtitles.terraflux.block.thin_ice.crack",
+		"sounds": [
+			"minecraft:random/glass1",
+			"minecraft:random/glass2",
+			"minecraft:random/glass3"
+		]
+	},
+	"block.leaf_pile.cushion": {
+		"subtitle": "subtitles.terraflux.block.leaf_pile.cushion",
+		"sounds": [
+			"minecraft:block/azalea_leaves/step1",
+			"minecraft:block/azalea_leaves/step2",
+			"minecraft:block/azalea_leaves/step3",
+			"minecraft:block/azalea_leaves/step4",
+			"minecraft:block/azalea_leaves/step5"
+		]
+	}
+}

@@ -2,6 +2,10 @@ package dev.terraflux.gametest;
 
 import dev.terraflux.core.config.TerraFluxConfig;
 import dev.terraflux.core.season.Season;
+import dev.terraflux.core.season.SeasonClock;
+import dev.terraflux.core.season.TemperatureModel;
+import dev.terraflux.core.weather.WindState;
+import dev.terraflux.fabric.LocalClimate;
 import dev.terraflux.fabric.TerraFluxMod;
 import dev.terraflux.fabric.block.ClimateBlocks;
 import dev.terraflux.fabric.block.LeafPileBlock;
@@ -12,10 +16,12 @@ import dev.terraflux.fabric.data.SnowpackData;
 import dev.terraflux.fabric.data.TerraFluxWorldData;
 import dev.terraflux.fabric.ecology.WildfireScheduler;
 import dev.terraflux.fabric.hydrology.HydrologyScheduler;
+import dev.terraflux.fabric.hydrology.IceCycle;
 import dev.terraflux.fabric.layers.WinterSimulation;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -24,6 +30,7 @@ import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.projectile.Snowball;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -33,6 +40,53 @@ import net.minecraft.world.phys.Vec3;
 
 public final class SurvivalGameTests implements FabricGameTest {
 	private static final BlockState SNOW = Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, 8);
+
+	@GameTest(template = EMPTY_STRUCTURE, skyAccess = true)
+	public void snowThawsUnderStone(GameTestHelper test) {
+		var level = test.getLevel();
+		var winter = new WinterSimulation();
+		var config = new TerraFluxConfig();
+		var spring = SeasonClock.evaluate(config.ticksPerSeason() - 1, 0, config);
+		var summer = SeasonClock.evaluate(config.ticksPerSeason(), 0, config);
+		var calm = WindState.fromAngleAndSpeed(0, 0, false);
+		long previous = level.getDayTime();
+		try {
+			level.setDayTime(6000);
+			// Compare several pairs so individual random melt rolls cannot dominate the result.
+			int sunnyLayers = 0, shadedLayers = 0;
+			for (int z = 2; z <= 4; z++) {
+				BlockPos sun = test.absolutePos(new BlockPos(2, 2, z));
+				BlockPos shade = sun.east(3);
+				for (BlockPos pos : new BlockPos[]{sun, shade}) {
+					level.setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());
+					level.setBlockAndUpdate(pos, SNOW);
+				}
+				// One air block beneath roofs one, two and three blocks thick.
+				for (int y = 2; y <= z; y++) level.setBlockAndUpdate(shade.above(y), Blocks.STONE.defaultBlockState());
+				for (int i = 0; i < 12; i++) {
+					winter.sampleColumn(level, sun, spring, config, calm);
+					winter.sampleColumn(level, shade, spring, config, calm);
+				}
+				sunnyLayers += level.getBlockState(sun).getOptionalValue(SnowLayerBlock.LAYERS).orElse(0);
+				shadedLayers += level.getBlockState(shade).getOptionalValue(SnowLayerBlock.LAYERS).orElse(0);
+				for (int i = 0; i < 64 && level.getBlockState(shade).is(Blocks.SNOW); i++) {
+					winter.sampleColumn(level, shade, summer, config, calm);
+				}
+				test.assertTrue(level.isEmptyBlock(shade), "Snow persisted under stone into summer");
+				test.assertTrue(level.getBlockState(shade.above(2)).is(Blocks.STONE), "Overhang changed");
+			}
+			test.assertTrue(sunnyLayers < shadedLayers, "Spring sunlight did not accelerate thaw");
+
+			BlockPos ice = test.absolutePos(new BlockPos(3, 2, 6));
+			level.setBlockAndUpdate(ice, ClimateBlocks.THICK_ICE.defaultBlockState());
+			level.setBlockAndUpdate(ice.above(), Blocks.STONE.defaultBlockState());
+			winter.sampleColumn(level, ice, summer, config, calm);
+			test.assertTrue(level.getBlockState(ice).is(ClimateBlocks.THIN_ICE), "Ice touching stone did not thaw");
+		} finally {
+			level.setDayTime(previous);
+		}
+		test.succeed();
+	}
 
 	@GameTest(template = EMPTY_STRUCTURE, skyAccess = true)
 	public void roofLoad(GameTestHelper test) {
@@ -106,6 +160,20 @@ public final class SurvivalGameTests implements FabricGameTest {
 		var level = test.getLevel();
 		test.assertTrue(level.getFluidState(pos).isSourceOfType(Fluids.WATER), "Missing source at " + pos);
 		test.assertTrue(MeltwaterData.get(level).contains(pos.asLong()), "Missing ownership at " + pos);
+	}
+
+	@GameTest(template = EMPTY_STRUCTURE)
+	public void verticalRunoffFloodsNarrowRiverBank(GameTestHelper test) {
+		var level = test.getLevel();
+		var water = new HydrologyScheduler();
+		BlockPos river = test.absolutePos(new BlockPos(2, 2, 3));
+		for (int i = 0; i < 4; i++) level.setBlockAndUpdate(river.east(i), Blocks.WATER.defaultBlockState());
+		BlockPos bank = river.north();
+		level.setBlockAndUpdate(bank, Blocks.FARMLAND.defaultBlockState());
+		level.setBlockAndUpdate(bank.above(), Blocks.WHEAT.defaultBlockState());
+		for (int i = 1; i <= 4; i++) water.meltLayer(level, river.above(2), i == 4, 4);
+		assertTracked(test, bank.above());
+		test.succeed();
 	}
 
 	@GameTest(template = EMPTY_STRUCTURE)
@@ -231,6 +299,10 @@ public final class SurvivalGameTests implements FabricGameTest {
 			}
 			test.assertTrue(WildfireScheduler.dryStorm(level, dry), "Expected summer drought");
 			test.assertTrue(WildfireScheduler.protectedFromSpread(level, bank), "Moist bank allows spread");
+			BlockPos cauldron = dry.south(2);
+			level.setBlockAndUpdate(cauldron, Blocks.CAULDRON.defaultBlockState());
+			for (int i = 0; i < 128; i++) level.tickPrecipitation(cauldron);
+			test.assertTrue(level.getBlockState(cauldron).is(Blocks.CAULDRON), "Dry storm filled a cauldron");
 			for (BlockPos ground : new BlockPos[]{dry, bank}) {
 				var bolt = new LightningBolt(EntityType.LIGHTNING_BOLT, level);
 				bolt.setPos(Vec3.atBottomCenterOf(ground.above()));
@@ -245,6 +317,44 @@ public final class SurvivalGameTests implements FabricGameTest {
 			TerraFluxWorldData.get(level).setSeason(level, Season.SPRING, config);
 		}
 		test.succeed();
+	}
+
+	@GameTest(template = EMPTY_STRUCTURE, skyAccess = true, batch = "torchStorm")
+	public void torchDoesNotDryOutRain(GameTestHelper test) {
+		var level = test.getLevel();
+		var config = TerraFluxConfigManager.get();
+		var climate = TerraFluxWorldData.get(level);
+		BlockPos cauldron = test.absolutePos(new BlockPos(3, 2, 3));
+		level.setBlockAndUpdate(cauldron, Blocks.CAULDRON.defaultBlockState());
+		level.setBlockAndUpdate(cauldron.east().below(), Blocks.STONE.defaultBlockState());
+		level.setBlockAndUpdate(cauldron.east(), Blocks.TORCH.defaultBlockState());
+		test.startSequence().thenWaitUntil(() ->
+				test.assertTrue(level.getBrightness(LightLayer.BLOCK, cauldron) >= 10, "Torch light did not reach cauldron")
+		).thenExecute(() -> {
+			long previous = level.getDayTime();
+			try {
+				// Late summer puts only the torch-heated temperature above the drought threshold.
+				climate.setSeason(level, Season.SUMMER, config);
+				level.setDayTime(previous + config.ticksPerSeason() * 7 / 8);
+				level.setRainLevel(1);
+				level.setThunderLevel(1);
+				double year = climate.getSeasonSnapshot(level, config).yearProgress();
+				test.assertFalse(TemperatureModel.isSummerDroughtZone(LocalClimate.ambient(level, cauldron, year, config)),
+						"Expected a wet summer storm");
+				test.assertTrue(TemperatureModel.isSummerDroughtZone(LocalClimate.temperature(level, cauldron, year, config)),
+						"Torch did not raise local temperature above the drought threshold");
+				// Vanilla only fills an empty cauldron on 5% of rain ticks.
+				for (int i = 0; i < 512 && level.getBlockState(cauldron).is(Blocks.CAULDRON); i++) {
+					level.tickPrecipitation(cauldron);
+				}
+				test.assertTrue(level.getBlockState(cauldron).is(Blocks.WATER_CAULDRON), "Torch suppressed rain");
+			} finally {
+				level.setRainLevel(0);
+				level.setThunderLevel(0);
+				level.setDayTime(previous);
+				climate.setSeason(level, Season.SPRING, config);
+			}
+		}).thenSucceed();
 	}
 
 	@GameTest(template = EMPTY_STRUCTURE)
@@ -282,6 +392,64 @@ public final class SurvivalGameTests implements FabricGameTest {
 		test.assertTrue(player.gameMode.destroyBlock(pos), "Mining failed");
 		assertTracked(test, pos);
 		test.succeed();
+	}
+
+	@GameTest(template = EMPTY_STRUCTURE, skyAccess = true, timeoutTicks = 200)
+	public void brokenIceStaysOpenForSwimmers(GameTestHelper test) {
+		var level = test.getLevel();
+		BlockPos hole = new BlockPos(3, 3, 3);
+		BlockPos pos = test.absolutePos(hole);
+		test.setBlock(hole.below(2), Blocks.STONE);
+		for (var side : Direction.Plane.HORIZONTAL) {
+			test.setBlock(hole.relative(side).below(), Blocks.STONE);
+			test.setBlock(hole.relative(side), ClimateBlocks.THIN_ICE);
+		}
+		test.setBlock(hole.below(), Blocks.WATER);
+		test.setBlock(hole, ClimateBlocks.THIN_ICE);
+		var jumper = test.spawn(EntityType.PIG, hole.above());
+		ClimateBlocks.THIN_ICE.fallOn(level, level.getBlockState(pos), pos, jumper, 2);
+		jumper.discard();
+		test.assertBlockPresent(Blocks.WATER, hole);
+
+		BlockPos mined = hole.east();
+		for (var side : Direction.Plane.HORIZONTAL) {
+			if (side != Direction.WEST) test.setBlock(mined.relative(side), Blocks.STONE);
+		}
+		var player = FakePlayer.get(level);
+		player.setGameMode(GameType.SURVIVAL);
+		BlockPos minedPos = test.absolutePos(mined);
+		test.assertTrue(player.gameMode.destroyBlock(minedPos), "Thin ice mining failed");
+		test.assertBlockPresent(Blocks.WATER, mined);
+
+		Runnable freeze = () -> IceCycle.sample(level, pos, level.getBlockState(pos), -1, false);
+		Runnable freezeMined = () -> IceCycle.sample(level, minedPos, level.getBlockState(minedPos), -1, false);
+		freeze.run();
+		freezeMined.run();
+		test.assertBlockPresent(Blocks.WATER, hole);
+		test.assertBlockPresent(Blocks.WATER, mined);
+		test.runAfterDelay(159, () -> {
+			freeze.run();
+			freezeMined.run();
+			test.assertBlockPresent(Blocks.WATER, hole);
+			test.assertBlockPresent(Blocks.WATER, mined);
+		});
+		test.runAfterDelay(160, () -> {
+			freezeMined.run();
+			test.assertBlockPresent(ClimateBlocks.THIN_ICE, mined);
+			// A cod fits entirely below the source. Only the surfacing check protects it now.
+			var swimmer = test.spawn(EntityType.COD, hole.below());
+			freeze.run();
+			test.assertBlockPresent(Blocks.WATER, hole);
+			swimmer.discard();
+			var boat = test.spawn(EntityType.BOAT, hole);
+			freeze.run();
+			test.assertBlockPresent(Blocks.WATER, hole);
+			boat.discard();
+			test.spawn(EntityType.ARROW, hole);
+			freeze.run();
+			test.assertBlockPresent(ClimateBlocks.THIN_ICE, hole);
+			test.succeed();
+		});
 	}
 
 	@GameTest(template = EMPTY_STRUCTURE)

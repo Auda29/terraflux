@@ -2,6 +2,7 @@ package dev.terraflux.fabric.layers;
 
 import dev.terraflux.core.config.TerraFluxConfig;
 import dev.terraflux.core.layers.RoofLoadRule;
+import dev.terraflux.fabric.ClimateSounds;
 import dev.terraflux.fabric.TerraFluxMod;
 import dev.terraflux.fabric.layers.SnowColumns.Column;
 import net.minecraft.core.BlockPos;
@@ -50,9 +51,9 @@ final class RoofPhysics {
 			case WARNING -> {
 				if (level.getGameTime() >= nextCreak) {
 					nextCreak = level.getGameTime() + 30;
-					level.playSound(null, pos, SoundEvents.WOODEN_DOOR_OPEN, SoundSource.BLOCKS, 0.4F, 0.55F);
+					level.playSound(null, pos, ClimateSounds.ROOF_CREAK, SoundSource.BLOCKS, 0.4F, 0.55F);
 					level.sendParticles(new BlockParticleOption(ParticleTypes.FALLING_DUST, roof),
-							pos.getX() + 0.5, pos.getY() - 0.1, pos.getZ() + 0.5, 5, 0.3, 0.05, 0.3, 0);
+							pos.getX() + 0.5, pos.getY() - 0.1, pos.getZ() + 0.5, 8, 0.35, 0.05, 0.35, 0);
 				}
 				return false;
 			}

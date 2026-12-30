@@ -1,6 +1,6 @@
 # Mod compatibility and known limits
 
-TerraFlux 0.1.0-alpha.5 builds against Minecraft Java 1.21.1, Fabric Loader
+TerraFlux 0.1.0-beta.1 builds against Minecraft Java 1.21.1, Fabric Loader
 0.20.1, Fabric API 0.116.19+1.21.1 and Java 21. Install the same build and
 matching Fabric API on the server and each client. Climate simulation runs in
 `minecraft:overworld`. Back up saves before upgrading.
@@ -14,9 +14,11 @@ matching Fabric API on the server and each client. Climate simulation runs in
   calls use MixinExtras `@WrapOperation`. Other hooks use injections and
   targeted value modifiers. Mods changing the same weather, growth, fluid,
   fire or fog logic may interact with these hooks.
-- **Runtime status** — Live gameplay, multiplayer, Sodium, Lithium, Iris and
-  shader packs have not been tested for this build. Automated tests do not
-  establish rendering or modpack compatibility.
+- **Runtime status** — Live Dedicated Server and Multiplayer Client playtests
+  passed across three iterative cycles with **Lithium 0.15.4**, **Sodium 0.8.13**,
+  and **Iris 1.8.14-beta.1** (without shaderpacks, rendered via Mesa `llvmpipe`).
+  Hardware GPU OpenGL drivers, external shaderpacks, and high-concurrency
+  multiplayer server load remain open.
 
 ## Overworld tracking limits
 

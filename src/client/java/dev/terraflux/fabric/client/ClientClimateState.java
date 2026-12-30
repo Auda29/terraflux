@@ -1,6 +1,7 @@
 package dev.terraflux.fabric.client;
 
 import dev.terraflux.core.config.TerraFluxConfig;
+import dev.terraflux.core.ecology.FireWindRule;
 import dev.terraflux.core.ecology.FoliageColorModel;
 import dev.terraflux.core.season.Season;
 import dev.terraflux.core.season.TemperatureModel;
@@ -155,8 +156,10 @@ public final class ClientClimateState {
 				|| level.dimension() != Level.OVERWORLD) {
 			return vanilla;
 		}
-		double temp = TemperatureModel.evaluate(biome.getBaseTemperature(), yearProgress,
+		double year = yearProgress;
+		double temp = TemperatureModel.evaluate(biome.getBaseTemperature(), year,
 				pos.getY(), level.getSeaLevel(), true, 0, config).total();
+		if (FireWindRule.dryStorm(level.isThundering(), year, temp, false)) return Biome.Precipitation.NONE;
 		return TemperatureModel.isFreezing(temp) ? Biome.Precipitation.SNOW : Biome.Precipitation.RAIN;
 	}
 

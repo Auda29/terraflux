@@ -47,6 +47,7 @@ public final class TerraFluxMod implements ModInitializer {
 		LeafPileBlock.register();
 		ClimateBlocks.register();
 		ClimateParticles.register();
+		ClimateSounds.register();
 
 		PayloadTypeRegistry.playS2C().register(TerraFluxSyncPayload.TYPE, TerraFluxSyncPayload.STREAM_CODEC);
 

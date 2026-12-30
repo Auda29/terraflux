@@ -48,8 +48,8 @@ abstract class FogRendererMixin {
 		if (intensity <= 0 || terraflux$vanillaFog(camera)) return;
 		float baseStart = RenderSystem.getShaderFogStart();
 		float baseEnd = RenderSystem.getShaderFogEnd();
-		float stormEnd = Math.min(baseEnd, 12.0F);
-		RenderSystem.setShaderFogStart(Mth.lerp(intensity, baseStart, Math.min(baseStart, stormEnd * 0.1F)));
+		float stormEnd = Math.min(baseEnd, 22.0F);
+		RenderSystem.setShaderFogStart(Mth.lerp(intensity, baseStart, Math.min(baseStart, stormEnd * 0.15F)));
 		RenderSystem.setShaderFogEnd(Mth.lerp(intensity, baseEnd, stormEnd));
 		RenderSystem.setShaderFogShape(FogShape.SPHERE);
 	}

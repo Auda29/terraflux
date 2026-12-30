@@ -7,8 +7,12 @@ import dev.terraflux.fabric.data.MeltwaterData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 
 import java.util.ArrayList;
 
@@ -25,12 +29,21 @@ public final class IceCycle {
 		} else if (state.is(ClimateBlocks.THICK_ICE)) {
 			if (!freezing) level.setBlockAndUpdate(pos, ClimateBlocks.THIN_ICE.defaultBlockState());
 		} else if (state.is(Blocks.WATER) && state.getFluidState().isSource() && level.canSeeSky(pos.above())) {
-			if (freezing && shore(level, pos)) {
+			if (freezing && shore(level, pos) && !ClimateBlocks.THIN_ICE.recentlyBroken(level, pos)
+					&& surfaceClear(level, pos)) {
 				level.setBlockAndUpdate(pos, ClimateBlocks.THIN_ICE.defaultBlockState());
 			} else if (summer && TemperatureModel.isSummerDroughtZone(temp) && level.random.nextInt(128) == 0) {
 				dryPuddle(level, pos);
 			}
 		}
+	}
+
+	private static boolean surfaceClear(ServerLevel level, BlockPos pos) {
+		// Leave room for swimmers to surface even when fully below the source block.
+		var surface = new AABB(pos.getX() - 0.1, pos.getY() - 1.5, pos.getZ() - 0.1,
+				pos.getX() + 1.1, pos.getY() + 1.2, pos.getZ() + 1.1);
+		return level.getEntitiesOfClass(Entity.class, surface,
+				e -> !e.isSpectator() && (e instanceof LivingEntity || e instanceof Boat)).isEmpty();
 	}
 
 	private static boolean shore(ServerLevel level, BlockPos pos) {

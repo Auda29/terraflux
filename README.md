@@ -1,6 +1,6 @@
 # TerraFlux
 
-[Website (DE)](https://auda29.github.io/terraflux/) · [Website (EN)](https://auda29.github.io/terraflux/en.html) · [Download Alpha 5](https://github.com/Auda29/terraflux/releases/tag/v0.1.0-alpha.5) · [All releases](https://github.com/Auda29/terraflux/releases) · [Documentation](docs/README.md) · [Changelog](CHANGELOG.md)
+[Website (DE)](https://auda29.github.io/terraflux/) · [Website (EN)](https://auda29.github.io/terraflux/en.html) · [Download Beta 1](https://github.com/Auda29/terraflux/releases/tag/v0.1.0-beta.1) · [All releases](https://github.com/Auda29/terraflux/releases) · [Documentation](docs/README.md) · [Changelog](CHANGELOG.md)
 
 *Every season leaves a mark.*
 
@@ -25,18 +25,20 @@ mountainside in winter can feed a pond in spring and slow a wildfire in summer.
 
 ## Downloads and release status
 
-**0.1.0-alpha.5** targets Minecraft Java 1.21.1 on Fabric with Java 21+.
-[Get the release](https://github.com/Auda29/terraflux/releases/tag/v0.1.0-alpha.5)
-and check `terraflux-0.1.0-alpha.5+mc1.21.1.jar` against `SHA256SUMS.txt`.
-This is an experimental build. Live gameplay, multiplayer and Sodium/Iris tests
-are still pending. See the [release notes](docs/releases/0.1.0-alpha.5.md).
+**0.1.0-beta.1** targets Minecraft Java 1.21.1 on Fabric with Java 21+.
+[Get the release](https://github.com/Auda29/terraflux/releases/tag/v0.1.0-beta.1)
+and check `terraflux-0.1.0-beta.1+mc1.21.1.jar` against `SHA256SUMS.txt`.
+Verified across three live Dedicated Server and Multiplayer Client playtest
+cycles (including Lithium, Sodium, and Iris without shaderpacks); hardware GPU
+drivers, shaderpacks, and high-concurrency multiplayer load remain open. See
+the [release notes](docs/releases/0.1.0-beta.1.md).
 
 ## Start playing
 
 1. Follow the [installation guide](docs/players/INSTALLATION.md) for **Minecraft 1.21.1**
    and **Fabric** (requires Fabric Loader `>=0.16.0` and Fabric API). Install TerraFlux on
    both the server and every client in multiplayer.
-2. Back up existing saves before testing an Alpha build.
+2. Back up existing saves before upgrading to a Beta build.
 3. Run `/terraflux help` for survival tips or open the [player guide](docs/players/PLAYER_GUIDE.md).
    Use `/terraflux` or `/terraflux status` for the calendar, wind and local
    climate band. Try `/terraflux temp` and `/terraflux inspect` in the Overworld.

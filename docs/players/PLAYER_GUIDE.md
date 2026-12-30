@@ -1,4 +1,4 @@
-# Player guide for TerraFlux 0.1.0-alpha.5
+# Player guide for TerraFlux 0.1.0-beta.1
 
 Back up your world before testing. The Overworld year lasts 48 Minecraft days by
 default. Each season lasts 12 days. The calendar and the season command use the
@@ -33,9 +33,11 @@ standing if you want the canopy to return in spring.
 - Full snow blocks you place are protected from seasonal movement and melt.
   Ordinary snow layers still participate. Seasonal snow can cover leaf piles
   and protects grass beneath it.
-- Lakes freeze from shore inward. Thin and thick ice stay snow-free. Sneak
-  across thin ice. Repeated footsteps crack it, and sprinting or landing from
-  a fall of at least one block breaks it immediately. Sustained cold thickens it.
+- Lakes freeze from shore inward. Thin and thick ice stay snow-free. Intact
+  thin ice shows a pale veined translucent surface; sneak across it. Repeated
+  footsteps crack it, and sprinting or landing from a fall of at least one block
+  breaks it immediately. Broken or mined holes stay open for at least 8 seconds
+  and will not refreeze over surfacing players or boats. Sustained cold thickens it.
 
 ### Spring
 
@@ -75,7 +77,7 @@ or sprout spaced, biome-appropriate saplings. Saplings on charred ground get
 | `/terraflux` or `/terraflux status` | Everyone | Overworld year, season, day and wind. Players also see temperature and climate band in loaded Overworld areas. |
 | `/terraflux help` | Everyone | Four seasonal survival tips and player commands |
 | `/terraflux temp` | Everyone | Local temperature breakdown and climate band in the Overworld |
-| `/terraflux inspect` | Everyone | Chunk, temperature band, leaf phase, dormant leaves, moisture and sunlight. The second line shows local blizzard intensity, queues and Overworld counts against tracking limits. |
+| `/terraflux inspect` | Everyone | Chunk, temperature band, leaf phase, dormant leaves, moisture and sunlight. The second line shows local blizzard intensity (with `(sheltered)` under cover), queues and Overworld counts against tracking limits. |
 | `/terraflux season set <season>` | Level 2 | Jump to the start of `spring`, `summer`, `autumn` or `winter`. Aliases include `frühling`, `fruehling`, `sommer`, `herbst` and `fall`. |
 | `/terraflux wind set <angle> <speed>` | Level 2 | Set wind direction (0–360°, 0° east) and speed (0–1) |
 | `/terraflux wind auto` | Level 2 | Resume automatic wind |

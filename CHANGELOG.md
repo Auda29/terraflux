@@ -2,6 +2,30 @@
 
 All notable changes to TerraFlux are documented in this file.
 
+## [0.1.0-beta.1] - 2026-12-30
+
+First Beta release following three live Dedicated-Server & Multiplayer-Client
+playtest and fix cycles (with Lithium, Sodium, and Iris).
+
+- Suppressed rain streaks, splashes, cauldron filling, and under-canopy leaf
+  water drips (`LeavesBlockMixin`) during dry summer thunderstorms (and winter
+  snowfall for leaf drips) with unified server/client ambient temperature checks.
+- Prevented `thin_ice` from refreezing over broken or manually mined openings
+  for 160 ticks (8 s) and whenever a non-spectator `LivingEntity` or `Boat` is
+  in or surfacing beneath the hole.
+- Added a distinct translucent `thin_ice.png` texture (stage 0) and refined
+  `leaf_pile.png` into a natural earthy autumn leaf-litter palette.
+- Added localized custom sound events & subtitles (`block.roof.creak`,
+  `block.thin_ice.crack`, `block.leaf_pile.cushion`) with `56/56` EN/DE keys.
+- Adjusted blizzard fog visibility (`3.3–22` blocks), added sheltered blizzard
+  reporting in `/terraflux inspect`, extended `WinterSimulation.beneathCover`
+  for solid overhangs/bridges (0-gap and up to 3 blocks thick), handled vertical
+  runoff onto narrow river channels, and expanded permanent Fabric GameTests to
+  15 tests.
+
+See the [Beta 1 release notes](docs/releases/0.1.0-beta.1.md) for full
+verification and remaining open checks.
+
 ## [0.1.0-alpha.5] - 2026-12-22
 
 - Added localized Overworld actionbar season announcements (`seasonAnnouncementEnabled`)

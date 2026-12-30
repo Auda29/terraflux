@@ -4,6 +4,7 @@ import dev.terraflux.core.config.TerraFluxConfig;
 import dev.terraflux.core.layers.AvalancheRule;
 import dev.terraflux.core.layers.LayerDriftRule;
 import dev.terraflux.core.season.Season;
+import dev.terraflux.core.season.SeasonClock;
 import dev.terraflux.core.season.TemperatureModel;
 import dev.terraflux.core.thermal.SunShadowModel;
 import dev.terraflux.core.weather.WindState;
@@ -77,28 +78,45 @@ public final class WinterSimulation {
 			if (catchUp.size() < 256 && data.visit(chunk.toLong(), time, config.ticksPerSeason())) {
 				catchUp.putIfAbsent(chunk, 0);
 			}
-			Column snow = SnowColumns.surface(level, pos);
-			// Look beneath legacy alpha.1 meltwater until it disappears.
-			for (int depth = 0; depth < 4 && snow.layers() == 0
-					&& level.getBlockState(snow.ground()).is(ClimateBlocks.MELTWATER); depth++) {
-				snow = SnowColumns.fromTop(level, snow.ground().below());
-			}
-			Column shaded = beneathCanopy(level, snow);
-			if (shaded != null) sample(level, shaded, year, season.season(), config, wind, true);
-			sample(level, snow, year, season.season(), config, wind, false);
+			sampleColumn(level, pos, season, config, wind);
 		}
 		avalanches.tick(level, config);
 	}
 
-	private static Column beneathCanopy(ServerLevel level, Column surface) {
-		BlockPos crown = surface.ground();
-		if (!level.getBlockState(crown).is(BlockTags.LEAVES)) return null;
-		int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, crown.getX(), crown.getZ());
-		// A snow-covered crown can itself be motion blocking. Look through that crown too.
-		BlockPos pos = crown.atY(Math.min(y, crown.getY() - 1));
-		for (int i = 0; i < 48 && !level.isOutsideBuildHeight(pos); i++, pos = pos.below()) {
+	/** Sample one column in an already loaded neighborhood. */
+	public void sampleColumn(ServerLevel level, BlockPos pos, SeasonClock.Snapshot season, TerraFluxConfig config, WindState wind) {
+		Column snow = SnowColumns.surface(level, pos);
+		// Look beneath legacy alpha.1 meltwater until it disappears.
+		for (int depth = 0; depth < 4 && snow.layers() == 0
+				&& level.getBlockState(snow.ground()).is(ClimateBlocks.MELTWATER); depth++) {
+			snow = SnowColumns.fromTop(level, snow.ground().below());
+		}
+		Column shaded = beneathCover(level, snow);
+		if (shaded != null) sample(level, shaded, season.yearProgress(), season.season(), config, wind, true);
+		sample(level, snow, season.yearProgress(), season.season(), config, wind, false);
+	}
+
+	private static Column beneathCover(ServerLevel level, Column surface) {
+		BlockPos cover = surface.ground();
+		boolean canopy = level.getBlockState(cover).is(BlockTags.LEAVES);
+		BlockPos pos = cover.below();
+		if (canopy) {
+			// A snow-covered crown can itself be motion blocking. Look through that crown too.
+			int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cover.getX(), cover.getZ());
+			pos = pos.atY(Math.min(y, pos.getY()));
+		}
+		int limit = canopy ? 48 : 32;
+		boolean gap = false;
+		for (int i = 0; i < limit && !level.isOutsideBuildHeight(pos); i++, pos = pos.below()) {
 			BlockState state = level.getBlockState(pos);
-			if (!state.isAir() && !state.is(BlockTags.LEAVES)) return SnowColumns.fromTop(level, pos);
+			if (state.isAir() || canopy && state.is(BlockTags.LEAVES)) {
+				gap = true;
+				continue;
+			}
+			if (canopy || state.is(LeafPileBlock.INSTANCE) || ClimateBlocks.isSeasonalIce(state)
+					|| SnowColumns.seasonal(level, pos)) return SnowColumns.fromTop(level, pos);
+			// The surface counts toward the three-block roof. Never skip a floor after air.
+			if (gap || i + 1 >= 3) return null;
 		}
 		return null;
 	}
@@ -179,7 +197,7 @@ public final class WinterSimulation {
 		int start = entry.getValue();
 		for (int i = start; i < start + 8; i++) {
 			Column column = SnowColumns.surface(level, chunk.getBlockAt(i & 15, 0, i >> 4));
-			Column shaded = beneathCanopy(level, column);
+			Column shaded = beneathCover(level, column);
 			if (shaded != null) catchUpColumn(level, shaded, config, season, year);
 			catchUpColumn(level, column, config, season, year);
 		}
