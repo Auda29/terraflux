@@ -4,6 +4,7 @@ import dev.terraflux.core.layers.IceLoadRule;
 import dev.terraflux.core.season.TemperatureModel;
 import dev.terraflux.fabric.ClimateSounds;
 import dev.terraflux.fabric.LocalClimate;
+import dev.terraflux.fabric.SurvivalNotices;
 import dev.terraflux.fabric.config.TerraFluxConfigManager;
 import dev.terraflux.fabric.data.TerraFluxWorldData;
 import net.minecraft.core.BlockPos;
@@ -11,6 +12,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -132,9 +134,19 @@ public final class ThinIceBlock extends IceBlock {
 		if (footfalls.size() > 1024) footfalls.pollFirstEntry();
 		boolean broken = next >= 3;
 		if (!server.setBlockAndUpdate(pos, broken ? Blocks.WATER.defaultBlockState() : state.setValue(CRACKS, next))) return;
-		if (broken) recordBreak(server, pos);
-		server.playSound(null, pos, broken ? SoundEvents.GLASS_BREAK : ClimateSounds.THIN_ICE_CRACK,
-				SoundSource.BLOCKS, 0.6F, 1.4F - cracks * 0.2F);
+		if (entity instanceof ServerPlayer player) {
+			SurvivalNotices.thinIceHint(player, TerraFluxConfigManager.get());
+		}
+		if (broken) {
+			recordBreak(server, pos);
+			server.playSound(null, pos, SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 0.6F, 1.4F - cracks * 0.2F);
+		} else {
+			if (next == 2) {
+				server.playSound(null, pos, ClimateSounds.THIN_ICE_FRACTURE, SoundSource.BLOCKS, 0.8F, 1.1F);
+			} else {
+				server.playSound(null, pos, ClimateSounds.THIN_ICE_CRACK, SoundSource.BLOCKS, 0.6F, 1.4F);
+			}
+		}
 		server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), pos.getX() + 0.5,
 				pos.getY() + 1, pos.getZ() + 0.5, 10, 0.3, 0.1, 0.3, 0.08);
 	}

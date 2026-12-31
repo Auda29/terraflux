@@ -9,6 +9,7 @@ import dev.terraflux.core.season.TemperatureModel;
 import dev.terraflux.core.thermal.SunShadowModel;
 import dev.terraflux.core.weather.WindState;
 import dev.terraflux.fabric.LocalClimate;
+import dev.terraflux.fabric.SurvivalNotices;
 import dev.terraflux.fabric.TerraFluxMod;
 import dev.terraflux.fabric.block.ClimateBlocks;
 import dev.terraflux.fabric.block.LeafPileBlock;
@@ -33,11 +34,13 @@ public final class WinterSimulation {
 	private static final int SAMPLES_PER_TICK = 24;
 	private final AvalancheScheduler avalanches = new AvalancheScheduler();
 	private final LinkedHashMap<ChunkPos, Integer> catchUp = new LinkedHashMap<>();
+	private final LinkedHashMap<ChunkPos, Long> freshCharred = new LinkedHashMap<>();
 	private int playerIndex;
 
 	public void reset() {
 		avalanches.reset();
 		catchUp.clear();
+		freshCharred.clear();
 		playerIndex = 0;
 	}
 
@@ -53,15 +56,16 @@ public final class WinterSimulation {
 		}
 		TerraFluxWorldData climate = TerraFluxWorldData.get(level);
 		var season = climate.getSeasonSnapshot(level, config);
-		double year = season.yearProgress();
 		long time = climate.climateTime(level);
 		ChunkClimateData data = ChunkClimateData.get(level);
-		catchUp(level, config, season.season(), year);
+		catchUp(level, config, season);
 		WindState wind = climate.getWindState(level);
-		if (level.isRaining() && wind.speed() > config.blizzardWindThreshold) {
-			for (ServerPlayer player : players) {
-				if (exposed(player, config)) freeze(player);
-			}
+		boolean storm = level.isRaining() && wind.speed() > config.blizzardWindThreshold;
+		for (ServerPlayer player : players) {
+			boolean blizzard = storm && localBlizzard(player, config);
+			boolean danger = blizzard && openSky(player) && player.canFreeze();
+			SurvivalNotices.tick(player, config, blizzard, danger);
+			if (danger) freeze(player);
 		}
 		if (playerIndex >= players.size()) playerIndex = 0;
 		BlockPos center = players.get(playerIndex++).blockPosition();
@@ -74,10 +78,7 @@ public final class WinterSimulation {
 			} while (dx * dx + dz * dz > radius * radius);
 			BlockPos pos = center.offset(dx, 0, dz);
 			if (!LocalClimate.loaded(level, pos)) continue;
-			ChunkPos chunk = new ChunkPos(pos);
-			if (catchUp.size() < 256 && data.visit(chunk.toLong(), time, config.ticksPerSeason())) {
-				catchUp.putIfAbsent(chunk, 0);
-			}
+			visitChunk(data, new ChunkPos(pos), time, config);
 			sampleColumn(level, pos, season, config, wind);
 		}
 		avalanches.tick(level, config);
@@ -188,30 +189,54 @@ public final class WinterSimulation {
 		return true;
 	}
 
+	public void markFreshCharred(ServerLevel level, BlockPos pos) {
+		freshCharred.putLast(new ChunkPos(pos), TerraFluxWorldData.get(level).climateTime(level));
+		if (freshCharred.size() > 4096) freshCharred.pollFirstEntry();
+	}
+
+	public void visitChunk(ChunkClimateData data, ChunkPos chunk, long time, TerraFluxConfig config) {
+		if (catchUp.size() < 256 && data.visit(chunk.toLong(), time, config.ticksPerSeason())) {
+			catchUp.putIfAbsent(chunk, 0);
+		}
+	}
+
 	/** Amortize missed seasonal transitions across 32 ticks per chunk, away from chunk loading. */
-	private void catchUp(ServerLevel level, TerraFluxConfig config, Season season, double year) {
+	public void catchUp(ServerLevel level, TerraFluxConfig config, SeasonClock.Snapshot snapshot) {
 		if (catchUp.isEmpty()) return;
 		var entry = catchUp.pollFirstEntry();
 		ChunkPos chunk = entry.getKey();
 		if (!LocalClimate.loaded(level, chunk.getWorldPosition())) return;
+		// A stale simulation timestamp says nothing about the age of a fire in this chunk.
+		Long burned = freshCharred.get(chunk);
+		if (burned != null && Math.abs(TerraFluxWorldData.get(level).climateTime(level) - burned) >= config.ticksPerSeason() / 2) {
+			freshCharred.remove(chunk);
+			burned = null;
+		}
+		boolean recoverCharred = snapshot.season() != Season.SUMMER && burned == null;
 		int start = entry.getValue();
 		for (int i = start; i < start + 8; i++) {
 			Column column = SnowColumns.surface(level, chunk.getBlockAt(i & 15, 0, i >> 4));
 			Column shaded = beneathCover(level, column);
-			if (shaded != null) catchUpColumn(level, shaded, config, season, year);
-			catchUpColumn(level, column, config, season, year);
+			if (shaded != null) catchUpColumn(level, shaded, config, snapshot, recoverCharred);
+			catchUpColumn(level, column, config, snapshot, recoverCharred);
 		}
 		if (start + 8 < 256) catchUp.putLast(chunk, start + 8);
 	}
 
-	private static void catchUpColumn(ServerLevel level, Column column, TerraFluxConfig config, Season season, double year) {
+	private static void catchUpColumn(ServerLevel level, Column column, TerraFluxConfig config,
+									  SeasonClock.Snapshot snapshot, boolean recoverCharred) {
+		Season season = snapshot.season();
+		double year = snapshot.yearProgress();
 		BlockPos pos = column.top();
 		BlockState state = level.getBlockState(pos);
 		double temp = LocalClimate.temperature(level, pos, year, config);
 		if (TemperatureModel.isFreezing(temp)) return;
 		if (state.is(LeafPileBlock.INSTANCE)) LeafPileBlock.decompose(level, pos, state, temp, year, true);
-		else if (state.is(ClimateBlocks.CHARRED_GROUND)) level.setBlockAndUpdate(pos, Blocks.GRASS_BLOCK.defaultBlockState());
-		else if (column.layers() > 0) {
+		else if (state.is(ClimateBlocks.CHARRED_GROUND)) {
+			if (recoverCharred && !level.getBlockState(pos.above()).is(BlockTags.FIRE)) {
+				level.setBlockAndUpdate(pos, Blocks.GRASS_BLOCK.defaultBlockState());
+			}
+		} else if (column.layers() > 0) {
 			if (season == Season.SUMMER && column.canHold(level, 0)) column.write(level, 0);
 			else melt(level, column, year, season, config);
 		} else if (ClimateBlocks.isSeasonalIce(state)) {
@@ -276,16 +301,23 @@ public final class WinterSimulation {
 	}
 
 	public static boolean exposed(ServerPlayer player, TerraFluxConfig config) {
+		return localBlizzard(player, config) && openSky(player);
+	}
+
+	private static boolean localBlizzard(ServerPlayer player, TerraFluxConfig config) {
 		ServerLevel level = player.serverLevel();
 		if (level.dimension() != Level.OVERWORLD || player.isCreative() || player.isSpectator() || !player.isAlive()) return false;
+		return LocalClimate.blizzard(level, player.blockPosition(), config) > 0;
+	}
+
+	private static boolean openSky(ServerPlayer player) {
 		BlockPos pos = player.blockPosition();
-		return LocalClimate.blizzard(level, pos, config) > 0
-				&& level.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ()) <= player.getEyeY();
+		return player.serverLevel().getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ()) <= player.getEyeY();
 	}
 
 	private static void freeze(ServerPlayer player) {
 		// Vanilla already handles powder snow. Otherwise it thaws two ticks before this end-of-tick pass.
-		if (player.isInPowderSnow || !player.canFreeze()) return;
+		if (player.isInPowderSnow) return;
 		player.setTicksFrozen(Math.min(player.getTicksRequiredToFreeze(), player.getTicksFrozen() + 3));
 		if (player.isFullyFrozen() && player.tickCount % 40 == 0) {
 			player.hurt(player.damageSources().freeze(), 1);

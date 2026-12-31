@@ -14,6 +14,14 @@
 			"minecraft:random/glass3"
 		]
 	},
+	"block.thin_ice.fracture": {
+		"subtitle": "subtitles.terraflux.block.thin_ice.fracture",
+		"sounds": [
+			"minecraft:random/glass1",
+			"minecraft:random/glass2",
+			"minecraft:random/glass3"
+		]
+	},
 	"block.leaf_pile.cushion": {
 		"subtitle": "subtitles.terraflux.block.leaf_pile.cushion",
 		"sounds": [

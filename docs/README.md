@@ -10,6 +10,7 @@
   - [Current status and roadmap](project/CURRENT_STATUS_AND_ROADMAP.md)
   - [0.2.0 volcano & geothermal module plan](project/VOLCANO_MODULE_PLAN.md)
 - **Releases & CI**
+  - [0.1.0-beta.2 release notes](releases/0.1.0-beta.2.md)
   - [0.1.0-beta.1 release notes](releases/0.1.0-beta.1.md)
   - [0.1.0-alpha.5 release notes](releases/0.1.0-alpha.5.md)
   - [0.1.0-alpha.4 release notes](releases/0.1.0-alpha.4.md)

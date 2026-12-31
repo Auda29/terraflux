@@ -42,7 +42,7 @@
       <a href="index.html#galerie">Galerie</a>
       <a href="index.html#jahreszeiten">Jahreszeiten</a>
       <a href="wiki.html" aria-current="page">Wiki</a>
-      <a class="download-link" href="https://github.com/Auda29/terraflux/releases/tag/v0.1.0-beta.1">Download</a>
+      <a class="download-link" href="https://github.com/Auda29/terraflux/releases/tag/v0.1.0-beta.2">Download</a>
     </div>
     <div class="language" role="group" aria-label="Sprache">
       <a href="wiki.html" lang="de" hreflang="de" aria-label="DE · Deutsch" data-language-link aria-current="page">DE</a>
@@ -53,7 +53,7 @@
 <main id="main" tabindex="-1">
   <section class="hero guide-hero" aria-labelledby="wiki-title">
     <div class="wrap hero-copy">
-      <a class="release-badge" href="https://github.com/Auda29/terraflux/releases/tag/v0.1.0-beta.1">Public Beta · 0.1.0-beta.1</a>
+      <a class="release-badge" href="https://github.com/Auda29/terraflux/releases/tag/v0.1.0-beta.2">Public Beta · 0.1.0-beta.2</a>
       <h1 id="wiki-title">Technik-Wiki</h1>
       <p>Richte TerraFlux für deine Welt oder deinen Server ein, passe die Jahreszeiten an und prüfe, welche Mods zusammen getestet wurden.</p>
     </div>
@@ -95,7 +95,7 @@
           <div class="guide-links">
             <a href="https://fabricmc.net/use/">Fabric Loader</a>
             <a href="https://modrinth.com/mod/fabric-api/versions?g=1.21.1">Fabric API</a>
-            <a href="https://github.com/Auda29/terraflux/releases/tag/v0.1.0-beta.1">TerraFlux v0.1.0-beta.1</a>
+            <a href="https://github.com/Auda29/terraflux/releases/tag/v0.1.0-beta.2">TerraFlux v0.1.0-beta.2</a>
             <a href="#checksums">Prüfsummen</a>
           </div>
           <details class="encounter">
@@ -114,12 +114,12 @@
             <tbody>
               <tr><th scope="row"><code>/terraflux</code><br><code>/terraflux status</code></th><td data-label="Rechte">Alle</td><td>Jahr, Jahreszeit, Tag, Fortschritt und Wind der Oberwelt. Spieler sehen zusätzlich die lokale Temperatur und Klimazone.</td></tr>
               <tr><th scope="row"><code>/terraflux temp</code></th><td data-label="Rechte">Alle</td><td>Temperatur und Klimazone an der Befehlsposition in der geladenen Oberwelt. Zeigt die Beiträge von Biom, Jahreszeit, Höhe, Wetter und Wärmequellen.</td></tr>
-              <tr><th scope="row"><code>/terraflux inspect</code></th><td data-label="Rechte">Alle</td><td>Lokal werden Chunk, Temperatur, Klimazone, Laubphase, ruhende Blätter, Feuchte und Sonne angezeigt. Bei einem Schneesturm steht unter Deckung hinter der Intensität <code>(geschützt)</code>. Global siehst du die Lawinen- und Wasserwarteschlangen sowie Belegung und Limits der Speicher.</td></tr>
+              <tr><th scope="row"><code>/terraflux inspect</code></th><td data-label="Rechte">Alle</td><td>Lokal werden Chunk, Temperatur, Klimazone, Laubphase, ruhende Blätter, Feuchte und Sonne angezeigt. Im Schneesturm zeigt die Intensität unter einem Dach <code>(geschützt)</code> und bei Schutz durch Leder unter freiem Himmel <code>(Lederrüstung)</code>. Global siehst du die Lawinen- und Wasserwarteschlangen sowie Belegung und Limits der Speicher.</td></tr>
               <tr><th scope="row"><code>/terraflux help</code></th><td data-label="Rechte">Alle</td><td>Vier Überlebenstipps mit Spielerbefehlen, einer pro Jahreszeit.</td></tr>
               <tr><th scope="row"><code>/terraflux season set &lt;season&gt;</code></th><td data-label="Rechte">Stufe 2</td><td>Springt zum ersten Tag der gewählten Jahreszeit. <code>spring</code> / <code>frühling</code> / <code>fruehling</code>, <code>summer</code> / <code>sommer</code>, <code>autumn</code> / <code>fall</code> / <code>herbst</code>, <code>winter</code>.</td></tr>
               <tr><th scope="row"><code>/terraflux wind set &lt;angle&gt; &lt;speed&gt;</code></th><td data-label="Rechte">Stufe 2</td><td>Windrichtung (0–360°, 0° nach Osten) und Stärke (0–1) manuell festlegen.</td></tr>
               <tr><th scope="row"><code>/terraflux wind auto</code></th><td data-label="Rechte">Stufe 2</td><td>Schaltet wieder auf automatischen Wind.</td></tr>
-              <tr><th scope="row"><code>/terraflux reload</code></th><td data-label="Rechte">Stufe 2</td><td>Prüft die Konfiguration. Bei Erfolg erhalten alle verbundenen Clients aktuelle Klimadaten.</td></tr>
+              <tr><th scope="row"><code>/terraflux reload</code></th><td data-label="Rechte">Stufe 2</td><td>Prüft die Konfiguration. Bei Erfolg erhalten alle verbundenen Clients aktuelle Klimadaten. Ändert sich <code>seasonLengthDays</code>, meldet der Befehl, dass der Kalender aus der Weltzeit neu berechnet wurde. Der alte Wert stellt den bisherigen Kalender wieder her.</td></tr>
             </tbody>
           </table>
           <p>Lokale Werte bei <code>status</code> und <code>inspect</code> erfordern einen Spieler in geladenen Chunks der Oberwelt. Die Konsole erhält globale Werte und bei <code>inspect</code> einen Strich für die lokale Sturmstärke. <code>temp</code> prüft die Position der Befehlsquelle und benötigt dort geladene Chunks der Oberwelt.</p>
@@ -134,7 +134,8 @@
             </thead>
             <tbody>
               <tr><th scope="row"><code>seasonLengthDays</code></th><td data-label="Standard"><code>12</code></td><td>Tage pro Jahreszeit (1–365)</td></tr>
-              <tr><th scope="row"><code>seasonAnnouncementEnabled</code></th><td data-label="Standard"><code>true</code></td><td>Jahreszeitenwechsel in der Aktionsleiste anzeigen</td></tr>
+              <tr><th scope="row"><code>seasonAnnouncementEnabled</code></th><td data-label="Standard"><code>true</code></td><td>Nur Jahreszeitenwechsel in der Aktionsleiste anzeigen</td></tr>
+              <tr><th scope="row"><code>survivalHintsEnabled</code></th><td data-label="Standard"><code>true</code></td><td>Warnung und Entwarnung im Schneesturm sowie je ein Hinweis zu Dachlast und dünnem Eis pro Spieler und Serversitzung</td></tr>
               <tr><th scope="row"><code>seasonalAmplitude</code></th><td data-label="Standard"><code>0.75</code></td><td>Stärke der jährlichen Temperaturschwankung (0.1–2.0)</td></tr>
               <tr><th scope="row"><code>altitudeLapseRate</code></th><td data-label="Standard"><code>0.010</code></td><td>Abkühlung je Block über dem Meeresspiegel (0–0.1)</td></tr>
               <tr><th scope="row"><code>blizzardTempThreshold</code></th><td data-label="Standard"><code>0.05</code></td><td>Unter dieser Temperatur sind Schneestürme möglich (−2.0–1.0)</td></tr>
@@ -170,7 +171,7 @@
           </details>
           <details class="encounter">
             <summary>Dachlast und Stützen</summary>
-            <p>Unter <code>#terraflux:collapsible_roofs</code> fallen standardmäßig Bretter sowie obere und doppelte Holzstufen. Ungestützte Flachdächer knarren bei 6 oder 7 Schichten und können ab 8 einstürzen. Eine tragfähige Stütze in einer der vier Himmelsrichtungen schützt bis zu 3 Blöcke weit. Auch Mauern und Zäune können tragen.</p>
+            <p>Unter <code>#terraflux:collapsible_roofs</code> fallen standardmäßig Bretter sowie obere und doppelte Holzstufen. Ungestützte Flachdächer knarren bei 6 oder 7 Schichten und können ab 8 einstürzen. Stütze das Dach direkt darunter oder bis zu 3 Blöcke entfernt nach Norden, Osten, Süden oder Westen ab. Der Hinweis nennt den eingestellten <code>roofSupportRadius</code>. Auch Mauern und Zäune können tragen.</p>
             <p>Untere Stufen sind ausgenommen. Aufrechte Treppen bleiben schneefrei. Mit <code>roofCollapseEnabled</code> auf <code>false</code> schaltest du Einstürze ab.</p>
           </details>
           <details class="encounter">
@@ -180,13 +181,14 @@
           </details>
           <details class="encounter">
             <summary>Dünnes Eis und sicheres Auftauchen</summary>
-            <p>Gewässer frieren vom Rand her zu. Dünnes und dickes Eis bleiben schneefrei. Schleiche über die hellen Adern im dünnen Eis. Wiederholte Schritte erzeugen Risse, Sprinten und ein Sturz aus mindestens einem Block Höhe brechen es sofort.</p>
+            <p>Gewässer frieren vom Rand her zu. Dünnes und dickes Eis bleiben schneefrei. Schleiche über die hellen Adern im dünnen Eis. Wiederholte Schritte erzeugen Risse. Sprinten und Landungen ohne Schleichen aus mindestens einem Block Höhe brechen das Eis sofort. Halte die Schleichtaste auch bei der Landung gedrückt, damit das Eis hält.</p>
             <p>Nach Einbruch oder Abbau bleibt das Loch mindestens 160 Ticks (8 Sekunden) offen. Solange sich ein Lebewesen außerhalb des Zuschauermodus oder ein Boot im Loch oder direkt darunter befindet, friert es auch danach nicht zu.</p>
           </details>
           <details class="encounter">
             <summary>Schmelzwasser und Überschwemmungen</summary>
             <p>Der Sonnenstand verschiebt den Schatten von Bäumen und Mauern. Im Schatten taut Schnee langsamer. Blockwärme kann ihn ohne Abfluss verdampfen. Natürliches Tauwasser sammelt sich je Säule, bis der Schnee weg ist. Das Verhältnis ist 4:1. Vier Schichten können in einer Senke eine echte Quelle <code>minecraft:water</code> bilden. Auf offenem, ebenem Boden versickert das Wasser.</p>
-            <p>An niedrigen Ufern kann Wasser Feldfrüchte wegspülen. 8 zusammenhängende, nicht erfasste Oberflächenquellen oder eine Ausdehnung von 4 Blöcken entlang einer Achse genügen. Das gilt auch für künstliche Teiche. Ein isoliertes 2×2-Becken reicht nicht aus.</p>
+            <p>Pro geschlossener Beckenebene prüft TerraFlux höchstens 32 zusammenhängende Zellen. Mit genug Schmelzwasser füllt sich ein Becken mit 8×4 = 32 Zellen. Schließt du eine 33. offene Zelle an, bricht die lokale Suche aus Leistungsgründen ab und das Wasser versickert.</p>
+            <p>Für Uferfluten gilt eine eigene Regel. An niedrigen Ufern kann Wasser Feldfrüchte wegspülen. 8 zusammenhängende, nicht erfasste Oberflächenquellen oder eine Ausdehnung von 4 Blöcken entlang einer Achse genügen. Das gilt auch für künstliche Teiche. Ein isoliertes 2×2-Becken reicht nicht aus.</p>
             <p>Die Quellen bleiben beim Gefrieren und Tauen erfasst und zählen nicht für unendliche Wasserquellen. Schöpfst du sie mit einem Eimer ab oder ersetzt sie, entfällt der Eintrag.</p>
           </details>
           <details class="encounter">
@@ -196,7 +198,7 @@
           </details>
           <details class="encounter">
             <summary>Geräusche und Untertitel</summary>
-            <p>Drei eigene Sound-Events nutzen Vanilla-Sounds und deutsche sowie englische Untertitel. <code>terraflux:block.roof.creak</code> warnt vor Dachlast, <code>terraflux:block.thin_ice.crack</code> vor Rissen im Eis und <code>terraflux:block.leaf_pile.cushion</code> erklingt beim abgefederten Sturz.</p>
+            <p>Vier eigene Sound-Events nutzen Vanilla-Sounds und deutsche sowie englische Untertitel. <code>terraflux:block.roof.creak</code> warnt vor Dachlast, <code>terraflux:block.thin_ice.crack</code> vor Rissen im Eis. <code>terraflux:block.thin_ice.fracture</code> kündigt die letzte Rissstufe an und <code>terraflux:block.leaf_pile.cushion</code> erklingt beim abgefederten Sturz.</p>
           </details>
         </section>
 
@@ -204,7 +206,8 @@
           <h2 id="compatibility-title">Kompatibilität</h2>
           <h3>Getestete Kombinationen</h3>
           <p>In drei Live-Spieltestzyklen liefen ein dedizierter Fabric-Server mit <strong>Lithium 0.15.4</strong> und ein Mehrspieler-Client mit <strong>Sodium 0.8.13</strong> und <strong>Iris 1.8.14-beta.1</strong>. Diese Durchläufe nutzten Mesa <code>llvmpipe</code> ohne Shaderpack. Getestet wurden unter anderem alle Jahreszeiten, Dacheinstürze, das Auftauchen im Eis und das erneute Laden der Welt.</p>
-          <p>Für die Galerie wurde zusätzlich <strong>Complementary Reimagined r5.3 HIGH</strong> mit Iris auf einer <strong>NVIDIA Tesla T4</strong> getestet. Weitere Shaderpacks, große Mehrspieler-Dauerlast und durchgehende 48-Tage-Partien im Überlebensmodus sind noch offen.</p>
+          <p>Für die Galerie wurde zusätzlich <strong>Complementary Reimagined r5.3 HIGH</strong> mit Iris auf einer <strong>NVIDIA Tesla T4</strong> getestet. Externe Shaderpacks können den Nebel im Schneesturm überschreiben. Damit der Schneesturm die Sicht wie in Vanilla einschränkt, deaktiviere dein Shaderpack vorübergehend oder passe seine Nebeleinstellungen an. Auch bei guter Sicht bleiben Frostschaden, windgetriebene Schneepartikel und die Warnung in der Aktionsleiste bei aktivierten Hinweisen wirksam.</p>
+          <p>Weitere Shaderpacks, große Mehrspieler-Dauerlast und durchgehende 48-Tage-Partien im Überlebensmodus sind noch offen.</p>
           <h3>Darstellung und Mod-Konflikte</h3>
           <p>TerraFlux nutzt Standard-Blockmodelle und Fabric-Farbprovider. Für Niederschlag verwendet die Mod auf Server und Client MixinExtras <code>@WrapOperation</code> mit 0 <code>@Redirect</code> und 0 <code>@Overwrite</code>. Mods, die Wetter, Wachstum, Flüssigkeiten, Feuer oder Nebel verändern, können dieselben Stellen beeinflussen.</p>
           <h3>Speicherlimits der Oberwelt</h3>
@@ -229,8 +232,8 @@
           <h2 id="checksums-title">Prüfsummen</h2>
           <p>Speichere die JAR und die Prüfsummendatei aus demselben Release in einem Ordner. Öffne dort ein Terminal und führe den folgenden Befehl aus.</p>
           <div class="checksum">
-            <strong>TerraFlux v0.1.0-beta.1</strong>
-            <code>terraflux-0.1.0-beta.1+mc1.21.1.jar</code>
+            <strong>TerraFlux v0.1.0-beta.2</strong>
+            <code>terraflux-0.1.0-beta.2+mc1.21.1.jar</code>
             <code>SHA256SUMS.txt</code>
           </div>
           <div class="checksum">
@@ -238,8 +241,8 @@
             <code>sha256sum -c SHA256SUMS.txt</code>
           </div>
           <div class="guide-links">
-            <a href="https://github.com/Auda29/terraflux/releases/tag/v0.1.0-beta.1">Release v0.1.0-beta.1</a>
-            <a href="https://github.com/Auda29/terraflux/releases/download/v0.1.0-beta.1/SHA256SUMS.txt">SHA256SUMS.txt</a>
+            <a href="https://github.com/Auda29/terraflux/releases/tag/v0.1.0-beta.2">Release v0.1.0-beta.2</a>
+            <a href="https://github.com/Auda29/terraflux/releases/download/v0.1.0-beta.2/SHA256SUMS.txt">SHA256SUMS.txt</a>
           </div>
           <p>Bei <code>OK</code> stimmt die Datei mit der veröffentlichten Prüfsumme überein. Weicht die Prüfsumme ab, brich die Installation ab und lade beide Dateien erneut herunter.</p>
           <h3>Architektur und Roadmap</h3>

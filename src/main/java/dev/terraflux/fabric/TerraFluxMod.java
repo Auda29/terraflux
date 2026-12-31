@@ -59,9 +59,12 @@ public final class TerraFluxMod implements ModInitializer {
 				sendClimateToPlayer(server, handler.getPlayer())
 		);
 
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> SurvivalNotices.disconnect(handler.getPlayer()));
+
 		ServerTickEvents.END_SERVER_TICK.register(this::onServerTick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			lastAnnouncedSeason = null;
+			SurvivalNotices.reset();
 			foliage.reset();
 			WINTER.reset();
 			WATER.reset();
@@ -94,12 +97,19 @@ public final class TerraFluxMod implements ModInitializer {
 		}
 	}
 
+	public static void syncAnnouncedSeason(ServerLevel overworld, TerraFluxConfig config) {
+		lastAnnouncedSeason = TerraFluxWorldData.get(overworld).getSeasonSnapshot(overworld, config).season();
+	}
+
 	public static void announceSeason(ServerLevel overworld, TerraFluxConfig config) {
 		var snapshot = TerraFluxWorldData.get(overworld).getSeasonSnapshot(overworld, config);
 		Season current = snapshot.season();
 		if (config.seasonAnnouncementEnabled && lastAnnouncedSeason != null && lastAnnouncedSeason != current) {
 			Component message = Component.translatable("actionbar.terraflux.season." + current.id(), snapshot.dayInSeason());
-			for (ServerPlayer player : overworld.players()) player.displayClientMessage(message, true);
+			for (ServerPlayer player : overworld.players()) {
+				player.displayClientMessage(message, true);
+				SurvivalNotices.seasonAnnounced(player);
+			}
 		}
 		lastAnnouncedSeason = current;
 	}

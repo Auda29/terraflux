@@ -9,6 +9,7 @@ public final class TerraFluxConfig {
 	// System 1: Season & Temperature
 	public int seasonLengthDays = 12;
 	public boolean seasonAnnouncementEnabled = true;
+	public boolean survivalHintsEnabled = true;
 	public double seasonalAmplitude = 0.75;
 	public double altitudeLapseRate = 0.010;
 

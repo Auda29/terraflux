@@ -1,4 +1,4 @@
-# Player guide for TerraFlux 0.1.0-beta.1
+# Player guide for TerraFlux 0.1.0-beta.2
 
 Back up your world before testing. The Overworld year lasts 48 Minecraft days by
 default. Each season lasts 12 days. The calendar and the season command use the
@@ -23,8 +23,9 @@ standing if you want the canopy to return in spring.
   can produce blizzards. Seek cover to avoid frost and doubled exhaustion.
   Leather armor protects against both frost and extra blizzard exhaustion.
 - Flat wooden roofs can creak at 6–7 layers and collapse at 8. Support planks
-  and upper or double wooden slabs with sturdy walls or pillars within three
-  blocks along a cardinal direction. Fences and walls can support roofs.
+  and upper or double wooden slabs directly underneath or within three blocks
+  north, south, east or west by default. Pillars, fences and walls can all
+  provide support. The roof hint shows the current `roofSupportRadius`.
   Steep roofs made from upright stairs stay snow-free.
 - Drifts can reach 24 layers. A slope can release a slab on its own at 16
   layers. A snowball hit or a nearby slide can disturb four or more layers.
@@ -34,9 +35,10 @@ standing if you want the canopy to return in spring.
   Ordinary snow layers still participate. Seasonal snow can cover leaf piles
   and protects grass beneath it.
 - Lakes freeze from shore inward. Thin and thick ice stay snow-free. Intact
-  thin ice shows a pale veined translucent surface; sneak across it. Repeated
-  footsteps crack it, and sprinting or landing from a fall of at least one block
-  breaks it immediately. Broken or mined holes stay open for at least 8 seconds
+  thin ice has pale veins. Sneak across it. Repeated footsteps crack it.
+  Sprinting or landing without sneaking after a fall of at least one block
+  breaks it immediately. Hold sneak through the landing to keep the ice intact.
+  Broken or mined holes stay open for at least 8 seconds
   and will not refreeze over surfacing players or boats. Sustained cold thickens it.
 
 ### Spring
@@ -47,7 +49,13 @@ the snow clears. Runoff follows lower ground. Four melted layers can supply one
 tracked vanilla `minecraft:water` source at a suitable outlet. Enclosed hollows
 can fill into ponds. On open flat ground, the water drains away.
 
-**Keep farms above low banks.** Runoff can flood low banks along rivers and
+**Size your pond one level at a time.** Each enclosed basin level can have up
+to 32 connected cells. With enough runoff, 8×4 = 32 cells fill up. Connect a
+33rd open cell and the local search stops to limit processing time. The water
+drains away.
+
+**Keep farms above low banks.** Bank flooding follows a separate rule.
+Runoff can flood low banks along rivers and
 other connected bodies of water, washing away crops. An isolated 2×2 irrigation basin is too
 small to trigger river flooding, but larger pools and channels can qualify.
 The check counts connected, untracked surface sources. Eight sources or a
@@ -77,11 +85,11 @@ or sprout spaced, biome-appropriate saplings. Saplings on charred ground get
 | `/terraflux` or `/terraflux status` | Everyone | Overworld year, season, day and wind. Players also see temperature and climate band in loaded Overworld areas. |
 | `/terraflux help` | Everyone | Four seasonal survival tips and player commands |
 | `/terraflux temp` | Everyone | Local temperature breakdown and climate band in the Overworld |
-| `/terraflux inspect` | Everyone | Chunk, temperature band, leaf phase, dormant leaves, moisture and sunlight. The second line shows local blizzard intensity (with `(sheltered)` under cover), queues and Overworld counts against tracking limits. |
+| `/terraflux inspect` | Everyone | Chunk, temperature band, leaf phase, dormant leaves, moisture and sunlight. The second line shows local blizzard intensity with `(sheltered)` under cover or `(leather armor)` when protected by leather outdoors, queues and Overworld counts against tracking limits. |
 | `/terraflux season set <season>` | Level 2 | Jump to the start of `spring`, `summer`, `autumn` or `winter`. Aliases include `frühling`, `fruehling`, `sommer`, `herbst` and `fall`. |
 | `/terraflux wind set <angle> <speed>` | Level 2 | Set wind direction (0–360°, 0° east) and speed (0–1) |
 | `/terraflux wind auto` | Level 2 | Resume automatic wind |
-| `/terraflux reload` | Level 2 | Validate settings and send refreshed climate data to connected clients on success |
+| `/terraflux reload` | Level 2 | Validate settings and send refreshed climate data to connected clients on success. A change to `seasonLengthDays` also triggers a calendar notice. |
 
 Local readings need the surrounding chunks to be loaded. The drought band
 appears only in summer above 0.95. At the same temperature in other seasons,
@@ -95,6 +103,8 @@ Edit `config/terraflux.json` in the game or server directory, then run
 `/terraflux reload`. A missing file is created with defaults. Valid settings
 take effect even on read-only storage. TerraFlux fills missing values, limits
 numbers to supported ranges and writes back only when the file differs.
+Changing `seasonLengthDays` recalculates the calendar from world time.
+Restoring the old value restores the previous calendar.
 
 Use exact key names and lowercase `true` or `false`. Unknown keys (including
 `roofCollapseEnable`), duplicate keys, invalid types and malformed JSON leave
@@ -103,10 +113,21 @@ Check the log for the path and offending key, fix the file and retry.
 
 | System | Defaults |
 |---|---|
-| Calendar | `seasonLengthDays = 12`, `seasonalAmplitude = 0.75`, `altitudeLapseRate = 0.010`, `seasonAnnouncementEnabled = true` |
+| Calendar | `seasonLengthDays = 12`, `seasonalAmplitude = 0.75`, `altitudeLapseRate = 0.010`, `seasonAnnouncementEnabled = true` (season changes only) |
+| Survival hints | `survivalHintsEnabled = true` (blizzard warnings and all-clears, plus one roof hint and one thin ice hint per player per server session) |
 | Blizzard | `blizzardTempThreshold = 0.05`, `blizzardWindThreshold = 0.65`, `blizzardHungerMultiplier = 2.0` |
 | Roofs | `roofCollapseEnabled = true`, `flatRoofBreakLayers = 8`, `roofSupportRadius = 3` |
 | Avalanches | `avalancheDiffThreshold = 2` (surface difference in layers), `avalancheBudgetPerTick = 16` (checks) |
 | Water | `snowToMeltwaterRatio = 4`, `waterMoistureRadius = 4` (set radius to 0 to disable moisture protection) |
 | Regrowth | `charredGrowthMultiplier = 3.5` |
 | Climate updates | `syncIntervalTicks = 100` (20–24,000 ticks) |
+
+## Playing with shaders
+
+Three multiplayer playtests used Lithium 0.15.4 on the server and Sodium 0.8.13
+with Iris 1.8.14-beta.1 on the client without shaders. A separate gallery run
+used Complementary Reimagined r5.3 HIGH on an NVIDIA Tesla T4. External shader
+packs can override blizzard fog. Even when you can see far ahead, frost damage,
+wind-driven snow particles and the action bar warning (if enabled) remain active.
+Other shader packs, sustained high player counts and a full 48-day survival
+run remain untested. See [mod compatibility](../technical/MOD_COMPATIBILITY.md).

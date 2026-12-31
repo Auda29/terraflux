@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Version tag for a build-only dry run (e.g. v0.1.0-beta.1)'
+        description: 'Version tag for a build-only dry run (e.g. v0.1.0-beta.2)'
         required: true
         type: string
 
@@ -30,6 +30,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+      - name: Check documentation links, landing pages and CSP
+        run: python3 .github/scripts/check_docs.py
       - name: Validate tag and version
         id: version
         env:
@@ -63,6 +65,10 @@ jobs:
         run: |
           set -euo pipefail
           ./gradlew --no-daemon build -Pmod_version="$VERSION"
+      - name: Run Fabric GameTests
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: ./gradlew --no-daemon runGametest -Pmod_version="$VERSION"
       - name: Assemble release assets and SHA-256 checksums
         env:
           VERSION: ${{ steps.version.outputs.version }}

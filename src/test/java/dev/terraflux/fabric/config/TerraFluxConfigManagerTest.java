@@ -28,6 +28,7 @@ class TerraFluxConfigManagerTest {
 		assertFalse(Files.exists(temp));
 		var defaults = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
 		assertTrue(defaults.get("seasonAnnouncementEnabled").getAsBoolean());
+		assertTrue(defaults.get("survivalHintsEnabled").getAsBoolean());
 		assertEquals(12, defaults.get("seasonLengthDays").getAsInt());
 		assertEquals(3, defaults.get("roofSupportRadius").getAsInt());
 		assertEquals(16, defaults.get("avalancheBudgetPerTick").getAsInt());
@@ -43,6 +44,8 @@ class TerraFluxConfigManagerTest {
 		}
 		var saved = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
 		assertFalse(TerraFluxConfigManager.get().seasonAnnouncementEnabled);
+		assertTrue(TerraFluxConfigManager.get().survivalHintsEnabled);
+		assertTrue(saved.get("survivalHintsEnabled").getAsBoolean());
 		assertEquals(1, saved.get("seasonLengthDays").getAsInt());
 		assertEquals(1, saved.get("blizzardHungerMultiplier").getAsDouble());
 		assertEquals(0.75, saved.get("seasonalAmplitude").getAsDouble());
@@ -52,11 +55,15 @@ class TerraFluxConfigManagerTest {
 	@Test
 	void failedReloadPreservesBytesAndPreviousSettings() throws IOException {
 		Path path = directory.resolve("terraflux.json");
-		Files.writeString(path, "{\"seasonLengthDays\":42}");
+		Files.writeString(path, "{\"seasonLengthDays\":42,\"survivalHintsEnabled\":false}");
 		assertTrue(TerraFluxConfigManager.loadFrom(path));
 		var previous = TerraFluxConfigManager.get();
 		assertEquals(42, previous.seasonLengthDays);
+		assertFalse(previous.survivalHintsEnabled);
+		assertTrue(previous.seasonAnnouncementEnabled);
 		for (String invalid : new String[]{"{\"seasonAnnouncementEnabled\":\"false\"}", "{", "", "null", "[]", "{} {}", "{unquoted:1}",
+				"{\"survivalHintsEnabled\":false,\"survivalHintsEnabled\":true}", "{\"survivalHintEnabled\":false}",
+				"{\"survivalHintsEnabled\":False}", "{\"survivalHintsEnabled\":\"true\"}", "{\"survivalHintsEnabled\":1}",
 				"{\"roofCollapseEnable\":false}", "{\"TICKS_PER_DAY\":1}",
 				"{\"roofCollapseEnabled\":false,\"roofCollapseEnabled\":true}",
 				"{\"roofCollapseEnabled\":TRUE}", "{\"roofCollapseEnabled\":FaLsE}",

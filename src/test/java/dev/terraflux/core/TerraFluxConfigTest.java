@@ -4,9 +4,23 @@ import dev.terraflux.core.config.TerraFluxConfig;
 import dev.terraflux.core.season.SeasonClock;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
 class TerraFluxConfigTest {
+	@Test
+	void survivalHintsAndSeasonAnnouncementsAreIndependent() {
+		var config = new TerraFluxConfig();
+		assertTrue(config.survivalHintsEnabled);
+		config.seasonAnnouncementEnabled = false;
+		config.sanitize();
+		assertTrue(config.survivalHintsEnabled);
+		config.seasonAnnouncementEnabled = true;
+		config.survivalHintsEnabled = false;
+		config.sanitize();
+		assertFalse(config.survivalHintsEnabled);
+		assertTrue(config.seasonAnnouncementEnabled);
+	}
+
 	@Test
 	void nonFiniteValuesRevertToDefaults() {
 		for (double invalid : new double[]{Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY}) {

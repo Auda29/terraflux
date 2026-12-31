@@ -11,6 +11,7 @@ import dev.terraflux.fabric.block.ClimateBlocks;
 import dev.terraflux.fabric.block.LeafPileBlock;
 import dev.terraflux.fabric.block.ThinIceBlock;
 import dev.terraflux.fabric.config.TerraFluxConfigManager;
+import dev.terraflux.fabric.data.ChunkClimateData;
 import dev.terraflux.fabric.data.MeltwaterData;
 import dev.terraflux.fabric.data.SnowpackData;
 import dev.terraflux.fabric.data.TerraFluxWorldData;
@@ -28,6 +29,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.projectile.Snowball;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LightLayer;
@@ -277,6 +279,70 @@ public final class SurvivalGameTests implements FabricGameTest {
 			assertTracked(test, covered);
 			test.succeed();
 		});
+	}
+
+	@GameTest(template = EMPTY_STRUCTURE, skyAccess = true, batch = "charredCatchUp")
+	public void catchUpPreservesFreshCharredGround(GameTestHelper test) {
+		var level = test.getLevel();
+		var config = new TerraFluxConfig();
+		var climate = TerraFluxWorldData.get(level);
+		var data = ChunkClimateData.get(level);
+		var winter = TerraFluxMod.WINTER;
+		long previous = level.getDayTime();
+		long season = config.ticksPerSeason();
+		long now = climate.climateTime(level);
+		long winterDay = previous + SeasonClock.computeOffsetForSeason(now, Season.WINTER, config);
+		// Two isolated surface patches above the test area, one on either side of a chunk boundary.
+		BlockPos center = test.absolutePos(new BlockPos(3, 12, 3));
+		int boundary = Math.floorDiv(center.getX() + 8, 16) * 16;
+		BlockPos fresh = new BlockPos(boundary, center.getY(), center.getZ());
+		BlockPos old = fresh.west();
+		BlockPos control = fresh.east(4);
+		ChunkPos first = new ChunkPos(fresh);
+		ChunkPos second = new ChunkPos(old);
+		test.assertTrue(LocalClimate.loaded(level, fresh) && LocalClimate.loaded(level, old), "Catch-up chunks unloaded");
+		try {
+			level.setDayTime(winterDay);
+			level.setBlockAndUpdate(old, ClimateBlocks.CHARRED_GROUND.defaultBlockState());
+			winter.reset(); // Simulate an old burn loaded from disk without a session marker.
+			for (ChunkPos chunk : new ChunkPos[]{first, second}) {
+				data.visit(chunk.toLong(), climate.climateTime(level), season);
+			}
+
+			level.setDayTime(winterDay + 2 * season);
+			var summer = climate.getSeasonSnapshot(level, config);
+			test.assertTrue(summer.season() == Season.SUMMER, "Expected winter to summer jump");
+			for (int i = 0; i < 4; i++) level.setBlockAndUpdate(fresh.east(i), ClimateBlocks.CHARRED_GROUND.defaultBlockState());
+			level.setBlockAndUpdate(control, ClimateBlocks.THICK_ICE.defaultBlockState());
+			winter.visitChunk(data, first, climate.climateTime(level), config);
+			winter.visitChunk(data, second, climate.climateTime(level), config);
+			for (int i = 0; i < 64; i++) winter.catchUp(level, config, summer);
+			test.assertTrue(level.getBlockState(control).is(Blocks.WATER), "Summer catch-up did not process the patch");
+			for (int i = 0; i < 4; i++) {
+				test.assertTrue(level.getBlockState(fresh.east(i)).is(ClimateBlocks.CHARRED_GROUND), "Fresh summer burn erased");
+			}
+			test.assertTrue(level.getBlockState(old).is(ClimateBlocks.CHARRED_GROUND), "Old burn recovered in summer");
+
+			level.setDayTime(winterDay + 3 * season);
+			var autumn = climate.getSeasonSnapshot(level, config);
+			level.setBlockAndUpdate(control, ClimateBlocks.CHARRED_GROUND.defaultBlockState());
+			winter.visitChunk(data, first, climate.climateTime(level), config);
+			winter.visitChunk(data, second, climate.climateTime(level), config);
+			for (int i = 0; i < 64; i++) winter.catchUp(level, config, autumn);
+			test.assertTrue(level.getBlockState(control).is(ClimateBlocks.CHARRED_GROUND), "Fresh autumn burn erased");
+			test.assertTrue(level.getBlockState(old).is(Blocks.GRASS_BLOCK), "Old burn did not recover in autumn");
+
+			level.setDayTime(winterDay + 3 * season + season / 2);
+			var later = climate.getSeasonSnapshot(level, config);
+			winter.visitChunk(data, first, climate.climateTime(level), config);
+			for (int i = 0; i < 32; i++) winter.catchUp(level, config, later);
+			test.assertTrue(level.getBlockState(control).is(Blocks.GRASS_BLOCK), "Fresh marker did not expire after half a season");
+		} finally {
+			for (int i = -1; i <= 4; i++) level.removeBlock(fresh.east(i), false);
+			winter.reset();
+			level.setDayTime(previous);
+		}
+		test.succeed();
 	}
 
 	@GameTest(template = EMPTY_STRUCTURE, skyAccess = true, batch = "storm")

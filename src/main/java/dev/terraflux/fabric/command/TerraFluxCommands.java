@@ -24,6 +24,7 @@ import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.Heightmap;
 
@@ -81,12 +82,21 @@ public final class TerraFluxCommands {
 	}
 
 	private static int reload(CommandSourceStack source) {
+		int previousDays = TerraFluxConfigManager.get().seasonLengthDays;
 		if (!TerraFluxConfigManager.reload()) {
 			source.sendFailure(Component.translatable("command.terraflux.reload.failed"));
 			return 0;
 		}
 		TerraFluxMod.broadcastClimate(source.getServer());
 		source.sendSuccess(() -> Component.translatable("command.terraflux.reload.success"), true);
+		TerraFluxConfig config = TerraFluxConfigManager.get();
+		if (config.seasonLengthDays != previousDays) {
+			ServerLevel overworld = source.getServer().overworld();
+			TerraFluxMod.syncAnnouncedSeason(overworld, config);
+			SeasonClock.Snapshot season = TerraFluxWorldData.get(overworld).getSeasonSnapshot(overworld, config);
+			source.sendSuccess(() -> Component.translatable("command.terraflux.reload.calendar",
+					seasonName(season.season()), season.dayInSeason(), season.daysPerSeason()), false);
+		}
 		return 1;
 	}
 
@@ -136,12 +146,8 @@ public final class TerraFluxCommands {
 			source.sendSuccess(() -> Component.translatableWithFallback("command.terraflux.inspect.unavailable",
 					"[TerraFlux] Local readings require a player in loaded Overworld chunks."), false);
 		}
-		double blizzard = local ? LocalClimate.blizzard(level, pos, config) : 0;
-		boolean sheltered = blizzard > 0 && source.getEntity() != null
-				&& level.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ()) > source.getEntity().getEyeY();
-		Component intensity = sheltered
-				? Component.translatableWithFallback("command.terraflux.inspect.sheltered", "%s (sheltered)", decimal(blizzard))
-				: Component.literal(local ? decimal(blizzard) : "—");
+		Component intensity = local ? blizzardReading(source, pos, LocalClimate.blizzard(level, pos, config))
+				: Component.literal("—");
 		source.sendSuccess(() -> Component.translatableWithFallback("command.terraflux.inspect.global",
 				"[TerraFlux] Overworld | Local blizzard %s | Queues: avalanches %s, water %s | "
 						+ "Meltwater sources %s/%s | Seasonal snow blocks %s/%s | Dormant leaves %s/%s",
@@ -149,6 +155,19 @@ public final class TerraFluxCommands {
 				MeltwaterData.get(level).size(), MeltwaterData.CAP, SnowpackData.get(level).size(), SnowpackData.CAP,
 				data.size(), DormantFoliageData.MAX_LEAVES), false);
 		return 1;
+	}
+
+	private static Component blizzardReading(CommandSourceStack source, BlockPos pos, double blizzard) {
+		String value = decimal(blizzard);
+		if (blizzard > 0 && source.getEntity() instanceof ServerPlayer player) {
+			if (source.getLevel().getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ()) > player.getEyeY()) {
+				return Component.translatableWithFallback("command.terraflux.inspect.sheltered", "%s (sheltered)", value);
+			}
+			if (!player.isSpectator() && !player.canFreeze()) {
+				return Component.translatableWithFallback("command.terraflux.inspect.leather", "%s (leather armor)", value);
+			}
+		}
+		return Component.literal(value);
 	}
 
 	private static int showTemperature(CommandSourceStack source) {

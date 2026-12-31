@@ -2,6 +2,27 @@
 
 All notable changes to TerraFlux are documented in this file.
 
+## [0.1.0-beta.2] - 2026-12-31
+
+- Added localized blizzard warnings and all-clears, stronger wind-driven snow
+  streaks, and roof and thin ice hints that appear once per player per server
+  session. `survivalHintsEnabled` controls these messages independently of
+  season announcements.
+- Kept thin ice translucent through all three stages and added a distinct
+  sound and subtitle for the final fracture before it breaks.
+- Protected freshly burned ground from turning to grass too soon during
+  summer catch-up and time jumps. A new Fabric GameTest covers this fix.
+- Updated `/terraflux inspect` to distinguish shelter from leather armor.
+  Changing the season length via `/terraflux reload` now reports the new date
+  in chat without repeating the season announcement. `/terraflux help` now
+  lists the 32-cell limit for hollows.
+- Aligned the bilingual wiki and guides on runoff, sneaking on ice, survival
+  hints and shader fog. Build and release workflows now require all 16 Fabric
+  GameTests and automated website checks.
+
+See the [Beta 2 release notes](docs/releases/0.1.0-beta.2.md) for verification
+and remaining open checks.
+
 ## [0.1.0-beta.1] - 2026-12-30
 
 First Beta release following three live Dedicated-Server & Multiplayer-Client

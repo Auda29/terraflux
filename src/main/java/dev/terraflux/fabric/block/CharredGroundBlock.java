@@ -2,6 +2,7 @@ package dev.terraflux.fabric.block;
 
 import dev.terraflux.core.season.TemperatureModel;
 import dev.terraflux.fabric.LocalClimate;
+import dev.terraflux.fabric.TerraFluxMod;
 import dev.terraflux.fabric.config.TerraFluxConfigManager;
 import dev.terraflux.fabric.data.TerraFluxWorldData;
 import net.minecraft.core.BlockPos;
@@ -20,6 +21,14 @@ import net.minecraft.world.level.material.MapColor;
 public final class CharredGroundBlock extends Block {
 	CharredGroundBlock() {
 		super(Properties.of().mapColor(MapColor.COLOR_BLACK).strength(0.5F).sound(SoundType.GRAVEL).randomTicks());
+	}
+
+	@Override
+	protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState previous, boolean moving) {
+		super.onPlace(state, level, pos, previous, moving);
+		if (!previous.is(this) && level instanceof ServerLevel server && level.dimension() == Level.OVERWORLD) {
+			TerraFluxMod.WINTER.markFreshCharred(server, pos);
+		}
 	}
 
 	@Override

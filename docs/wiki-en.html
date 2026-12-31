@@ -42,7 +42,7 @@
       <a href="en.html#gallery">Gallery</a>
       <a href="en.html#seasons">Seasons</a>
       <a href="wiki-en.html" aria-current="page">Wiki</a>
-      <a class="download-link" href="https://github.com/Auda29/terraflux/releases/tag/v0.1.0-beta.1">Download</a>
+      <a class="download-link" href="https://github.com/Auda29/terraflux/releases/tag/v0.1.0-beta.2">Download</a>
     </div>
     <div class="language" role="group" aria-label="Language">
       <a href="wiki.html" lang="de" hreflang="de" aria-label="DE · Deutsch" data-language-link>DE</a>
@@ -53,7 +53,7 @@
 <main id="main" tabindex="-1">
   <section class="hero guide-hero" aria-labelledby="wiki-title">
     <div class="wrap hero-copy">
-      <a class="release-badge" href="https://github.com/Auda29/terraflux/releases/tag/v0.1.0-beta.1">Public Beta · 0.1.0-beta.1</a>
+      <a class="release-badge" href="https://github.com/Auda29/terraflux/releases/tag/v0.1.0-beta.2">Public Beta · 0.1.0-beta.2</a>
       <h1 id="wiki-title">Technical Wiki</h1>
       <p>Set up TerraFlux for your world or server, tune the seasons and check which mods were tested together.</p>
     </div>
@@ -95,7 +95,7 @@
           <div class="guide-links">
             <a href="https://fabricmc.net/use/">Fabric Loader</a>
             <a href="https://modrinth.com/mod/fabric-api/versions?g=1.21.1">Fabric API</a>
-            <a href="https://github.com/Auda29/terraflux/releases/tag/v0.1.0-beta.1">TerraFlux v0.1.0-beta.1</a>
+            <a href="https://github.com/Auda29/terraflux/releases/tag/v0.1.0-beta.2">TerraFlux v0.1.0-beta.2</a>
             <a href="#checksums">Checksums</a>
           </div>
           <details class="encounter">
@@ -114,12 +114,12 @@
             <tbody>
               <tr><th scope="row"><code>/terraflux</code><br><code>/terraflux status</code></th><td data-label="Access">Everyone</td><td>Overworld year, season, day, progress and wind. Players also see the local temperature and climate band.</td></tr>
               <tr><th scope="row"><code>/terraflux temp</code></th><td data-label="Access">Everyone</td><td>Temperature and climate band at the command source in the loaded Overworld. Breaks down biome, season, altitude, weather and heat sources.</td></tr>
-              <tr><th scope="row"><code>/terraflux inspect</code></th><td data-label="Access">Everyone</td><td>Local readings include chunk, temperature, climate band, leaf phase, dormant leaves, moisture and sunlight. Under cover during a blizzard, intensity is marked <code>(sheltered)</code>. Global readings list avalanche and water queues, record counts and limits.</td></tr>
+              <tr><th scope="row"><code>/terraflux inspect</code></th><td data-label="Access">Everyone</td><td>Local readings include chunk, temperature, climate band, leaf phase, dormant leaves, moisture and sunlight. During a blizzard, intensity shows <code>(sheltered)</code> under cover or <code>(leather armor)</code> when leather protects you outdoors. Global readings list avalanche and water queues, record counts and limits.</td></tr>
               <tr><th scope="row"><code>/terraflux help</code></th><td data-label="Access">Everyone</td><td>Four survival tips with player commands, one per season.</td></tr>
               <tr><th scope="row"><code>/terraflux season set &lt;season&gt;</code></th><td data-label="Access">Level 2</td><td>Jump to the first day of a season. <code>spring</code> / <code>frühling</code> / <code>fruehling</code>, <code>summer</code> / <code>sommer</code>, <code>autumn</code> / <code>fall</code> / <code>herbst</code>, <code>winter</code>.</td></tr>
               <tr><th scope="row"><code>/terraflux wind set &lt;angle&gt; &lt;speed&gt;</code></th><td data-label="Access">Level 2</td><td>Set direction (0–360°, 0° east) and speed (0–1) manually.</td></tr>
               <tr><th scope="row"><code>/terraflux wind auto</code></th><td data-label="Access">Level 2</td><td>Restore automatic wind.</td></tr>
-              <tr><th scope="row"><code>/terraflux reload</code></th><td data-label="Access">Level 2</td><td>Validate the configuration. On success, send updated climate data to all connected clients.</td></tr>
+              <tr><th scope="row"><code>/terraflux reload</code></th><td data-label="Access">Level 2</td><td>Validate the configuration. On success, send updated climate data to all connected clients. If <code>seasonLengthDays</code> changes, a message explains that the calendar was recalculated from world time. Restoring the old value restores the previous calendar.</td></tr>
             </tbody>
           </table>
           <p>Local readings from <code>status</code> and <code>inspect</code> require a player in loaded Overworld chunks. The console gets global readings and a dash for local storm intensity in <code>inspect</code>. <code>temp</code> uses the command source position and requires loaded Overworld chunks there.</p>
@@ -134,7 +134,8 @@
             </thead>
             <tbody>
               <tr><th scope="row"><code>seasonLengthDays</code></th><td data-label="Default"><code>12</code></td><td>Days per season (1–365)</td></tr>
-              <tr><th scope="row"><code>seasonAnnouncementEnabled</code></th><td data-label="Default"><code>true</code></td><td>Show season changes in the action bar</td></tr>
+              <tr><th scope="row"><code>seasonAnnouncementEnabled</code></th><td data-label="Default"><code>true</code></td><td>Show only season changes in the action bar</td></tr>
+              <tr><th scope="row"><code>survivalHintsEnabled</code></th><td data-label="Default"><code>true</code></td><td>Show blizzard warnings and all-clears, plus one roof hint and one thin ice hint per player per server session</td></tr>
               <tr><th scope="row"><code>seasonalAmplitude</code></th><td data-label="Default"><code>0.75</code></td><td>Seasonal temperature amplitude (0.1–2.0)</td></tr>
               <tr><th scope="row"><code>altitudeLapseRate</code></th><td data-label="Default"><code>0.010</code></td><td>Cooling per block above sea level (0–0.1)</td></tr>
               <tr><th scope="row"><code>blizzardTempThreshold</code></th><td data-label="Default"><code>0.05</code></td><td>Blizzards require a lower temperature (−2.0–1.0)</td></tr>
@@ -170,7 +171,7 @@
           </details>
           <details class="encounter">
             <summary>Snow load and roof supports</summary>
-            <p>By default, <code>#terraflux:collapsible_roofs</code> covers planks and upper or double wooden slabs. Unsupported flat roofs creak at 6 or 7 layers and can collapse at 8. A sturdy support protects up to 3 blocks in each cardinal direction. Walls and fences can also provide support.</p>
+            <p>By default, <code>#terraflux:collapsible_roofs</code> covers planks and upper or double wooden slabs. Unsupported flat roofs creak at 6 or 7 layers and can collapse at 8. Place a sturdy support directly below the roof or up to 3 blocks north, south, east or west. The hint uses the configured <code>roofSupportRadius</code>. Walls and fences can also provide support.</p>
             <p>Bottom slabs are excluded. Upright stairs stay snow-free. Set <code>roofCollapseEnabled</code> to <code>false</code> to disable collapse.</p>
           </details>
           <details class="encounter">
@@ -180,13 +181,14 @@
           </details>
           <details class="encounter">
             <summary>Thin ice and surfacing</summary>
-            <p>Water freezes from the shore inward. Thin and thick ice stay snow-free. Sneak across pale, veined thin ice. Repeated steps cause cracks. Sprinting or falling at least one block breaks it immediately.</p>
+            <p>Water freezes from the shore inward. Thin and thick ice stay snow-free. Sneak across pale, veined thin ice. Repeated steps cause cracks. Sprinting or landing without sneaking after a fall of at least one block breaks it immediately. Hold sneak through the landing to keep the ice intact.</p>
             <p>After a breakthrough or mining, the hole stays open for at least 160 ticks (8 seconds). Refreezing remains blocked while a non-spectator living entity or boat is in or immediately beneath the hole.</p>
           </details>
           <details class="encounter">
             <summary>Meltwater and flooding</summary>
             <p>As the sun moves, trees and walls cast shifting shadows that slow thawing. Block heat can vaporize snow without runoff. Natural melt accumulates per column until the snow clears. The ratio is 4:1. Four layers can form one real <code>minecraft:water</code> source in a hollow. Open, flat ground drains away.</p>
-            <p>Runoff can wash away crops on low banks. A connected body of untracked surface sources qualifies at 8 sources or a span of 4 blocks along either axis, including artificial ponds. An isolated 2×2 pool is too small.</p>
+            <p>TerraFlux checks up to 32 connected cells per enclosed basin level. With enough runoff, a basin of 8×4 = 32 cells fills up. Connecting a 33rd open cell stops the local search to limit processing time, and the water drains away.</p>
+            <p>Bank flooding follows a separate rule. Runoff can wash away crops on low banks. A connected body of untracked surface sources qualifies at 8 sources or a span of 4 blocks along either axis, including artificial ponds. An isolated 2×2 pool is too small.</p>
             <p>Sources stay tracked through freezing and thawing and do not count toward infinite water formation. Bucketing or replacing a source removes its record.</p>
           </details>
           <details class="encounter">
@@ -196,7 +198,7 @@
           </details>
           <details class="encounter">
             <summary>Sounds and subtitles</summary>
-            <p>Three custom sound events reuse vanilla sounds with German and English subtitles. <code>terraflux:block.roof.creak</code> warns of snow load, <code>terraflux:block.thin_ice.crack</code> signals cracking ice and <code>terraflux:block.leaf_pile.cushion</code> plays on a cushioned landing.</p>
+            <p>Four custom sound events reuse vanilla sounds with German and English subtitles. <code>terraflux:block.roof.creak</code> warns of snow load, <code>terraflux:block.thin_ice.crack</code> signals cracking ice. <code>terraflux:block.thin_ice.fracture</code> warns of the final crack stage and <code>terraflux:block.leaf_pile.cushion</code> plays on a cushioned landing.</p>
           </details>
         </section>
 
@@ -204,7 +206,8 @@
           <h2 id="compatibility-title">Compatibility</h2>
           <h3>Tested combinations</h3>
           <p>Three live playtest cycles paired a dedicated Fabric server running <strong>Lithium 0.15.4</strong> with a multiplayer client using <strong>Sodium 0.8.13</strong> and <strong>Iris 1.8.14-beta.1</strong>. These runs used Mesa <code>llvmpipe</code> without a shader pack. Checks included all seasons, roof collapse, surfacing through ice and reloading the world.</p>
-          <p>The gallery screenshots came from a separate test of <strong>Complementary Reimagined r5.3 HIGH</strong> in Iris on an <strong>NVIDIA Tesla T4</strong>. Other shader packs, sustained high player counts and full 48-day survival runs remain untested.</p>
+          <p>The gallery screenshots came from a separate test of <strong>Complementary Reimagined r5.3 HIGH</strong> in Iris on an <strong>NVIDIA Tesla T4</strong>. External shader packs can override blizzard fog. To restore vanilla visibility limits during blizzards, temporarily disable your shader pack or adjust its fog settings. Even with clear visibility, frost damage and wind-driven snow particles remain active, as does the action bar warning when hints are enabled.</p>
+          <p>Other shader packs, sustained high player counts and full 48-day survival runs remain untested.</p>
           <h3>Rendering and mod conflicts</h3>
           <p>TerraFlux uses standard block models and Fabric color providers. Server and client precipitation hooks use MixinExtras <code>@WrapOperation</code> with 0 <code>@Redirect</code> and 0 <code>@Overwrite</code>. Mods that change weather, growth, fluids, fire or fog can affect the same logic.</p>
           <h3>Overworld tracking limits</h3>
@@ -229,8 +232,8 @@
           <h2 id="checksums-title">Checksums</h2>
           <p>Save the JAR and checksum file from the same release in one folder. Open a terminal there and run the following command.</p>
           <div class="checksum">
-            <strong>TerraFlux v0.1.0-beta.1</strong>
-            <code>terraflux-0.1.0-beta.1+mc1.21.1.jar</code>
+            <strong>TerraFlux v0.1.0-beta.2</strong>
+            <code>terraflux-0.1.0-beta.2+mc1.21.1.jar</code>
             <code>SHA256SUMS.txt</code>
           </div>
           <div class="checksum">
@@ -238,8 +241,8 @@
             <code>sha256sum -c SHA256SUMS.txt</code>
           </div>
           <div class="guide-links">
-            <a href="https://github.com/Auda29/terraflux/releases/tag/v0.1.0-beta.1">Release v0.1.0-beta.1</a>
-            <a href="https://github.com/Auda29/terraflux/releases/download/v0.1.0-beta.1/SHA256SUMS.txt">SHA256SUMS.txt</a>
+            <a href="https://github.com/Auda29/terraflux/releases/tag/v0.1.0-beta.2">Release v0.1.0-beta.2</a>
+            <a href="https://github.com/Auda29/terraflux/releases/download/v0.1.0-beta.2/SHA256SUMS.txt">SHA256SUMS.txt</a>
           </div>
           <p>An <code>OK</code> result means the file matches the published checksum. If it differs, skip installation and download both files again.</p>
           <h3>Architecture and roadmap</h3>

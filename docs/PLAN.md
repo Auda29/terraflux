@@ -2,7 +2,7 @@
 
 > *Every season leaves a mark.*
 
-## Stand für 0.1.0-beta.1
+## Stand für 0.1.0-beta.2
 
 * **Alpha 1 umgesetzt** — Jahreszeiten, Wind, Laub, Schnee, Eis, Wasser und Feuer in der Oberwelt (Phasen 0–4).
 * **Alpha 2 umgesetzt** — Niederschlag und Farben überarbeitet, Abfluss auf erfasste Vanilla-Wasserquellen umgestellt.
@@ -10,8 +10,9 @@
 * **Alpha 4 umgesetzt** — Windgetriebene Blattpartikel, Waldbrände bei trockenen Sommergewittern, mehrzellige Becken, sichere Speichergrenzen, strikte Konfigurationsprüfung und Hilfe im Spiel.
 * **Alpha 5 umgesetzt** — Lokalisierte Actionbar-Jahreszeitenhinweise, gestaffelte Chunk-Farbupdates, 11 permanente Fabric GameTests sowie Hydrologie-, Eis- und Laub-Fixes.
 * **Beta 1 umgesetzt** — Drei Live-Spieltest- und Fix-Zyklen auf Dedicated Server + Multiplayer-Client (inkl. Lithium, Sodium & Iris ohne Shaderpacks): regen- und tropfenfreie Trockengewitter, Wiederzufrier-Schutz am dünnen Eis + neue `thin_ice.png`-Textur, eigene Sound-Events & Untertitel, spielbare Blizzard-Sichtweite (`3,3–22` Blöcke), Schutzraum-Diagnose, Überhang-Schmelze und 15 permanente GameTests.
+* **Beta 2 umgesetzt** — Blizzard-Warnungen unabhängig vom Shaderpack, Hinweise zu Dachlast und dünnem Eis, drei durchscheinende Eisstufen, Schutz frisch verbrannter Böden beim Zeitsprung und Kalenderanzeige im Chat nach Änderungen der Saisonlänge. Beide CI-Workflows prüfen die Website und führen 16 permanente Fabric GameTests aus.
 
-Der Plan beschreibt auch zukünftige Entwicklungsziele. Hardware-GPU-Tests, externe Shaderpacks und große Mehrspieler-Dauerlast stehen noch aus. Den aktuellen Stand dokumentieren die [Release-Notizen](releases/0.1.0-beta.1.md) und der [Spieler-Guide](players/PLAYER_GUIDE.md).
+Die Spieltests auf einer NVIDIA Tesla T4 liefen ohne Shaderpack und mit Complementary Reimagined r5.3 HIGH. Shaderpacks können die Sichtweite im Schneesturm verändern. Weitere Shaderpacks, Dauerlast mit vielen gleichzeitigen Spielern und eine durchgehende 48-Tage-Partie im Überlebensmodus stehen noch aus. Den aktuellen Stand dokumentieren die [Release-Notizen](releases/0.1.0-beta.2.md) und der [Spieler-Guide](players/PLAYER_GUIDE.md).
 
 **Basis-Stack (v1):** Minecraft `1.21.1` · Java `21` · **Fabric** (mit **Mojang Official Mappings**)
 **Erweiterbarkeit:** Strikte Trennung in einen loader-unabhängigen `core`-Kern und eine dünne `fabric`-Anbindung, um später ohne Rewrite auf **MultiLoader (Fabric + NeoForge)** und neuere Minecraft-Versionen zu erweitern.

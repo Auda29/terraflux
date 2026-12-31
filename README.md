@@ -1,6 +1,6 @@
 # TerraFlux
 
-[Website (DE)](https://auda29.github.io/terraflux/) · [Website (EN)](https://auda29.github.io/terraflux/en.html) · [Technik-Wiki (DE)](https://auda29.github.io/terraflux/wiki.html) · [Technical Wiki (EN)](https://auda29.github.io/terraflux/wiki-en.html) · [Download Beta 1](https://github.com/Auda29/terraflux/releases/tag/v0.1.0-beta.1) · [All releases](https://github.com/Auda29/terraflux/releases) · [Documentation](docs/README.md) · [Changelog](CHANGELOG.md)
+[Website (DE)](https://auda29.github.io/terraflux/) · [Website (EN)](https://auda29.github.io/terraflux/en.html) · [Technik-Wiki (DE)](https://auda29.github.io/terraflux/wiki.html) · [Technical Wiki (EN)](https://auda29.github.io/terraflux/wiki-en.html) · [Download Beta 2](https://github.com/Auda29/terraflux/releases/tag/v0.1.0-beta.2) · [All releases](https://github.com/Auda29/terraflux/releases) · [Documentation](docs/README.md) · [Changelog](CHANGELOG.md)
 
 *Every season leaves a mark.*
 
@@ -25,14 +25,16 @@ mountainside in winter can feed a pond in spring and slow a wildfire in summer.
 
 ## Downloads and release status
 
-**0.1.0-beta.1** targets Minecraft Java 1.21.1 on Fabric with Java 21+.
-[Get the release](https://github.com/Auda29/terraflux/releases/tag/v0.1.0-beta.1)
-and check `terraflux-0.1.0-beta.1+mc1.21.1.jar` against `SHA256SUMS.txt`.
+**0.1.0-beta.2** targets Minecraft Java 1.21.1 on Fabric with Java 21+.
+[Get the release](https://github.com/Auda29/terraflux/releases/tag/v0.1.0-beta.2)
+and check `terraflux-0.1.0-beta.2+mc1.21.1.jar` against `SHA256SUMS.txt`.
 Verified across three live Dedicated Server and Multiplayer Client playtest
-cycles (Lithium, Sodium, and Iris without shaderpacks), plus a gallery capture
-run with **Complementary Reimagined r5.3 HIGH** on an NVIDIA Tesla T4;
-additional shaderpacks, long-term 48-day sessions, and high-concurrency
-multiplayer load remain open. See the [release notes](docs/releases/0.1.0-beta.1.md).
+cycles with Lithium 0.15.4, Sodium 0.8.13 and Iris 1.8.14-beta.1 without shaders.
+A separate gallery run used **Complementary Reimagined r5.3 HIGH** on an
+NVIDIA Tesla T4. External shader packs can override blizzard fog. Frost
+damage, snow particles and the action bar warning (when enabled) remain active.
+Other shader packs, continuous 48-day survival runs and sustained high
+player counts remain untested. See the [release notes](docs/releases/0.1.0-beta.2.md).
 
 ## Start playing
 

@@ -190,11 +190,14 @@ public final class ClientClimateState {
 		float sky = covered ? 0 : level.getBrightness(LightLayer.SKY, eye) / 15.0F;
 		updateBlizzard(intensity * sky);
 		if (sky <= 0 || blizzard <= 0) return;
-		double speed = 0.35 * current.speed();
-		for (int i = 0; i < 20 * blizzard; i++) {
-			double x = camera.x + level.random.nextDouble() * 18 - 9;
-			double y = camera.y + level.random.nextDouble() * 7 - 1;
-			double z = camera.z + level.random.nextDouble() * 18 - 9;
+		// Near gusts remain visible when a shader pack replaces vanilla distance fog.
+		for (int i = 0; i < 34 * blizzard; i++) {
+			boolean near = i >= 20 * blizzard;
+			double radius = near ? 5 : 9;
+			double speed = (near ? 0.55 : 0.35) * current.speed();
+			double x = camera.x + (level.random.nextDouble() * 2 - 1) * radius;
+			double y = camera.y + level.random.nextDouble() * (near ? 4 : 7) - 1;
+			double z = camera.z + (level.random.nextDouble() * 2 - 1) * radius;
 			BlockPos spawn = BlockPos.containing(x, y, z);
 			if (level.getHeight(Heightmap.Types.MOTION_BLOCKING, spawn.getX(), spawn.getZ()) <= y
 					&& level.getBiome(spawn).value().hasPrecipitation()) {
